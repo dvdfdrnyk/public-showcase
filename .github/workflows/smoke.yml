@@ -366,7 +366,9 @@ jobs:
           h=(-H 'content-type: application/json' -H 'origin: http://localhost:3000' -H 'sec-fetch-site: same-origin')
           test "$(curl -s "${h[@]}" -d '{"code":"WRNG-CODE"}' -o /dev/null -w '%{http_code}' http://localhost:3000/api/auth/code)" = 401
           test "$(curl -s "${h[@]}" -d "{\"code\":\"$code\"}" -o /dev/null -w '%{http_code}' http://localhost:3000/api/auth/code)" = 200
-          test "$(curl -s -c jar "${h[@]}" -d "{\"code\":\"$code\",\"confirm\":true}" -o /dev/null -w '%{http_code}' http://localhost:3000/api/auth/code)" = 200
+          # The body goes in a variable: macOS's bash 3.2 brace-expands {…,…} inside "$(…)".
+          confirm="{\"code\":\"$code\",\"confirm\":true}"
+          test "$(curl -s -c jar "${h[@]}" -d "$confirm" -o /dev/null -w '%{http_code}' http://localhost:3000/api/auth/code)" = 200
           curl -sf -b jar http://localhost:3000/projects | grep 'Harbor Mobile 2.0' >/dev/null
           test "$(curl -s -b jar -o /dev/null -w '%{http_code}' http://localhost:3000/api/admin/demo-access)" = 404
 
