@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="828" viewBox="0 0 1100 828" role="img" aria-labelledby="title desc">
+  <title id="title">Lenders call the B2B Underwriting API and get a report trimmed to their tier</title>
+  <desc id="desc">A lender's backend calls the API with a sandbox or live key, optionally through a local Traefik and Coraza WAF gateway. ApiKeyGuard and ApiKeyThrottlerGuard check the key and the per-tier rate limits. The three ways in are raw holdings, Plaid Hosted Link and a delegated Plaid token. risk-core runs the eligibility gate and the risk compute, and the report is trimmed to the key's tier by the FIELD_TIERS map. Postgres keeps key hashes, pseudonymous reports, usage and the audit log; the bulk queue runs on pg-boss; the developer dashboard manages keys and shows usage and reports.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg { fill: #0b1517; }
+      .h1 { fill: #ffffff; font-size: 27px; font-weight: 700; }
+      .panel { fill: #0f1e21; stroke: #22393c; stroke-width: 1; }
+      .sec { fill: #63d0bf; font-size: 13px; font-weight: 700; }
+      .div { stroke: #22393c; stroke-width: 1; }
+      .box { fill: #10242a; stroke: #3b5b60; stroke-width: 1; }
+      .boxd { fill: #10242a; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .t { fill: #ffffff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .s { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .ar { fill: none; stroke: #9fb6b4; stroke-width: 1.5; }
+      .ard { fill: none; stroke: #9fb6b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .al { fill: #63d0bf; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .dl { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .start { text-anchor: start; }
+      .grp { fill: none; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .cap { fill: #a9bcbb; font-size: 12px; }
+      .hl { fill: #3a2c0e; stroke: #f2b233; stroke-width: 2; }
+      .pill { fill: #f2b233; }
+      .pt { fill: #1a1405; font-size: 12px; font-weight: 700; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6b4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="828"/>
+  <text class="h1" x="20" y="48">Lenders call the B2B Underwriting API and get a report trimmed to their tier</text>
+
+  <rect class="panel" x="20" y="70" width="1060" height="738" rx="12"/>
+  <text class="sec" x="48" y="100">Request path: three ways in, one compute path, one report per tier</text>
+
+  <!-- Caller, optional edge, guards -->
+  <g class="n">
+    <rect class="box" x="48" y="162" width="160" height="76" rx="7"/>
+    <text class="t" x="128" y="189">Lender backend</text>
+    <text class="s" x="128" y="208">calls /v1 with a</text>
+    <text class="s" x="128" y="224">sandbox or live key</text>
+  </g>
+  <g class="n">
+    <rect class="boxd" x="258" y="146" width="160" height="108" rx="7"/>
+    <text class="t" x="338" y="173">WAF gateway</text>
+    <text class="s" x="338" y="192">Traefik + Coraza;</text>
+    <text class="s" x="338" y="208">a small rule set,</text>
+    <text class="s" x="338" y="224">off by default,</text>
+    <text class="s" x="338" y="240">run locally only</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="464" y="146" width="236" height="108" rx="7"/>
+    <text class="t" x="582" y="173">API keys, rate limits</text>
+    <text class="s" x="582" y="192">ApiKeyGuard: hashed key,</text>
+    <text class="s" x="582" y="208">else 401; then</text>
+    <text class="s" x="582" y="224">ApiKeyThrottlerGuard:</text>
+    <text class="s" x="582" y="240">6, 30 or 60 a minute, else 429</text>
+  </g>
+
+  <!-- Three ways in -->
+  <text class="cap" x="756" y="134">Three ways in (the underwrite routes)</text>
+  <rect class="grp" x="756" y="144" width="296" height="314" rx="10"/>
+  <g class="n">
+    <rect class="box" x="772" y="162" width="264" height="76" rx="7"/>
+    <text class="t" x="904" y="189">Raw holdings</text>
+    <text class="s" x="904" y="208">the lender posts the positions;</text>
+    <text class="s" x="904" y="224">over 20 go to the bulk queue</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="772" y="254" width="264" height="92" rx="7"/>
+    <text class="t" x="904" y="281">Plaid Hosted Link</text>
+    <text class="s" x="904" y="300">the API mints a link; after</text>
+    <text class="s" x="904" y="316">Plaid's signed webhook, it</text>
+    <text class="s" x="904" y="332">underwrites and stores the report</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="772" y="362" width="264" height="76" rx="7"/>
+    <text class="t" x="904" y="389">Delegated token</text>
+    <text class="s" x="904" y="408">the lender's own Plaid token;</text>
+    <text class="s" x="904" y="424">the API pulls the holdings</text>
+  </g>
+
+  <g class="n">
+    <rect class="box" x="464" y="272" width="210" height="156" rx="7"/>
+    <text class="t" x="569" y="332">Plaid</text>
+    <text class="s" x="569" y="351">a local stand-in in this</text>
+    <text class="s" x="569" y="367">copy, with three sample</text>
+    <text class="s" x="569" y="383">portfolios</text>
+  </g>
+
+  <!-- Compute and the tiered report -->
+  <g class="n">
+    <rect class="box" x="772" y="500" width="264" height="92" rx="7"/>
+    <text class="t" x="904" y="527">risk-core</text>
+    <text class="s" x="904" y="546">eligibility gate, then VaR three</text>
+    <text class="s" x="904" y="562">ways, concentration, the</text>
+    <text class="s" x="904" y="578">loan-to-value and credit line</text>
+  </g>
+  <g class="n hlg">
+    <rect class="hl" x="258" y="476" width="422" height="134" rx="8"/>
+    <rect class="pill" x="270" y="466" width="100" height="20" rx="10"/>
+    <text class="pt" x="280" y="480">Tiered output</text>
+    <text class="t" x="469" y="510">Report trimmed to the key's tier</text>
+    <text class="s" x="469" y="530">FIELD_TIERS says which tier first sees each field:</text>
+    <text class="s" x="469" y="546">base: decision, credit line, APR tier, portfolio value</text>
+    <text class="s" x="469" y="562">standard adds the LTV, APR in basis points, timestamp</text>
+    <text class="s" x="469" y="578">full adds reason codes, inputs, VaR, concentration</text>
+    <text class="s" x="469" y="594">The same map generates the OpenAPI schemas</text>
+  </g>
+
+  <!-- Arrows, section 1 -->
+  <path class="ar" d="M208 200 L258 200" marker-end="url(#ah)"/>
+  <text class="al" x="233" y="193">HTTPS</text>
+  <path class="ar" d="M418 200 L464 200" marker-end="url(#ah)"/>
+  <path class="ar" d="M700 200 L756 200" marker-end="url(#ah)"/>
+
+  <path class="ar" d="M674 300 L772 300" marker-end="url(#ah)"/>
+  <text class="al" x="715" y="293">webhook</text>
+  <path class="ar" d="M674 400 L772 400" marker-end="url(#ah)"/>
+  <text class="al" x="715" y="393">holdings</text>
+
+  <path class="ar" d="M904 458 L904 500" marker-end="url(#ah)"/>
+  <text class="al start" x="912" y="484">holdings, in memory</text>
+
+  <path class="ar" d="M772 546 L680 546" marker-end="url(#ah)"/>
+  <text class="al" x="726" y="539">full report</text>
+
+  <path class="ard" d="M258 543 L128 543 L128 238" marker-end="url(#ah)"/>
+  <text class="dl" x="193" y="536">trimmed report</text>
+
+  <!-- Section 2: what is kept -->
+  <line class="div" x1="20" y1="640" x2="1080" y2="640"/>
+  <text class="sec" x="48" y="670">Kept in Postgres: reports and key hashes; it never keeps the holdings or a Plaid token</text>
+  <g class="n">
+    <rect class="box" x="48" y="692" width="240" height="92" rx="7"/>
+    <text class="t" x="168" y="719">Developer dashboard</text>
+    <text class="s" x="168" y="738">React: keys and tier, usage</text>
+    <text class="s" x="168" y="754">and simulated cost, reports;</text>
+    <text class="s" x="168" y="770">a signed 8-hour session</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="440" y="692" width="260" height="92" rx="7"/>
+    <text class="t" x="570" y="719">Postgres 16</text>
+    <text class="s" x="570" y="738">key hashes, pseudonymous</text>
+    <text class="s" x="570" y="754">reports, usage and an</text>
+    <text class="s" x="570" y="770">append-only audit log</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="812" y="692" width="240" height="92" rx="7"/>
+    <text class="t" x="932" y="719">Bulk queue (pg-boss)</text>
+    <text class="s" x="932" y="738">over 20 positions: 202 and</text>
+    <text class="s" x="932" y="754">a job to poll; the job is</text>
+    <text class="s" x="932" y="770">deleted once stored</text>
+  </g>
+  <path class="ar" d="M288 738 L440 738" marker-end="url(#ah)"/>
+  <text class="al" x="364" y="731">subscriber routes</text>
+  <path class="ar" d="M812 738 L700 738" marker-end="url(#ah)"/>
+  <text class="al" x="756" y="731">report stored</text>
+</svg>

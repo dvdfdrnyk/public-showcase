@@ -1,0 +1,349 @@
+@import url('@fontsource/playfair-display/400.css');
+@import url('@fontsource/playfair-display/500.css');
+@import url('@fontsource/playfair-display/600.css');
+@import url('@fontsource/playfair-display/700.css');
+@import url('@fontsource/scheherazade-new/400.css');
+@import url('@fontsource/scheherazade-new/700.css');
+@import url('@fontsource/inter/400.css');
+@import url('@fontsource/inter/500.css');
+@import url('@fontsource/inter/600.css');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 23 STREET — The Standard Card Design System
+   Dark-only per Governing Rule 8. Palette is the 7 canonical colors:
+   Midnight / Charcoal / Ash / Smoke / Ivory / Silver / Stone.
+   No accents, no off-palette semantic colors.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 7%;          /* Midnight #121212 */
+    --foreground: 36 29% 92%;       /* Ivory #EFECE7 */
+
+    --card: 0 0% 14%;               /* Charcoal #232323 */
+    --card-foreground: 36 29% 92%;  /* Ivory */
+
+    --popover: 0 0% 14%;            /* Charcoal */
+    --popover-foreground: 36 29% 92%;
+
+    --primary: 36 29% 92%;          /* Ivory */
+    --primary-foreground: 0 0% 7%;  /* Midnight */
+
+    --secondary: 0 0% 14%;          /* Charcoal #232323 */
+    --secondary-foreground: 36 29% 92%;
+
+    --muted: 0 0% 14%;              /* Charcoal #232323 */
+    --muted-foreground: 36 10% 60%; /* Stone #A39C8F — retained for tag pills & non-selected states */
+
+    --accent: 36 10% 60%;           /* Stone — no blue accent per brand spec */
+    --accent-foreground: 0 0% 7%;
+
+    --border: 0 0% 18%;             /* Ash #2E2E2E */
+    --input: 0 0% 18%;
+    --ring: 36 29% 92%;             /* Ivory */
+
+    --radius: 0.25rem;              /* 4px max — sharp geometry per brand spec */
+
+    /* Palette tokens (HSL-space, consumed via hsl(var(--token))) */
+    --silver: 0 0% 87%;             /* Silver #DEDEDE */
+    --stone: 36 10% 60%;            /* Stone #A39C8F */
+    --smoke: 0 0% 22%;              /* Smoke #383838 */
+    --surface-elevated: 0 0% 14%;   /* Charcoal */
+
+    /* Brand-named tokens (direct hex, consumed via var(--token)).
+       Mirrors standard-website/tailwind.config.js. Additive migration —
+       Phase 4-A Decision 1B. Promote to single-source-of-truth after
+       audit completes. */
+    --midnight: #121212;
+    --charcoal: #232323;
+    --ash: #2E2E2E;
+    --ivory: #EFECE7;
+    --error: #F87171;               /* sanctioned accent — destructive / validation only */
+    --positive: #5FB682;             /* sanctioned accent — affirmation / gain only */
+    --card-surface: #1A1A1A;         /* illustration-only — physical card SVG */
+
+    /* Fonts */
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: ui-sans-serif, system-ui, sans-serif;  /* system sans per spec */
+    --font-brand: 'Scheherazade New', Georgia, serif;   /* 23 STREET wordmark */
+    --font-section: 'Inter', system-ui, sans-serif;     /* Section labels — Inter UPPERCASE per visual_identity.md UI rule */
+    --font-ui: 'Inter', system-ui, sans-serif;          /* Nav, labels, buttons */
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Kill iOS rubber-band overscroll at the document level. Belt-and-
+       suspenders alongside the body viewport-lock below — body { overflow:
+       hidden } prevents body scroll, so there's no body-level overscroll
+       to chain anyway. Side-effect: disables Chrome iOS pull-to-refresh,
+       which is desirable for a phone-app facade (reload breaks app feel). */
+    overscroll-behavior: none;
+  }
+
+  /* Fixed-shell layout. Body is the viewport (100svh, no scroll); every
+     page renders an internal flex-1 overflow-y-auto overscroll-contain
+     <main> so scroll lives inside the page, not on the document. Closes
+     the iOS rubber-band carryover entirely (rubber-band can't propagate
+     to a non-scrolling body) and gives every surface a native-app feel. */
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  /* Typography scale */
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  .font-sans {
+    font-family: var(--font-sans);
+  }
+
+  .font-brand {
+    font-family: var(--font-brand);
+    letter-spacing: 0.25em;
+    /* text-transform removed per §2.8 — apply uppercase inline on wordmark usage */
+  }
+
+  .font-section {
+    font-family: var(--font-section);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;          /* 1.8px at 12px — within +1.5–2px UI label spec */
+    color: hsl(var(--stone));        /* Stone #A39C8F — muted institutional label */
+    font-weight: 500;
+  }
+
+  .font-ui {
+    font-family: var(--font-ui);
+  }
+
+  /* Premium number formatting */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* ── Numeric tiers (single source of truth) ────────────────────────────
+     Two classes covering every numeric/numeric-adjacent display in the
+     app. Both consume the same font family so values across an entire
+     UI block read as one cohesive typographic style — `numeric-title`
+     for hero-tier values that want attention, `numeric-supporting` for
+     contextual values + their adjacent prose (deltas, %, "Past Month",
+     LTV / Credit Line, row trails, etc.).
+
+     Available font roles (defined in :root above):
+       --font-serif      — Playfair Display
+       --font-sans       — system sans
+       --font-brand      — Scheherazade New (currently used for numerics)
+       --font-section    — Inter (uppercase section labels)
+       --font-ui         — Inter (nav / labels / buttons / body UI)
+
+     If the canonical numeric font is ever revisited, change the
+     `font-family` in both classes here; every numeric site updates in
+     lockstep without a codebase sweep. */
+  .numeric-title {
+    font-family: var(--font-brand);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .numeric-supporting {
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    /* No negative tracking at small sizes — keep glyphs breathing. */
+  }
+}
+
+@layer components {
+  /* Card component styles — vertical padding is per-call-site (e.g. `standard-card py-5`).
+     Horizontal padding stays in the class so the gutter is consistent across the app. */
+  .standard-card {
+    @apply bg-card border border-border rounded px-5;
+  }
+
+  .standard-card-elevated {
+    background: hsl(var(--surface-elevated));
+    @apply border border-border rounded px-5;
+  }
+
+  /* Primary CTA — transparent background only, Ivory border, Ivory text.
+     Per visual_identity.md Primary CTA rule: "Background: transparent only — never filled." */
+  .standard-button-primary {
+    font-family: var(--font-ui);
+    background: transparent;
+    border: 1px solid #EFECE7;             /* Ivory border */
+    color: #EFECE7;                        /* Ivory text */
+    letter-spacing: 0.15em;                /* §2.5 — 1.8px at 12px */
+    text-transform: uppercase;
+    @apply font-medium px-6 py-3 rounded-none;
+    @apply transition-all duration-200;
+    @apply active:scale-[0.98];
+  }
+
+  .standard-button-primary:hover {
+    background: #EFECE7;                   /* Ivory fill on hover */
+    color: #121212;                        /* Midnight text on hover */
+  }
+
+  .standard-button-secondary {
+    font-family: var(--font-ui);
+    letter-spacing: 0.12em;                /* §2.5 — 1.68px at 14px / 1.92px at 16px */
+    text-transform: uppercase;
+    @apply bg-secondary text-secondary-foreground font-medium px-6 py-3 rounded-none;
+    @apply border border-border;
+    @apply transition-all duration-200;
+    @apply hover:bg-secondary/80 active:scale-[0.98];
+  }
+
+  .standard-button-ghost {
+    font-family: var(--font-ui);
+    letter-spacing: 0.12em;                /* §2.5 — 1.68px at 14px */
+    text-transform: uppercase;
+    color: hsl(var(--foreground) / 0.6);   /* Ivory @ 60% per Governing Rule 7 */
+    @apply font-medium px-4 py-2 rounded-none;
+    @apply transition-colors duration-200;
+    @apply hover:text-foreground hover:bg-secondary/50;
+  }
+
+  /* Action button (quick actions) */
+  .standard-action {
+    @apply flex flex-col items-center justify-center gap-2 p-4 rounded;
+    @apply bg-secondary/50 border border-border;
+    @apply transition-all duration-200;
+    @apply active:scale-[0.97] active:bg-secondary;
+  }
+
+  /* Concierge premium button */
+  .standard-concierge {
+    @apply w-full p-5 rounded;
+    @apply bg-gradient-to-r from-secondary via-muted to-secondary;
+    @apply border border-border;
+    @apply transition-all duration-300;
+    @apply active:scale-[0.99];
+  }
+
+  /* Tab bar styles */
+  .standard-tab-bar {
+    @apply fixed bottom-0 left-0 right-0;
+    @apply bg-background/95 backdrop-blur-sm;
+    @apply border-t border-border;
+    @apply px-2 pb-safe;
+  }
+
+  /* List item styles */
+  .standard-list-item {
+    @apply flex items-center justify-between py-4 px-4;
+    @apply border-b border-border last:border-b-0;
+    @apply transition-colors duration-150;
+    @apply active:bg-secondary/30;
+  }
+
+  /* Uppercase section label — Inter, brand tracking. Stone per visual_identity.md §colors (labels, metadata). */
+  .standard-label {
+    font-family: var(--font-ui);
+    color: #A39C8F;
+    @apply text-xs uppercase;
+    letter-spacing: 0.15em;                /* §2.5 — 1.8px at 12px */
+  }
+
+  /* Micro uppercase label (10px) — card face, legends. Stone per visual_identity.md §colors. */
+  .standard-label-sm {
+    font-family: var(--font-ui);
+    color: #A39C8F;
+    @apply text-[10px] uppercase;
+    letter-spacing: 0.18em;                /* §2.5 — 1.8px at 10px */
+  }
+
+  /* Graph container */
+  .standard-graph {
+    @apply bg-card rounded border border-border p-4;
+  }
+
+  /* Tag pill per visual_identity.md §Components.
+     1px Silver@40% border, 9999px radius, transparent bg,
+     Stone Inter 12px +0.3px tracking, 2px/10px padding. */
+  .standard-badge {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    background: transparent;
+    border: 1px solid hsl(var(--silver) / 0.4);
+    color: hsl(var(--stone));
+  }
+
+  /* Safe area padding */
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  }
+
+  .pt-safe {
+    padding-top: max(env(safe-area-inset-top), 0.5rem);
+  }
+}
+
+@layer utilities {
+  /* Silver accent color utilities */
+  .text-silver {
+    color: hsl(var(--silver));
+  }
+
+  .bg-silver {
+    background-color: hsl(var(--silver));
+  }
+
+  .border-silver {
+    border-color: hsl(var(--silver));
+  }
+
+  /* Surface elevated */
+  .bg-surface-elevated {
+    background-color: hsl(var(--surface-elevated));
+  }
+
+  /* Animation utilities */
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Subtle pulse for loading states */
+  .animate-subtle-pulse {
+    animation: subtlePulse 2s ease-in-out infinite;
+  }
+
+  @keyframes subtlePulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+}

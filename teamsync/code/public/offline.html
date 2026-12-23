@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>team-sync — offline</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #121212;
+      color: #EFECE7;
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background-color: #232323;
+      border: 1px solid #2E2E2E;
+      padding: 40px 48px;
+      max-width: 480px;
+      width: 100%;
+    }
+    .brand {
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #A39C8F;
+      margin-bottom: 24px;
+    }
+    .heading {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #EFECE7;
+      margin-bottom: 16px;
+    }
+    .body {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #A39C8F;
+      margin-bottom: 24px;
+    }
+    .command {
+      background-color: #121212;
+      border: 1px solid #2E2E2E;
+      padding: 10px 14px;
+      font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace;
+      font-size: 13px;
+      color: #EFECE7;
+      letter-spacing: 0.025em;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <p class="brand">team-sync</p>
+    <h1 class="heading">App is offline</h1>
+    <p class="body">The team-sync server is not running. Start it from your terminal:</p>
+    <div class="command">docker-compose up</div>
+  </div>
+</body>
+</html>

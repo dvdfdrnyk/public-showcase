@@ -1,0 +1,64 @@
+{
+  "id": "stmt_04",
+  "business": "Initech Mock Inc",
+  "account": "****5969",
+  "period": "02/01/2025 - 02/28/2025",
+  "opening_balance": 59091.27,
+  "closing_balance": 65851.98,
+  "transactions": [
+    {
+      "date": "02/01/2025",
+      "description": "CARD PURCHASE 1234",
+      "amount": -645.31,
+      "balance": 58445.96
+    },
+    {
+      "date": "02/04/2025",
+      "description": "ACH CREDIT VENDOR PMT",
+      "amount": -2036.26,
+      "balance": 56409.7
+    },
+    {
+      "date": "02/06/2025",
+      "description": "WIRE TRANSFER OUT",
+      "amount": -7450.5,
+      "balance": 48959.2
+    },
+    {
+      "date": "02/07/2025",
+      "description": "REFUND MERCHANT",
+      "amount": 7269.54,
+      "balance": 56228.74
+    },
+    {
+      "date": "02/09/2025",
+      "description": "WIRE TRANSFER OUT",
+      "amount": 2823.16,
+      "balance": 59051.9
+    },
+    {
+      "date": "02/12/2025",
+      "description": "CARD PURCHASE 1234",
+      "amount": -7610.86,
+      "balance": 51441.04
+    },
+    {
+      "date": "02/14/2025",
+      "description": "SERVICE FEE",
+      "amount": -2277.42,
+      "balance": 49163.62
+    },
+    {
+      "date": "02/16/2025",
+      "description": "CARD PURCHASE 1234",
+      "amount": 8503.97,
+      "balance": 57667.59
+    },
+    {
+      "date": "02/18/2025",
+      "description": "ACH CREDIT VENDOR PMT",
+      "amount": 8184.39,
+      "balance": 65851.98
+    }
+  ]
+}

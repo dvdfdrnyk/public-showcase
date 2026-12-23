@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.venv/
+__pycache__/
+*.log
+.env
+.env.*
+!.env.example
+.vercel/
+.DS_Store
+# The author's AI-assisted workflow setup is not part of this repo
+.claude/
+CLAUDE.md
+AGENTS.md

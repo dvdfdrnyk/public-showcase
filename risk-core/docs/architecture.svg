@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="786" viewBox="0 0 1100 786" role="img" aria-labelledby="title desc">
+  <title id="title">risk-core: from holdings to a credit limit</title>
+  <desc id="desc">The card API and the B2B API each pass holdings to risk-core. The strategy classifier groups option and stock legs into strategies; it has codes for 33 strategies and detects 9 today. The eligibility gate gives each finding a reason code and a severity, and the most severe finding across all accounts wins; a portfolio that is not eligible stops there. For an eligible portfolio, the risk compute works out Value at Risk three ways, expected shortfall, the 10-day haircut and concentration, and the credit limit applies a blended loan-to-value ratio capped at 30% to 65% by portfolio size. The figures go back to the card API for the verdict and to the B2B API for the report.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg { fill: #0b1517; }
+      .panel { fill: #0f1e21; stroke: #22393c; stroke-width: 1; }
+      .box { fill: #10242a; stroke: #3b5b60; stroke-width: 1; }
+      .hl { fill: #3a2c0e; stroke: #f2b233; stroke-width: 2; }
+      .pill { fill: #f2b233; }
+      .pt { fill: #1a1405; font-size: 12px; font-weight: 700; }
+      .h { fill: #ffffff; font-size: 27px; font-weight: 700; }
+      .sec { fill: #63d0bf; font-size: 13px; font-weight: 700; }
+      .t { fill: #ffffff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .s { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .a { fill: none; stroke: #9fb6b4; stroke-width: 1.5; }
+      .al { fill: #63d0bf; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .neg { fill: #f2846c; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .grp { fill: none; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .cap { fill: #a9bcbb; font-size: 12px; }
+      .start { text-anchor: start; }
+      .end { text-anchor: end; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,1.5 L10,5 L0,8.5 z" fill="#9fb6b4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1100" height="786"/>
+  <text class="h" x="20" y="54">risk-core: four steps from holdings to a credit limit</text>
+
+  <rect class="panel" x="20" y="80" width="1060" height="682" rx="12"/>
+  <text class="sec" x="48" y="110">How a portfolio goes through it, for both of its consumers</text>
+
+  <!-- Consumers -->
+  <rect class="box" x="48" y="140" width="170" height="582" rx="7"/>
+  <text class="t" x="133" y="419">Card API</text>
+  <text class="s" x="133" y="437">runs it for every</text>
+  <text class="s" x="133" y="453">cardholder's verdict</text>
+
+  <rect class="box" x="882" y="140" width="170" height="582" rx="7"/>
+  <text class="t" x="967" y="419">B2B API</text>
+  <text class="s" x="967" y="437">runs it for each</text>
+  <text class="s" x="967" y="453">lender's report</text>
+
+  <!-- Input -->
+  <rect class="box" x="390" y="140" width="320" height="72" rx="7"/>
+  <text class="t" x="550" y="164">Holdings</text>
+  <text class="s" x="550" y="182">Plaid-shaped holdings, securities</text>
+  <text class="s" x="550" y="198">and accounts, or plain positions</text>
+
+  <path class="a" d="M218,176 H387" marker-end="url(#ah)"/>
+  <text class="al" x="304" y="170">Plaid holdings</text>
+  <path class="a" d="M882,176 H713" marker-end="url(#ah)"/>
+  <text class="al" x="796" y="170">mapped holdings</text>
+
+  <path class="a" d="M550,212 V267" marker-end="url(#ah)"/>
+  <text class="al start" x="560" y="238">option and stock legs</text>
+
+  <!-- The library -->
+  <text class="cap" x="390" y="246">risk-core (no I/O)</text>
+  <rect class="grp" x="374" y="254" width="352" height="484" rx="10"/>
+
+  <rect class="box" x="390" y="270" width="320" height="72" rx="7"/>
+  <text class="t" x="550" y="294">Strategy classifier</text>
+  <text class="s" x="550" y="312">groups legs per account and underlying;</text>
+  <text class="s" x="550" y="328">codes for 33 strategies, detects 9 today</text>
+
+  <path class="a" d="M550,342 V391" marker-end="url(#ah)"/>
+  <text class="al start" x="560" y="368">positions + strategies</text>
+
+  <rect class="hl" x="390" y="394" width="320" height="88" rx="8"/>
+  <rect class="pill" x="402" y="384" width="106" height="20" rx="10"/>
+  <text class="pt" x="412" y="398">Key mechanism</text>
+  <text class="t" x="550" y="430">Eligibility gate</text>
+  <text class="s" x="550" y="448">each finding: reject, demote or drop</text>
+  <text class="s" x="550" y="464">the most severe across all accounts wins</text>
+
+  <path class="a" d="M550,482 V531" marker-end="url(#ah)"/>
+  <text class="al start" x="560" y="516">eligible positions</text>
+  <text class="neg end" x="540" y="516">not eligible: stops here</text>
+
+  <rect class="box" x="390" y="534" width="320" height="72" rx="7"/>
+  <text class="t" x="550" y="558">Risk compute: VaR, concentration</text>
+  <text class="s" x="550" y="576">VaR three ways, expected shortfall,</text>
+  <text class="s" x="550" y="592">10-day haircut, component VaR</text>
+
+  <path class="a" d="M550,606 V647" marker-end="url(#ah)"/>
+  <text class="al start" x="560" y="632">10-day haircut</text>
+
+  <rect class="box" x="390" y="650" width="320" height="72" rx="7"/>
+  <text class="t" x="550" y="674">Credit limit (computeBlendedCredit)</text>
+  <text class="s" x="550" y="692">blended LTV, capped at 30% to 65%</text>
+  <text class="s" x="550" y="708">by portfolio size, times collateral</text>
+
+  <!-- Results back to the consumers -->
+  <path class="a" d="M390,686 H221" marker-end="url(#ah)"/>
+  <text class="al" x="296" y="680">limit, LTV, VaR</text>
+  <path class="a" d="M710,686 H879" marker-end="url(#ah)"/>
+  <text class="al" x="804" y="680">report figures</text>
+</svg>

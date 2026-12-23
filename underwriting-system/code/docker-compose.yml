@@ -1,0 +1,140 @@
+# Standard Underwriting System - local docker-compose stack (D-22 local-first).
+#
+# Brings up the FULL SUS stack: the dedicated SUS Postgres (D-21) + the NestJS API (D-05) +
+# the Python parse-worker (D-06) + the Vite FE (D-03), all wired over the DB-as-bus (D-07).
+# This is the first time the heavy Java + docling/EasyOCR worker image runs end to end against
+# the live stack (the 10-19 deploy wave).
+#
+# Segregation (D-21): sus-db is segregated from other local databases on :5432 and :5433;
+# SUS owns host :5434. Tests connect via an explicit SUS DATABASE URL on :5434, never unset,
+# never :5432/:5433.
+#
+# Secrets (T-10-82): SUS_JWT_SECRET / DB creds are env (compose `environment:` + .env), NEVER
+# baked into an image. .env.local stays gitignored; .env.example documents the vars. The dev
+# data is synthetic-only (D-23) — the worker shares uploaded files with the API on a local
+# volume (Phase 10 uses local disk; signed URLs + encryption-at-rest are Phase 11).
+#
+# Network exposure: every published port is bound to 127.0.0.1, so the database (default local
+# password), the API (with its dev seed routes) and the frontend are reachable from this machine
+# only, never from the local network. With no SUS_JWT_SECRET set, the API signs with a random
+# per-start secret (sign in again after a restart); there is no shared default secret.
+
+services:
+  sus-db:
+    image: postgres:16
+    container_name: sus-db
+    # Dedicated SUS port: host 5434 -> container 5432 (segregated from 5432/5433, D-21).
+    ports:
+      - "127.0.0.1:5434:5432"
+    environment:
+      POSTGRES_DB: sus
+      POSTGRES_USER: sus
+      POSTGRES_PASSWORD: ${SUS_DB_PASSWORD:-sus}
+    volumes:
+      - sus-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sus -d sus"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    # NestJS API (D-05). On boot runs `prisma migrate deploy` (Prisma owns DDL — D-08) against
+    # sus-db, then serves on :4010. SUS_DATABASE_URL points at sus-db over the compose network
+    # (container port 5432). Uploaded files land on the shared sus-uploads volume so the worker
+    # can read the server-assigned DealFile.path (cross-tier file handoff, local disk in Ph10).
+    build:
+      context: ./api
+      # A signed application is parsed inside the API at upload, by the worker's own parser module:
+      # api/Dockerfile copies its source and installs its locked dependencies from ./backend.
+      additional_contexts:
+        backend: ./backend
+    depends_on:
+      sus-db:
+        condition: service_healthy
+    environment:
+      SUS_DATABASE_URL: postgresql://sus:${SUS_DB_PASSWORD:-sus}@sus-db:5432/sus
+      PORT: "4010"
+      # Empty unless you set one: the API then uses a random per-start secret (never a known default).
+      SUS_JWT_SECRET: ${SUS_JWT_SECRET:-}
+      # The FE origin reaching the API in the browser is the host-published :5190 (nginx).
+      SUS_CORS_ORIGINS: ${SUS_CORS_ORIGINS:-http://localhost:5190}
+      # Shared upload root — MUST match the worker's mount path so DealFile.path resolves in both.
+      SUS_UPLOAD_DIR: /data/sus-uploads
+      # Keep the NODE_ENV-gated dev seed reachable for internal bug-testing (D-22) — never prod.
+      NODE_ENV: ${NODE_ENV:-development}
+      SUS_DEV_ENDPOINTS: ${SUS_DEV_ENDPOINTS:-true}
+      # Worker health for the Settings page: the worker writes heartbeat.json here and the API
+      # reads it. MUST match the worker's path (a shared volume, as they run in separate containers).
+      SUS_WORKER_STATE_DIR: /data/sus-worker
+    volumes:
+      - sus-uploads:/data/sus-uploads
+      - sus-worker-state:/data/sus-worker
+    ports:
+      - "127.0.0.1:4010:4010"
+    healthcheck:
+      # The @Public() liveness route (no token needed). node has no curl; use a tiny http GET.
+      test: ["CMD-SHELL", "node -e \"require('http').get('http://127.0.0.1:4010/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
+  worker:
+    # Python parse-worker (D-06). Same SUS_DATABASE_URL as the API (the DB-as-bus, D-07). Needs
+    # >=4GB RAM for docling+EasyOCR (RESEARCH A2 / T-10-78); per-job subprocess isolation reclaims
+    # the EasyOCR memory leak on every job exit. Reads uploaded files from the SAME shared volume
+    # path the API writes to. Waits for sus-db healthy AND the API (which applies the migrations).
+    build:
+      context: ./backend
+    # The worker runs under its supervisor (app/supervisor.py), as in local development: the
+    # supervisor relaunches it when Settings > Restart worker drops a restart flag in the shared
+    # state directory, and on a crash or hang while auto-restart is on. The API only writes those
+    # files; it never controls the container (no Docker socket). init reaps the processes a killed
+    # worker leaves behind.
+    command: ["python", "-m", "app.supervisor"]
+    init: true
+    depends_on:
+      sus-db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    environment:
+      SUS_DATABASE_URL: postgresql://sus:${SUS_DB_PASSWORD:-sus}@sus-db:5432/sus
+      # The on-machine hybrid OCR backend is launched inside this container (scanned path, D-12).
+      SUS_HYBRID_HOST: "127.0.0.1"
+      SUS_HYBRID_PORT: "5002"
+      SUS_HYBRID_URL: "http://127.0.0.1:5002"
+      # Offline parsing: the prefetched model cache baked into the image (Pitfall 3).
+      DOCLING_ARTIFACTS_PATH: /opt/docling-models
+      # Where the worker writes its heartbeat; the API reads it from the same volume.
+      SUS_WORKER_STATE_DIR: /data/sus-worker
+    volumes:
+      - sus-uploads:/data/sus-uploads
+      - sus-worker-state:/data/sus-worker
+    # >=4GB worker (docling+EasyOCR CPU footprint, RESEARCH A2 / T-10-78).
+    mem_limit: 4g
+
+  fe:
+    # Vite FE (D-03) served static by nginx on :5190. VITE_SUS_API_BASE is a BUILD arg (Vite
+    # inlines import.meta.env) -> the API origin the browser hits (host-published :4010).
+    build:
+      context: ./frontend
+      args:
+        VITE_SUS_API_BASE: ${VITE_SUS_API_BASE:-http://localhost:4010}
+        # The stack's frontend reads the API (live mode) and lists the seeded sample accounts
+        # on the sign-in screen. The hosted demo is the seed-mode build instead.
+        VITE_SUS_DATA_SOURCE: live
+        VITE_SUS_DEMO_LOGINS: "true"
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:5190:5190"
+
+volumes:
+  sus-db-data:
+  # Local-disk upload handoff between api (writer) and worker (reader). Phase 11 revisits
+  # object storage + signed URLs + encryption-at-rest.
+  sus-uploads:
+  # The worker-health files (worker_state.py): the worker writes its heartbeat, the API reads it.
+  sus-worker-state:

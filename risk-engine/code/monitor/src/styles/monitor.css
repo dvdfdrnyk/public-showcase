@@ -1,0 +1,249 @@
+/* 08-11 dev/ops monitor surfaces — RoleGate + cross-portfolio overview +
+   pipeline-health + per-account time-advance control. Additive layer; reuses
+   the existing token palette (tokens.css). */
+
+/* ── RoleGate shell ───────────────────────────────────────────────────────── */
+.role-gate-shell {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+}
+.role-gate-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.role-gate-title {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  margin: 0 0 16px;
+  color: var(--text);
+}
+.role-gate-msg {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+.role-gate-error { color: var(--red); }
+.role-gate-form { display: flex; flex-direction: column; gap: 8px; }
+.role-gate-label { font-size: 0.78rem; color: var(--muted); }
+.role-gate-input {
+  padding: 9px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: var(--sans);
+}
+.role-gate-submit {
+  margin-top: 4px;
+  padding: 9px 12px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.role-gate-submit:hover { filter: brightness(1.1); }
+
+/* ── Monitor panel (overview + pipeline-health + activity feed) ───────────── */
+.monitor-panel {
+  margin: 0 0 18px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.monitor-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.monitor-panel-title {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  margin: 0;
+  color: var(--text);
+}
+.monitor-panel-sub { font-size: 0.75rem; color: var(--faint); }
+
+/* Cross-portfolio overview table */
+.portfolio-overview { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.portfolio-overview th {
+  text-align: left;
+  padding: 6px 10px;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border2);
+  white-space: nowrap;
+}
+.portfolio-overview td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.portfolio-overview tr.is-selected { background: var(--surface2); }
+.portfolio-overview tr.is-clickable { cursor: pointer; }
+.portfolio-overview tr.is-clickable:hover { background: var(--surface2); }
+
+.verdict-pill {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.verdict-pill.tier-connected { background: rgba(22,163,74,0.18); color: var(--grn); }
+.verdict-pill.tier-unconnected { background: rgba(217,119,6,0.18); color: var(--amb); }
+.verdict-pill.tier-denied { background: rgba(220,38,38,0.18); color: var(--red); }
+.verdict-pill.tier-none { background: var(--surface2); color: var(--muted); }
+
+.conn-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.conn-dot.connected { background: var(--grn); }
+.conn-dot.unconnected { background: var(--faint); }
+
+/* Pipeline-health diagnostics */
+.pipeline-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.health-cell {
+  padding: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.health-cell-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+.health-cell-value { font-size: 0.9rem; color: var(--text); font-weight: 600; }
+.health-cell.is-error { border-color: var(--red); }
+.health-cell.is-ok { border-color: rgba(22,163,74,0.4); }
+
+.reason-codes { margin-top: 10px; }
+.reason-codes-title { font-size: 0.78rem; color: var(--amb); margin-bottom: 6px; }
+.reason-code-chip {
+  display: inline-block;
+  margin: 0 6px 6px 0;
+  padding: 2px 8px;
+  background: rgba(220,38,38,0.12);
+  border: 1px solid rgba(220,38,38,0.4);
+  border-radius: 6px;
+  font-size: 0.72rem;
+  color: var(--red);
+  font-family: var(--sans);
+}
+
+/* Activity / error feed */
+.activity-feed { max-height: 220px; overflow-y: auto; font-family: var(--sans); }
+.activity-row {
+  display: flex;
+  gap: 8px;
+  padding: 4px 6px;
+  font-size: 0.76rem;
+  border-bottom: 1px solid var(--border);
+}
+.activity-row .ts { color: var(--faint); white-space: nowrap; }
+.activity-row .msg { color: var(--text); }
+.activity-row.is-error .msg { color: var(--red); }
+
+/* Per-account time-advance control */
+.time-advance {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 0 0 12px;
+}
+.time-advance-label { font-size: 0.78rem; color: var(--muted); }
+.time-advance-modes { display: inline-flex; gap: 4px; }
+.time-advance-mode-btn {
+  padding: 5px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.76rem;
+}
+.time-advance-mode-btn.is-active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.time-advance-speed { display: inline-flex; align-items: center; gap: 6px; }
+.time-advance-speed select {
+  padding: 5px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+}
+.time-advance-speed.is-disabled { opacity: 0.4; pointer-events: none; }
+
+/* Chart Stage 3 (S3-3): one-click "import account → simulation" control
+   (replaces the per-account day-advancement toggle). */
+.import-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 0 0 12px;
+}
+.import-account-label { font-size: 0.78rem; color: var(--muted); }
+.import-account-btn {
+  padding: 6px 14px;
+  background: var(--blue);
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.import-account-btn:disabled {
+  background: var(--surface);
+  border-color: var(--border2);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.import-account-hint { font-size: 0.72rem; color: var(--muted); }
+.import-account-hint.is-ok { color: var(--green, #3fb950); }
+.import-account-hint.is-error { color: var(--red, #f85149); }
+.import-account-stream {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.import-account-stream.is-live { color: var(--green, #3fb950); }
+.import-account-stream.is-paused { color: var(--amber, #d29922); }
+.import-account-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green, #3fb950);
+  box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.7);
+  animation: import-account-pulse 1.6s infinite;
+}
+@keyframes import-account-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.6); }
+  70%  { box-shadow: 0 0 0 6px rgba(63, 185, 80, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0); }
+}

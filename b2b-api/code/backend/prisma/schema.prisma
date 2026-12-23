@@ -1,0 +1,275 @@
+// Phase 09 B2B API — Prisma schema.
+// Plan 01 (Wave 0) laid down ONLY the generator + datasource blocks. The B2B
+// data model (accounts, api_keys, reports, audit, access_groups — D-09) lands
+// HERE in Plan 05; keeping the model work isolated preserves the migration
+// story. The Prisma migration itself is APPLIED in Plan 08 ([BLOCKING] human
+// checkpoint) — this plan only DEFINES + validates the models. Separate DB from
+// apps/api per CISO §3.4 (prod/non-prod segregation), driven entirely by the
+// B2B DATABASE_URL.
+//
+// HARD INVARIANTS encoded below:
+//   - NO raw-input portfolio table or column anywhere (Req 8 / D-09): the
+//     stateless-compute promise — only the report (pseudonymous subject_ref,
+//     env-tagged) + an append-only audit row persist.
+//   - api_keys stores ONLY {display_prefix, hash}; the raw secret is never
+//     stored (D-05). Satisfies the Plan-03 KeyRecord shape.
+//   - reports.id is an opaque @default(uuid()) (non-enumerable — BOLA, D-08);
+//     ownership is (account_id, env) with a composite index for the WHERE-clause
+//     scoped findOwned query (D-07).
+//   - audit is append-only by convention (no update/delete in code).
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Account — the SUBSCRIBER (owns keys + reports + access groups), D-10. The
+// subject (opaque subject_ref on a report) is a DIFFERENT entity and never PII.
+model Account {
+  id               String   @id @default(uuid())
+  name             String
+  // base | standard | full — the subscription tier (key cap 1/5/23, D-03).
+  subscriptionTier String   @default("base") @map("subscription_tier")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  apiKeys         ApiKey[]
+  reports         Report[]
+  accessGroups    AccessGroup[]
+  jobStates       JobState[]
+  idempotencyKeys IdempotencyKey[]
+
+  @@map("accounts")
+}
+
+// ApiKey — hash-at-rest opaque key (D-04/05). Satisfies the Plan-03 KeyRecord
+// interface (key-repo.interface.ts); the concrete Prisma ApiKeyRepo impl +
+// migration land in Plan 08. NO column ever stores the raw secret.
+model ApiKey {
+  id String @id @default(uuid())
+
+  accountId String  @map("account_id")
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  // First 14 chars of the full secret — the dashboard-safe, indexed prefix used
+  // for the resolve-path lookup (api-key.registry.ts findByPrefix).
+  displayPrefix String @map("display_prefix")
+  // sha256(full secret) as 64 hex chars — the ONLY representation at rest.
+  hash          String @unique
+
+  // sandbox | live — env scope encoded in the prefix (D-04); drives env isolation.
+  env        String
+  // base | standard | full — the per-key output tier (<= account tier, D-03).
+  outputTier String    @map("output_tier")
+  // base | standard | full — the per-key rate-limit tier (D-11).
+  rateTier   String    @map("rate_tier")
+  // active | disabled | revoked (D-16: downgrade DISABLES, never deletes).
+  status     String    @default("active")
+  // Rotation grace window (D-06): a rotated-out key is honored until this expires.
+  graceUntil DateTime? @map("grace_until")
+  // Rotation link (F-14): on a rotate, the OLD key records the NEW key's id so
+  // the dashboard can show "↳ rotating to …" during the grace window. Plain
+  // nullable column — NO FK relation (like Audit.apiKeyId), so hard-deleting the
+  // replacement key never cascades onto / nulls out the old key.
+  rotatedToId String? @map("rotated_to_id")
+  // F-18: when this key's lineage was last rotated. A key minted by a plain
+  // generate() leaves this null ("Never"); rotate() stamps the REPLACEMENT key
+  // with the rotation time so the dashboard can flag stale keys.
+  lastRotatedAt DateTime? @map("last_rotated_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([accountId])
+  @@index([displayPrefix])
+  @@map("api_keys")
+}
+
+// Report — the persisted underwriting RESULT (D-07/09/10). Pseudonymous
+// (subject_ref, NEVER PII) + env-tagged. The id is an opaque, non-enumerable
+// UUID (BOLA, D-08). NO raw-input portfolio is stored — only an OPTIONAL input
+// SUMMARY (counts/masked aggregates), never the raw holdings.
+model Report {
+  id String @id @default(uuid())
+
+  accountId String  @map("account_id")
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  // sandbox | live — env isolation: sandbox reports never visible to live keys (D-07).
+  env String
+
+  // Opaque pseudonymous subject reference — NEVER consumer PII (D-10).
+  subjectRef String @map("subject_ref")
+
+  schemaVersion  String   @map("schema_version")
+  decisionStatus String   @map("decision_status")
+  aprTier        String   @map("apr_tier")
+  aprBps         Int?     @map("apr_bps")
+  creditLimit    Int      @map("credit_limit")
+  ltv            Float?
+  reasonCodes    String[] @map("reason_codes")
+  // The input SUMMARY ONLY (counts / masked aggregates) — never the raw
+  // portfolio. Nullable so a denial path can omit it.
+  inputsSummary  Json?    @map("inputs_summary")
+  // The COMPUTED analytics blob (Phase-9 report expansion, Bucket A / DEP-1):
+  // VaR/CVaR + concentration + portfolio value, captured from the otherwise-
+  // discarded runRiskCompute() result. One nullable JSON column absorbs the whole
+  // expansion (vs one column per metric) — derived output, NOT raw input (Req 8
+  // still holds: the raw portfolio is never stored). Null on the denial/ineligible
+  // path (no compute ran). Tier-gated on read via FIELD_TIERS.
+  analytics      Json?    @map("analytics")
+
+  computedAt DateTime @map("computed_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  // Back-relations for the async-bulk job mirror + sync idempotency key (Plan 10).
+  jobStates       JobState[]
+  idempotencyKeys IdempotencyKey[]
+
+  // Composite index for the BOLA findOwned WHERE clause (account_id, env) — D-07/08.
+  @@index([accountId, env])
+  @@map("reports")
+}
+
+// Audit — append-only access log (Req 9 / D-09). Exactly six logical fields:
+// {api_key_id, endpoint, subject_ref, outcome, source_ip, timestamp}. Stores the
+// api_key_id (NEVER the key value), an opaque subject_ref (NEVER PII), and NO
+// raw input portfolio. Append-only by convention: no update/delete in code.
+model Audit {
+  id String @id @default(uuid())
+
+  // The apiKeyId — NEVER the raw key value (token-registry discipline).
+  apiKeyId   String   @map("api_key_id")
+  endpoint   String
+  subjectRef String   @map("subject_ref")
+  outcome    String
+  sourceIp   String   @map("source_ip")
+  timestamp  DateTime @default(now())
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([apiKeyId])
+  @@map("audit")
+}
+
+// UsageCall — DB-backed per-call usage history (F-13). Mirrors the in-memory
+// MeterCall log so the dashboard usage feed (GET /subscriber/usage/history)
+// SURVIVES backend restarts. The dashboard's cost summary (GET /subscriber/usage)
+// sums these same rows, so the summary and the list always agree. Stores
+// api_key_id as a PLAIN column with NO foreign-key relation (same discipline as
+// Audit) so a key hard-delete never cascades away the history — a deleted key
+// resolves to null ("(deleted)") at read time. Account-scoped read (account_id
+// IN the WHERE clause), newest-first.
+model UsageCall {
+  id String @id @default(uuid())
+
+  accountId String @map("account_id")
+  // The apiKeyId — NEVER the raw key value; no FK (plain column, like Audit).
+  apiKeyId  String @map("api_key_id")
+
+  endpoint         String
+  tier             String
+  simulatedCostUsd Float  @map("simulated_cost_usd")
+
+  // The simulated cost split by D-14 dimension (sums to simulated_cost_usd), so
+  // the summary's breakdown comes from the same rows as its total.
+  perRequestUsd           Float @default(0) @map("per_request_usd")
+  perUnderwriteComputeUsd Float @default(0) @map("per_underwrite_compute_usd")
+  marketDataUsd           Float @default(0) @map("market_data_usd")
+  overageUsd              Float @default(0) @map("overage_usd")
+  outputTierPremiumUsd    Float @default(0) @map("output_tier_premium_usd")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([accountId])
+  @@map("usage_calls")
+}
+
+// AccessGroup — maps which keys own/see which reports ON TOP OF the mandatory
+// account+env default (D-07). report_scope holds the group's scoping config.
+model AccessGroup {
+  id String @id @default(uuid())
+
+  accountId String  @map("account_id")
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  name        String
+  // The api_key ids that belong to this access group.
+  keyIds      String[] @map("key_ids")
+  // Scoping config: which reports this group's keys may see (JSON, on top of
+  // the account+env default — never widens beyond the account).
+  reportScope Json     @map("report_scope")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([accountId])
+  @@map("access_groups")
+}
+
+// JobState — the app-facing mirror of an async-bulk underwrite job (Plan 10, D-21).
+// pg-boss owns its OWN queue tables (created by boss.start()); JobState is the
+// tenant-scoped record the poll (GET /v1/jobs/:id) resolves against. Ownership is
+// (account_id, env) IN the WHERE clause (BOLA, Req 10 / T-09-38) — a cross-tenant
+// poll resolves null → 403. The completed result lives on the linked Report; the
+// row carries an expires_at so the stored result is purged after JOB_RESULT_TTL_MS
+// (T-09-40 unbounded-retention mitigation). idempotency_key is the pg-boss
+// singletonKey echo (one active/queued job per key, D-20).
+model JobState {
+  id String @id @default(uuid())
+
+  accountId String  @map("account_id")
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  // sandbox | live — env isolation (D-07), part of the BOLA WHERE clause.
+  env String
+
+  // The pg-boss singletonKey echo (nullable — bulk does not require idempotency).
+  idempotencyKey String? @map("idempotency_key")
+
+  // queued | active | done | failed | purged.
+  status String @default("queued")
+
+  // The completed report (nullable until the worker finishes). FK to reports.
+  reportId String? @map("report_id")
+  report   Report? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  completedAt DateTime? @map("completed_at")
+  // now() + JOB_RESULT_TTL_MS when done — the stored result is purged after this.
+  expiresAt   DateTime? @map("expires_at")
+
+  // Composite index for the BOLA tenant-scoped poll (account_id, env).
+  @@index([accountId, env])
+  @@map("job_state")
+}
+
+// IdempotencyKey — Stripe-style sync-path idempotency (Plan 10, D-20). Default
+// behavior is recompute + new report; an optional Idempotency-Key header returns
+// the PRIOR report within IDEMPOTENCY_TTL_MS. Scoped per (account_id,
+// idempotency_key) so one tenant's key never collides with another's
+// (T-09-39 cross-tenant disclosure mitigation). The auto-dedupe-by-subject-ref+
+// portfolio-hash upgrade is DEFERRED (D-20, revisit before closing Phase 9).
+model IdempotencyKey {
+  id String @id @default(uuid())
+
+  accountId String  @map("account_id")
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  idempotencyKey String @map("idempotency_key")
+
+  reportId String @map("report_id")
+  report   Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  // now() + IDEMPOTENCY_TTL_MS — past this the key is treated as unseen (recompute).
+  expiresAt DateTime @map("expires_at")
+
+  // Per-account scoping: a key is unique only WITHIN an account (never global).
+  @@unique([accountId, idempotencyKey])
+  @@map("idempotency_keys")
+}

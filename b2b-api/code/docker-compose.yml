@@ -1,0 +1,96 @@
+# The B2B underwriting API's local stack: Postgres, the backend, a one-shot
+# seed step and the developer dashboard.
+#
+# Runs fully offline: PLAID_MODE=standin answers Plaid calls with a local
+# stand-in. Every value below is a local demo value, not a credential.
+#
+# Open http://localhost:5180 once the seed step prints "Demo data ready".
+#
+# Tests run against their own in-memory database, never the demo one:
+#   docker compose --profile test run --rm tests
+#
+# The optional API gateway (Traefik with the Coraza WAF) is a separate file
+# that joins this stack's network (b2b-api_default): see gateway/README.md.
+name: b2b-api
+
+x-backend-build: &backend-build
+  context: ../..
+  dockerfile: b2b-api/code/backend/Dockerfile
+
+x-db: &db
+  image: postgres:16-alpine
+  environment:
+    POSTGRES_USER: standard
+    POSTGRES_PASSWORD: standard_demo
+    POSTGRES_DB: standard_b2b
+  # Kept in memory: every start begins from a clean, freshly seeded database.
+  tmpfs:
+    - /var/lib/postgresql/data
+  # Errors are logged without the failed SQL. The job queue's first poll at
+  # startup races its own schema setup and fails once, harmlessly.
+  command: ["postgres", "-c", "log_min_error_statement=panic"]
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U standard -d standard_b2b"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+
+services:
+  db: *db
+
+  backend:
+    build: *backend-build
+    environment:
+      NODE_ENV: development
+      PORT: "8090"
+      DATABASE_URL: postgresql://standard:standard_demo@db:5432/standard_b2b?connection_limit=5
+      DEV_ENDPOINTS_ENABLED: "true"
+      PLAID_MODE: standin
+      # Warnings and errors only: request logs would bury the seed step's summary.
+      LOG_LEVEL: warn
+      # The dashboard's origin (it normally calls through its own proxy).
+      B2B_CORS_ORIGINS: http://localhost:5180,http://127.0.0.1:5180
+    ports:
+      # Local only: the dev seeding routes need no key.
+      - "127.0.0.1:8090:8090"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8090/docs-json >/dev/null || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  seed:
+    build: *backend-build
+    command: ["node", "scripts/seed-demo.mjs"]
+    environment:
+      API_BASE: http://backend:8090
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  dashboard:
+    build:
+      context: ./frontend
+    ports:
+      - "127.0.0.1:5180:80"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  # The full test suite, on its own throwaway database (profile "test").
+  test-db:
+    <<: *db
+    profiles: ["test"]
+
+  tests:
+    build: *backend-build
+    profiles: ["test"]
+    command: ["sh", "-c", "npx prisma migrate deploy && npx jest"]
+    environment:
+      DATABASE_URL: postgresql://standard:standard_demo@test-db:5432/standard_b2b?connection_limit=5
+    depends_on:
+      test-db:
+        condition: service_healthy

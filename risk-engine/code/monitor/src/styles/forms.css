@@ -1,0 +1,120 @@
+/* Form inputs, selects, range sliders, per-ticker parameter editors, portfolio-name input.
+   Beta 6 source: lines 165-179, 386-392, 478-511. */
+
+/* ── BASE INPUTS ──────────────────────────────────────────── */
+input[type=text],
+input[type=number],
+select {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  border-radius: 3px;
+  padding: .28rem .45rem;
+  font-size: 11px;
+  font-family: var(--sans);
+  width: 100%;
+}
+input:focus, select:focus { outline: none; border-color: #555; }
+input::placeholder        { color: var(--faint); }
+
+/* ── RANGE SLIDERS ────────────────────────────────────────── */
+.slider-row {
+  display: grid;
+  grid-template-columns: 160px 1fr 50px;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: .45rem;
+}
+.sr-label { font-size: 11px; color: var(--text); }
+.sr-unit  { font-size: 10px; color: var(--faint); margin-left: .15rem; }
+input[type=range] {
+  accent-color: #fff;
+  cursor: pointer;
+  width: 100%;
+}
+.sr-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: right;
+}
+
+/* ── PORTFOLIO NAME INPUT (Beta 6 line 387) ──────────────── */
+.portfolio-name-input {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  border-radius: 3px;
+  padding: .3rem .5rem;
+  font-size: 12px;
+  font-family: var(--sans);
+  width: 100%;
+  transition: border-color .12s;
+}
+.portfolio-name-input:focus { outline: none; border-color: #555; }
+
+/* ── PER-TICKER PARAMS (Beta 6 lines 478-511) ────────────── */
+#ticker-params-container:empty::after {
+  content: 'Add and complete positions above to configure per-ticker parameters';
+  display: block;
+  font-family: var(--serif);
+  font-size: 10px;
+  font-style: italic;
+  color: var(--faint);
+  text-align: center;
+  padding: .8rem 0;
+}
+.ticker-param-row {
+  display: grid;
+  grid-template-columns: 55px 16px 1fr 42px 16px 1fr 42px;
+  align-items: center;
+  gap: .3rem;
+  padding: .28rem .4rem;
+  margin-bottom: .3rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.tp-ticker {
+  font-family: var(--serif);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: .04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-param-lbl {
+  font-size: 10px;
+  color: var(--faint);
+  font-family: var(--serif);
+  font-style: italic;
+  text-align: right;
+}
+.editable-param-val {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: right;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: .1rem .2rem;
+  width: 42px;
+  cursor: text;
+  font-family: var(--sans);
+  transition: border-color .12s, background .12s;
+  -moz-appearance: textfield;
+}
+.editable-param-val::-webkit-inner-spin-button,
+.editable-param-val::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.editable-param-val:hover { border-color: var(--border2); }
+.editable-param-val:focus {
+  outline: none;
+  border-color: #555;
+  background: var(--surface);
+}

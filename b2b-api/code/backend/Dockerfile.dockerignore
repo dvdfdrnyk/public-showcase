@@ -1,0 +1,10 @@
+# The build context is the repository root: send only risk-core, the backend
+# and the gateway config.
+**
+!risk-core/code/**
+!b2b-api/code/backend/**
+!b2b-api/code/gateway/**
+**/node_modules
+**/dist
+**/coverage
+**/.env*

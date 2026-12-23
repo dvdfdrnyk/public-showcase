@@ -1,0 +1,257 @@
+/* ============================================================
+   23 STREET — Colors & Type
+   Canonical CSS variables for the 23 STREET design system.
+   Source of truth: visual_identity.md + tailwind.config.js
+   ============================================================ */
+
+/* Web fonts — self-hosted from the @fontsource npm packages, so the dashboard
+   makes no third-party requests. Only the three faces the product surface uses
+   are loaded. Zen Antique is omitted (editorial/legal only; unused on the
+   dashboard — `.editorial` falls back to the serif stack). */
+@import url('@fontsource/playfair-display/400.css');
+@import url('@fontsource/playfair-display/500.css');
+@import url('@fontsource/playfair-display/600.css');
+@import url('@fontsource/playfair-display/700.css');
+@import url('@fontsource/playfair-display/400-italic.css');
+@import url('@fontsource/scheherazade-new/400.css');
+@import url('@fontsource/scheherazade-new/500.css');
+@import url('@fontsource/scheherazade-new/600.css');
+@import url('@fontsource/scheherazade-new/700.css');
+@import url('@fontsource/inter/400.css');
+@import url('@fontsource/inter/500.css');
+@import url('@fontsource/inter/600.css');
+@import url('@fontsource/inter/400-italic.css');
+
+:root {
+  /* ── Brand palette — backgrounds ───────────────────────── */
+  --midnight: #121212;   /* primary background */
+  --charcoal: #232323;   /* cards, elevated containers */
+  --ash:      #2E2E2E;   /* borders, dividers, separators */
+  --smoke:    #383838;   /* header/footer borders, structural lines */
+
+  /* ── Brand palette — text ──────────────────────────────── */
+  --ivory:  #EFECE7;     /* primary text */
+  --silver: #DEDEDE;     /* secondary text, microcopy, tag borders */
+  --stone:  #A39C8F;     /* tertiary text, tags, labels, metadata */
+
+  /* ── Sanctioned accents — STATE ONLY ──────────────────── */
+  --error:    #F87171;   /* sole color for errors / destructive */
+  --positive: #5FB682;   /* sole color for affirmation / gain */
+
+  /* ── Illustration only — never a UI container color ──── */
+  --card-surface: #1A1A1A; /* SVG renderings of the physical card */
+
+  /* ── Semantic aliases (mirror tailwind.config.js) ─────── */
+  --foreground: var(--ivory);
+  --background: var(--midnight);
+  --card-bg:    var(--charcoal);
+  --primary:    var(--silver);
+  --primary-foreground: var(--midnight);
+  --muted-foreground:   var(--stone);
+  --hairline:   var(--smoke);
+
+  /* ── Type roles — four ROLES (not just four faces) ───── */
+  --font-display:      "Playfair Display", Georgia, serif;       /* H1 / display */
+  --font-scheherazade: "Scheherazade New", serif;                /* WORDMARK ONLY */
+  --font-editorial:    "Zen Antique", serif;                     /* legal / disclosures */
+  --font-body:         ui-sans-serif, system-ui, -apple-system,  /* body / marketing */
+                       "Segoe UI", Roboto, sans-serif;
+  --font-ui:           "Inter", sans-serif;                      /* nav / labels / tags */
+  /* Note: numeric displays (animated digit strips, stats) use --font-display
+     with `font-variant-numeric: tabular-nums` for column-aligned widths.
+     There is no separate mono font in this system. */
+
+  /* ── Tracking ─────────────────────────────────────────── */
+  --tracking-tag:    0.025em;   /* +0.3px @ 12px */
+  --tracking-ui:     0.2em;     /* nav / labels */
+  --tracking-label:  0.28em;    /* section labels */
+  --tracking-eyebrow:0.3em;     /* small uppercase eyebrows */
+  --tracking-editorial: 0.15em; /* tailwind letterSpacing.editorial */
+
+  /* ── Border / radius — system constants ──────────────── */
+  --hairline-w: 1px;            /* 1px solid only — never thicker */
+  --radius-cta:    2px;         /* 0–2px on primary CTA */
+  --radius-card:   4px;         /* 0–4px on cards / containers */
+  --radius-pill:   9999px;      /* tag pills only */
+
+  /* ── Spacing rhythm ───────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+}
+
+/* ============================================================
+   Semantic primitives — opt in by class.
+   Mirror the live site's conventions in src/index.css and Tailwind.
+   ============================================================ */
+
+html, body { background-color: var(--midnight); color: var(--ivory); }
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* H1 — Playfair Display, 48px, 400wt, +0.96px letter-spacing
+   (per visual_identity.md hierarchy) */
+.h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 48px;
+  letter-spacing: 0.02em; /* ~+0.96px */
+  color: var(--ivory);
+  line-height: 1.05;
+}
+
+/* Display headlines — fluid scale derived from Hero/Features/Philosophy */
+.display-xl { font-family: var(--font-display); font-weight: 400; color: var(--ivory); line-height: 0.92; font-size: clamp(34px, 11.5vw, 136px); }
+.display-lg { font-family: var(--font-display); font-weight: 400; color: var(--ivory); line-height: 0.93; font-size: clamp(30px, 6vw, 88px); }
+.display-md { font-family: var(--font-display); font-weight: 400; color: var(--ivory); font-size: clamp(36px, 5vw, 64px); }
+.display-sm { font-family: var(--font-display); font-weight: 400; color: var(--ivory); font-size: clamp(22px, 3vw, 34px); line-height: 1.4; }
+.display-stat { font-family: var(--font-display); font-weight: 400; color: var(--ivory); font-size: clamp(22px, 2.8vw, 36px); }
+
+/* Editorial — Zen Antique, legal/disclosure body copy ONLY */
+.editorial {
+  font-family: var(--font-editorial);
+  color: var(--silver);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* Body / marketing prose — system sans */
+.body {
+  font-family: var(--font-body);
+  color: var(--stone);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* UI — Inter, uppercase, generously tracked */
+.ui-nav     { font-family: var(--font-ui); font-size: 12px; text-transform: uppercase; letter-spacing: var(--tracking-ui);     color: var(--stone); }
+.ui-label   { font-family: var(--font-ui); font-size: 12px; text-transform: uppercase; letter-spacing: var(--tracking-label);  color: var(--ivory); }
+.ui-eyebrow { font-family: var(--font-ui); font-size: 11px; text-transform: uppercase; letter-spacing: var(--tracking-eyebrow);color: var(--stone); }
+.ui-tag     { font-family: var(--font-ui); font-size: 12px; letter-spacing: var(--tracking-tag);                                color: var(--stone); }
+
+/* Wordmark — Scheherazade New, EXCLUSIVE to "23 STREET" wordmark.
+   Use the Wordmark_SVG component in code. This class is for the
+   single legal-prose exception only (e.g. "© 2026 23 STREET Sample Co."). */
+.wordmark-prose-only { font-family: var(--font-scheherazade); }
+
+/* ============================================================
+   Component primitives — sole source of truth values
+   ============================================================ */
+
+/* Tag pill */
+.tag-pill {
+  display: inline-flex; align-items: center;
+  border: 1px solid rgba(222, 222, 222, 0.4); /* Silver @ 40% */
+  border-radius: var(--radius-pill);
+  background: transparent;
+  padding: 2px 10px;
+  color: var(--stone);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: var(--tracking-tag);
+}
+
+/* Primary CTA button — live implementation: Charcoal at rest,
+   Ivory border, inverts on hover (Ivory fill, Midnight text). */
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  background: var(--charcoal);
+  border: 1px solid var(--ivory);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 14px 32px;
+  cursor: pointer;
+  border-radius: 0;
+  transition: color 0.3s cubic-bezier(0.25,0.46,0.45,0.94),
+              transform 0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.btn-primary::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--ivory); opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+.btn-primary:hover { color: var(--midnight); }
+.btn-primary:hover::before { opacity: 1; }
+.btn-primary > span { position: relative; z-index: 1; }
+
+/* Card / container */
+.card {
+  background: var(--charcoal);
+  border: 1px solid var(--ash);
+  border-radius: var(--radius-card);
+  padding: 24px;
+}
+
+/* Dividers */
+.divider-ash   { width: 100%; height: 1px; background: var(--ash);   border: 0; }
+.divider-smoke { width: 100%; height: 1px; background: var(--smoke); border: 0; }
+
+/* Center-fading section divider — matches src/index.css .section-divider */
+.section-divider {
+  width: 100%; height: 1px; background: var(--smoke);
+  -webkit-mask-image: linear-gradient(to right, transparent, black, transparent);
+          mask-image: linear-gradient(to right, transparent, black, transparent);
+}
+
+/* Editorial layout primitives */
+.editorial-container      { max-width: 56rem; margin-inline: auto; padding-inline: 24px; }
+.editorial-container-wide { max-width: 72rem; margin-inline: auto; padding-inline: 24px; }
+@media (min-width: 1024px) {
+  .editorial-container,
+  .editorial-container-wide { padding-inline: 32px; }
+}
+
+/* Section label — small uppercase eyebrow with leading 1px rule */
+.section-label {
+  display: inline-flex; align-items: center; gap: 12px;
+  margin: 32px 0 48px;
+}
+.section-label::before {
+  content: ""; display: block; width: 40px; height: 1px;
+  background: rgba(239, 236, 231, 0.7); /* Ivory @ 70% */
+}
+.section-label > span {
+  font-family: var(--font-ui);
+  color: var(--ivory);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+
+/* Form field — inferred convention: 1px Ash border, transparent on
+   Midnight, generous padding, 0–2px radius. */
+.field {
+  display: block; width: 100%;
+  background: transparent;
+  border: 1px solid var(--ash);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  padding: 14px 16px;
+  border-radius: 2px;
+  outline: none;
+}
+.field::placeholder { color: var(--stone); }
+.field:focus { border-color: var(--silver); }
+
+/* State accent helpers — sole-use rules apply */
+.text-error    { color: var(--error); }
+.text-positive { color: var(--positive); }

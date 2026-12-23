@@ -1,0 +1,81 @@
+/*
+ * Inter's fallback (v2.0.11, D1: nothing moves sideways when the fonts load).
+ *
+ * Until Inter arrives, text draws in Arial (local, never downloaded), scaled
+ * so it takes Inter's width. next/font's own fallback scaled Arial by one
+ * factor fitted to lowercase letters, so capitals, digits and punctuation
+ * came out wider or narrower than Inter: the nav moved up to 15.6 px, New
+ * Project 13.3 px, the Projects table changed 19.5 px in width and Team chips
+ * re-wrapped when Inter replaced it.
+ *
+ * Here each weight range (Inter 400, 500, 600 and 700 against Arial and Arial
+ * Bold) has its own faces, split by unicode-range into spaces, three groups
+ * of punctuation, and three groups each of capitals, small letters and
+ * digits, grouped by how much wider Inter's glyphs are than Arial's. Each
+ * group's size-adjust was fitted, by least squares, to the widths Chrome
+ * draws for 223 strings of the app (nav, Projects in all three views, Team,
+ * Inbox, Digest; at 1000 and 400 px), with the nav, the Projects header and
+ * table labels and the Team chips weighted most. The ascent and descent
+ * overrides keep Inter's (1984 and 494 of 2048 units) at every size-adjust,
+ * so line boxes don't change either.
+ *
+ * Measured in Chrome 122 at 320-1200 px, fallback then Inter: the nav and
+ * New Project move at most 0.25 px, the table's width changes at most
+ * 0.75 px, Team chips don't re-wrap, and nothing moves vertically.
+ *
+ * Wired as Inter's fallback in app/layout.tsx (next/font `fallback`, with its
+ * own adjusted Arial turned off). Characters outside these ranges fall
+ * through to the next font in the stack.
+ */
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:97.62%;ascent-override:99.24%;descent-override:24.71%;line-gap-override:0%;unicode-range:U+20,U+A0}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:98.57%;ascent-override:98.28%;descent-override:24.47%;line-gap-override:0%;unicode-range:U+21,U+26,U+2C,U+2E,U+3A,U+3F-40,U+5E-60,U+A1,U+A5,U+A7,U+AB,U+AE,U+B7,U+BB-BD,U+BF,U+2013-2014,U+2026,U+2122}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:110.72%;ascent-override:87.50%;descent-override:21.79%;line-gap-override:0%;unicode-range:U+23-25,U+28-29,U+2B,U+3B-3E,U+7E,U+A2-A4,U+A6,U+A8,U+AA,U+AC-AD,U+AF-B0,U+B2-B6,U+B8-BA,U+BE,U+D7,U+F7,U+2018-2019,U+2039-203A,U+20AC}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:131.00%;ascent-override:73.95%;descent-override:18.41%;line-gap-override:0%;unicode-range:U+22,U+27,U+2A,U+2D,U+2F,U+5B-5D,U+7B-7D,U+A9,U+B1,U+201C-201D,U+2022}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:91.30%;ascent-override:106.11%;descent-override:26.42%;line-gap-override:0%;unicode-range:U+45,U+47,U+50,U+52-53,U+C9}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:101.31%;ascent-override:95.62%;descent-override:23.81%;line-gap-override:0%;unicode-range:U+41-44,U+46,U+48-49,U+4B-4C,U+4E-4F,U+51,U+55-56,U+58-5A,U+C0-C8,U+CA-D6,U+D8-DE}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:103.14%;ascent-override:93.93%;descent-override:23.39%;line-gap-override:0%;unicode-range:U+4A,U+4D,U+54,U+57}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:100.70%;ascent-override:96.20%;descent-override:23.95%;line-gap-override:0%;unicode-range:U+61,U+E0,U+E2,U+E4,U+EE-EF}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:107.29%;ascent-override:90.29%;descent-override:22.48%;line-gap-override:0%;unicode-range:U+62,U+64-65,U+67-71,U+73,U+75,U+78,U+7A,U+DF,U+E1,U+E3,U+E5-E6,U+E8-ED,U+F0-F6,U+F8-FF}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:115.44%;ascent-override:83.92%;descent-override:20.89%;line-gap-override:0%;unicode-range:U+63,U+66,U+72,U+74,U+76-77,U+79,U+E7}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:98.60%;ascent-override:98.25%;descent-override:24.46%;line-gap-override:0%;unicode-range:U+31,U+37}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:116.80%;ascent-override:82.94%;descent-override:20.65%;line-gap-override:0%;unicode-range:U+32,U+35}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:100 449;size-adjust:117.15%;ascent-override:82.69%;descent-override:20.59%;line-gap-override:0%;unicode-range:U+30,U+33-34,U+36,U+38-39}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:101.24%;ascent-override:95.69%;descent-override:23.83%;line-gap-override:0%;unicode-range:U+20,U+A0}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:93.61%;ascent-override:103.49%;descent-override:25.77%;line-gap-override:0%;unicode-range:U+26,U+3F-40,U+5E-60,U+A1,U+A5,U+A7,U+AE,U+B7,U+BC-BF,U+2013-2014,U+2026,U+2122}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:113.94%;ascent-override:85.02%;descent-override:21.17%;line-gap-override:0%;unicode-range:U+21,U+23-25,U+28-29,U+2B-2C,U+2E,U+3A-3E,U+7E,U+A2-A4,U+A6,U+A8,U+AA-AD,U+AF-B6,U+B8-BB,U+D7,U+F7,U+2039-203A,U+20AC}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:135.15%;ascent-override:71.68%;descent-override:17.85%;line-gap-override:0%;unicode-range:U+22,U+27,U+2A,U+2D,U+2F,U+5B-5D,U+7B-7D,U+A9,U+2018-2019,U+201C-201D,U+2022}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:95.30%;ascent-override:101.65%;descent-override:25.31%;line-gap-override:0%;unicode-range:U+45-47,U+50,U+52-53,U+C9}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:98.51%;ascent-override:98.34%;descent-override:24.49%;line-gap-override:0%;unicode-range:U+42-44,U+48-49,U+4B-4C,U+4E-4F,U+51,U+55,U+58-5A,U+C1-C8,U+CA-D6,U+D8-DE}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:106.06%;ascent-override:91.34%;descent-override:22.74%;line-gap-override:0%;unicode-range:U+41,U+4A,U+4D,U+54,U+56-57,U+C0}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:104.66%;ascent-override:92.56%;descent-override:23.05%;line-gap-override:0%;unicode-range:U+61,U+E0,U+E2,U+E4,U+EE-EF}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:107.23%;ascent-override:90.34%;descent-override:22.49%;line-gap-override:0%;unicode-range:U+62,U+64-65,U+67-71,U+73,U+75,U+78,U+7A,U+DF,U+E1,U+E3,U+E5-E6,U+E8-ED,U+F0-F6,U+F8-FF}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:121.98%;ascent-override:79.42%;descent-override:19.77%;line-gap-override:0%;unicode-range:U+63,U+66,U+72,U+74,U+76-77,U+79,U+E7}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:88.67%;ascent-override:109.25%;descent-override:27.20%;line-gap-override:0%;unicode-range:U+31,U+37}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:106.76%;ascent-override:90.74%;descent-override:22.59%;line-gap-override:0%;unicode-range:U+32,U+35}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial"),local("ArialMT");font-weight:450 549;size-adjust:111.56%;ascent-override:86.84%;descent-override:21.62%;line-gap-override:0%;unicode-range:U+30,U+33-34,U+36,U+38-39}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:93.05%;ascent-override:104.11%;descent-override:25.92%;line-gap-override:0%;unicode-range:U+20,U+A0}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:93.49%;ascent-override:103.62%;descent-override:25.80%;line-gap-override:0%;unicode-range:U+21,U+26,U+3A-3B,U+3F-40,U+5E-5F,U+A1,U+A5,U+A7,U+AE,U+B7,U+BC-BD,U+BF,U+2013-2014,U+201C-201D,U+2026,U+2122}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:113.55%;ascent-override:85.31%;descent-override:21.24%;line-gap-override:0%;unicode-range:U+22-25,U+28-29,U+2B-2C,U+2E,U+3C-3E,U+5B,U+5D,U+60,U+7B,U+7D-7E,U+A2-A4,U+A6,U+A8,U+AA-AD,U+AF-B0,U+B2-B6,U+B8-BB,U+BE,U+D7,U+F7,U+2018-2019}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:140.76%;ascent-override:68.82%;descent-override:17.14%;line-gap-override:0%;unicode-range:U+27,U+2A,U+2D,U+2F,U+5C,U+7C,U+A9,U+B1,U+2022,U+2039-203A,U+20AC}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:92.02%;ascent-override:105.28%;descent-override:26.21%;line-gap-override:0%;unicode-range:U+42,U+45-47,U+4C,U+52,U+C9}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:98.58%;ascent-override:98.27%;descent-override:24.47%;line-gap-override:0%;unicode-range:U+41,U+43-44,U+48-4B,U+4F-51,U+53,U+55,U+C0-C8,U+CA-D6,U+D8-DE}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:105.89%;ascent-override:91.49%;descent-override:22.78%;line-gap-override:0%;unicode-range:U+4D-4E,U+54,U+56-5A}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:102.92%;ascent-override:94.13%;descent-override:23.44%;line-gap-override:0%;unicode-range:U+69-6A,U+6C,U+EE-EF}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:100.76%;ascent-override:96.14%;descent-override:23.94%;line-gap-override:0%;unicode-range:U+61-65,U+67-68,U+6B,U+6D-76,U+78-79,U+DF-ED,U+F0-F6,U+F8-FF}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:118.67%;ascent-override:81.63%;descent-override:20.33%;line-gap-override:0%;unicode-range:U+66,U+77,U+7A}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:89.82%;ascent-override:107.85%;descent-override:26.85%;line-gap-override:0%;unicode-range:U+31,U+37}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:110.24%;ascent-override:87.88%;descent-override:21.88%;line-gap-override:0%;unicode-range:U+32,U+35}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:550 649;size-adjust:127.41%;ascent-override:76.03%;descent-override:18.93%;line-gap-override:0%;unicode-range:U+30,U+33-34,U+36,U+38-39}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:85.24%;ascent-override:113.65%;descent-override:28.30%;line-gap-override:0%;unicode-range:U+20,U+A0}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:95.19%;ascent-override:101.77%;descent-override:25.34%;line-gap-override:0%;unicode-range:U+21,U+26,U+3A-3B,U+3F-40,U+5E-5F,U+A1,U+A5,U+A7,U+AE,U+B7,U+BC-BD,U+BF,U+2013-2014,U+201D,U+2026,U+2122}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:115.03%;ascent-override:84.22%;descent-override:20.97%;line-gap-override:0%;unicode-range:U+22-25,U+28-29,U+2B-2C,U+2E,U+3C-3E,U+5B,U+5D,U+60,U+7B,U+7D-7E,U+A2-A4,U+A6,U+A8,U+AA-AD,U+AF-B0,U+B2-B6,U+B8-BB,U+BE,U+D7,U+F7,U+2018-2019,U+201C}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:131.68%;ascent-override:73.57%;descent-override:18.32%;line-gap-override:0%;unicode-range:U+27,U+2A,U+2D,U+2F,U+5C,U+7C,U+A9,U+B1,U+2022,U+2039-203A,U+20AC}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:93.61%;ascent-override:103.49%;descent-override:25.77%;line-gap-override:0%;unicode-range:U+42,U+45-47,U+4C,U+50,U+52,U+C9}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:102.00%;ascent-override:94.98%;descent-override:23.65%;line-gap-override:0%;unicode-range:U+41,U+43-44,U+48-4B,U+4E-4F,U+51,U+53,U+55,U+C0-C8,U+CA-D6,U+D8-DE}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:110.68%;ascent-override:87.53%;descent-override:21.79%;line-gap-override:0%;unicode-range:U+4D,U+54,U+56-5A}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:97.54%;ascent-override:99.32%;descent-override:24.73%;line-gap-override:0%;unicode-range:U+69-6A,U+6C,U+EE-EF}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:103.65%;ascent-override:93.46%;descent-override:23.27%;line-gap-override:0%;unicode-range:U+61-65,U+67-68,U+6B,U+6D-73,U+75-76,U+78,U+DF-ED,U+F0-F6,U+F8-FF}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:111.56%;ascent-override:86.84%;descent-override:21.62%;line-gap-override:0%;unicode-range:U+66,U+74,U+77,U+79-7A}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:91.04%;ascent-override:106.41%;descent-override:26.50%;line-gap-override:0%;unicode-range:U+31,U+37}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:113.73%;ascent-override:85.18%;descent-override:21.21%;line-gap-override:0%;unicode-range:U+32-33,U+35}
+@font-face{font-family:"TeamSyncInterFallback";src:local("Arial Bold"),local("Arial-BoldMT");font-weight:650 900;size-adjust:118.68%;ascent-override:81.63%;descent-override:20.32%;line-gap-override:0%;unicode-range:U+30,U+34,U+36,U+38-39}

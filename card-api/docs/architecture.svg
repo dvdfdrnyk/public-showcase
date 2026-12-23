@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="730" viewBox="0 0 1100 730" role="img" aria-labelledby="title desc">
+  <title id="title">Card API: from a linked brokerage to a pushed verdict</title>
+  <desc id="desc">The card app links or refreshes a brokerage through PortfolioService, which calls Plaid (a local stand-in in this copy); a daily job at 06:00 UTC refreshes every linked account. EligibilityService runs risk-core's classifier and gate on the new holdings in the same transaction. For an eligible portfolio, RiskEngineService runs risk-core's compute and stores the verdict in Postgres. Postgres NOTIFY wakes RiskBusService, which pushes the change to the cardholder over server-sent events.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg { fill: #0b1517; }
+      .panel { fill: #0f1e21; stroke: #22393c; stroke-width: 1; }
+      .box { fill: #10242a; stroke: #3b5b60; stroke-width: 1; }
+      .hl { fill: #3a2c0e; stroke: #f2b233; stroke-width: 2; }
+      .pill { fill: #f2b233; }
+      .pt { fill: #1a1405; font-size: 12px; font-weight: 700; }
+      .h { fill: #ffffff; font-size: 27px; font-weight: 700; }
+      .sec { fill: #63d0bf; font-size: 13px; font-weight: 700; }
+      .t { fill: #ffffff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .s { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .a { fill: none; stroke: #9fb6b4; stroke-width: 1.5; }
+      .ad { fill: none; stroke: #9fb6b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .al { fill: #63d0bf; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .neg { fill: #f2846c; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .dl { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .start { text-anchor: start; }
+      .end { text-anchor: end; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,1.5 L10,5 L0,8.5 z" fill="#9fb6b4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1100" height="730"/>
+  <text class="h" x="20" y="54">A linked brokerage becomes a credit verdict pushed to the app</text>
+
+  <rect class="panel" x="20" y="80" width="1060" height="626" rx="12"/>
+  <text class="sec" x="48" y="110">Request path: link, judge, compute, push</text>
+
+  <!-- Scheduled refresh -->
+  <rect class="box" x="408" y="128" width="240" height="72" rx="7"/>
+  <text class="t" x="528" y="152">PortfolioRefreshService</text>
+  <text class="s" x="528" y="170">@Cron: every day at 06:00 UTC</text>
+  <text class="s" x="528" y="186">re-pulls every linked account</text>
+  <path class="a" d="M528,200 V241" marker-end="url(#ah)"/>
+  <text class="al start" x="538" y="226">scheduled refresh</text>
+
+  <!-- Row 1: card app, PortfolioService, Plaid -->
+  <rect class="box" x="48" y="244" width="230" height="72" rx="7"/>
+  <text class="t" x="163" y="268">Card app</text>
+  <text class="s" x="163" y="286">the cardholder's view</text>
+  <text class="s" x="163" y="302">link, refresh, read the verdict</text>
+
+  <rect class="box" x="408" y="244" width="240" height="72" rx="7"/>
+  <text class="t" x="528" y="268">PortfolioService</text>
+  <text class="s" x="528" y="286">link, token exchange, refresh</text>
+  <text class="s" x="528" y="302">Plaid tokens encrypted at rest</text>
+
+  <rect class="box" x="788" y="244" width="240" height="72" rx="7"/>
+  <text class="t" x="908" y="268">Plaid stand-in</text>
+  <text class="s" x="908" y="286">Plaid-shaped answers for three</text>
+  <text class="s" x="908" y="302">sample brokerages (this copy)</text>
+
+  <path class="a" d="M278,266 H405" marker-end="url(#ah)"/>
+  <text class="al" x="343" y="260">link or refresh</text>
+  <path class="a" d="M648,266 H785" marker-end="url(#ah)"/>
+  <text class="al" x="718" y="260">Plaid calls</text>
+  <path class="ad" d="M788,296 H651" marker-end="url(#ah)"/>
+  <text class="dl" x="718" y="290">holdings</text>
+
+  <path class="a" d="M528,316 V357" marker-end="url(#ah)"/>
+  <text class="al start" x="538" y="342">new holdings, one transaction</text>
+
+  <!-- Row 2: eligibility -->
+  <rect class="box" x="408" y="360" width="240" height="72" rx="7"/>
+  <text class="t" x="528" y="384">EligibilityService</text>
+  <text class="s" x="528" y="402">runs the gate on every refresh</text>
+  <text class="s" x="528" y="418">outcome stored with the holdings</text>
+
+  <rect class="box" x="788" y="360" width="240" height="188" rx="7"/>
+  <text class="t" x="908" y="442">risk-core</text>
+  <text class="s" x="908" y="460">classifier and gate,</text>
+  <text class="s" x="908" y="476">VaR and credit limit</text>
+
+  <path class="a" d="M648,396 H785" marker-end="url(#ah)"/>
+  <text class="al" x="718" y="390">classifier + gate</text>
+
+  <path class="a" d="M528,432 V473" marker-end="url(#ah)"/>
+  <text class="al start" x="538" y="458">eligible</text>
+  <text class="neg end" x="518" y="458">not eligible: engine not run</text>
+
+  <!-- Row 3: verdict -->
+  <rect class="box" x="408" y="476" width="240" height="72" rx="7"/>
+  <text class="t" x="528" y="500">RiskEngineService</text>
+  <text class="s" x="528" y="518">assess(): APR tier, limit, LTV</text>
+  <text class="s" x="528" y="534">unconnected: $1,500 at 30% APR</text>
+
+  <path class="a" d="M648,512 H785" marker-end="url(#ah)"/>
+  <text class="al" x="718" y="506">runRiskCompute</text>
+
+  <path class="a" d="M528,548 V589" marker-end="url(#ah)"/>
+  <text class="al start" x="538" y="574">stores the verdict</text>
+
+  <!-- Row 4: Postgres and the push -->
+  <rect class="box" x="408" y="592" width="240" height="72" rx="7"/>
+  <text class="t" x="528" y="616">Postgres 16 (Prisma)</text>
+  <text class="s" x="528" y="634">holdings, eligibility outcomes,</text>
+  <text class="s" x="528" y="650">verdicts (7 tables)</text>
+
+  <rect class="hl" x="48" y="586" width="230" height="88" rx="8"/>
+  <rect class="pill" x="60" y="576" width="78" height="20" rx="10"/>
+  <text class="pt" x="70" y="590">Live push</text>
+  <text class="t" x="163" y="622">RiskBusService</text>
+  <text class="s" x="163" y="640">LISTEN on a dedicated pg client</text>
+  <text class="s" x="163" y="656">fans out to GET /risk/stream</text>
+
+  <path class="a" d="M408,628 H281" marker-end="url(#ah)"/>
+  <text class="al" x="343" y="622">NOTIFY</text>
+
+  <path class="a" d="M163,586 V319" marker-end="url(#ah)"/>
+  <text class="al start" x="173" y="404">SSE push (own verdicts only)</text>
+</svg>

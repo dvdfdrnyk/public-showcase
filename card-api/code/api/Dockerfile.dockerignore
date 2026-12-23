@@ -1,0 +1,10 @@
+# The build context is the repository root: send only risk-core and the API.
+**
+!risk-core/code/**
+!card-api/code/api/**
+**/node_modules
+**/dist
+**/coverage
+**/.env*
+**/.plaid-secrets.json
+**/data

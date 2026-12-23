@@ -1,0 +1,52 @@
+{
+  "id": "stmt_02",
+  "business": "Acme Synthetic LLC",
+  "account": "****2500",
+  "period": "02/01/2025 - 02/28/2025",
+  "opening_balance": 32079.31,
+  "closing_balance": 23438.74,
+  "transactions": [
+    {
+      "date": "02/02/2025",
+      "description": "ACH DEBIT UTILITIES",
+      "amount": 5473.2,
+      "balance": 37552.51
+    },
+    {
+      "date": "02/03/2025",
+      "description": "POS PURCHASE STORE 88",
+      "amount": 5764.32,
+      "balance": 43316.83
+    },
+    {
+      "date": "02/06/2025",
+      "description": "SERVICE FEE",
+      "amount": -8424.62,
+      "balance": 34892.21
+    },
+    {
+      "date": "02/07/2025",
+      "description": "ACH CREDIT VENDOR PMT",
+      "amount": 3307.93,
+      "balance": 38200.14
+    },
+    {
+      "date": "02/10/2025",
+      "description": "POS PURCHASE STORE 88",
+      "amount": -8031.52,
+      "balance": 30168.62
+    },
+    {
+      "date": "02/11/2025",
+      "description": "DEPOSIT BRANCH 07",
+      "amount": -2113.89,
+      "balance": 28054.73
+    },
+    {
+      "date": "02/13/2025",
+      "description": "WIRE TRANSFER OUT",
+      "amount": -4615.99,
+      "balance": 23438.74
+    }
+  ]
+}

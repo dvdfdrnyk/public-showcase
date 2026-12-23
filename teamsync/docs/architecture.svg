@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="672" viewBox="0 0 1100 672" role="img" aria-labelledby="title desc">
+  <title id="title">TeamSync: the team app and the access-code demo in one container</title>
+  <desc id="desc">Diagram of TeamSync in one container: team members sign in with GitHub to the team app, which keeps its data in MongoDB, runs the nightly and morning jobs, and sends the digest in the app and by email; demo visitors sign in with an access code, and the team app passes their requests to the demo copy, which runs as its own user with its own database, one copy of the fictional team per code, and no outside services.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg { fill: #0b1517; }
+      .h1 { fill: #ffffff; font-size: 27px; font-weight: 700; }
+      .panel { fill: #0f1e21; stroke: #22393c; stroke-width: 1; }
+      .sec { fill: #63d0bf; font-size: 13px; font-weight: 700; }
+      .frame { fill: none; stroke: #63d0bf; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .box { fill: #10242a; stroke: #3b5b60; stroke-width: 1; }
+      .boxd { fill: #10242a; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .t { fill: #ffffff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .s { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .ar { fill: none; stroke: #9fb6b4; stroke-width: 1.5; }
+      .ard { fill: none; stroke: #9fb6b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .al { fill: #63d0bf; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .neg { fill: #f2846c; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .start { text-anchor: start; }
+      .hl { fill: #3a2c0e; stroke: #f2b233; stroke-width: 2; }
+      .pill { fill: #f2b233; }
+      .pt { fill: #1a1405; font-size: 12px; font-weight: 700; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6b4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="672"/>
+  <text class="h1" x="20" y="48">TeamSync: the team app and the access-code demo in one container</text>
+
+  <rect class="panel" x="20" y="70" width="1060" height="582" rx="12"/>
+
+  <!-- The container -->
+  <rect class="frame" x="296" y="104" width="524" height="476" rx="10"/>
+  <text class="sec" x="312" y="124">One container (App Runner)</text>
+
+  <!-- Left: who signs in -->
+  <g class="n">
+    <rect class="box" x="48" y="136" width="190" height="92" rx="7"/>
+    <text class="t" x="143" y="162">Team members</text>
+    <text class="s" x="143" y="181">sign in with GitHub:</text>
+    <text class="s" x="143" y="197">org members; a team admin</text>
+    <text class="s" x="143" y="213">approves new accounts</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="48" y="240" width="190" height="92" rx="7"/>
+    <text class="t" x="143" y="266">Demo visitors</text>
+    <text class="s" x="143" y="285">sign in with an access code</text>
+    <text class="s" x="143" y="301">made by a team admin in</text>
+    <text class="s" x="143" y="317">Settings → Demo access</text>
+  </g>
+
+  <!-- The team app -->
+  <g class="n">
+    <rect class="box" x="316" y="136" width="484" height="180" rx="7"/>
+    <text class="t" x="558" y="160">Team app (Next.js) · user nextjs</text>
+    <text class="s" x="558" y="180">projects, todos, threads, the team page and the digest;</text>
+    <text class="s" x="558" y="196">GitHub-backed repos and issues; Settings → Demo access;</text>
+    <text class="s" x="558" y="212">limits per account and per address</text>
+  </g>
+  <g class="n hlg">
+    <rect class="hl" x="332" y="236" width="220" height="64" rx="8"/>
+    <rect class="pill" x="344" y="226" width="92" height="20" rx="10"/>
+    <text class="pt" x="356" y="240">Front door</text>
+    <text class="s" x="442" y="268">demo sessions and code</text>
+    <text class="s" x="442" y="284">sign-ins go to the demo copy</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="568" y="236" width="216" height="64" rx="7"/>
+    <text class="t" x="676" y="258">Scheduled jobs</text>
+    <text class="s" x="676" y="276">nightly auto-detect,</text>
+    <text class="s" x="676" y="292">morning digest</text>
+  </g>
+
+  <!-- The demo copy -->
+  <g class="n">
+    <rect class="box" x="316" y="420" width="484" height="140" rx="7"/>
+    <text class="t" x="558" y="446">Demo copy · user demo</text>
+    <text class="s" x="558" y="466">its own system user, database and session key,</text>
+    <text class="s" x="558" y="482">and none of the team app's secrets;</text>
+    <text class="s" x="558" y="498">reachable only through the front door (127.0.0.1);</text>
+    <text class="s" x="558" y="514">visitors' changes stay in their code's copy, up to a daily limit;</text>
+    <text class="s" x="558" y="530">if it stops, visitors see "The demo is not available"</text>
+    <text class="s" x="558" y="546">while the team app keeps serving, and it restarts</text>
+  </g>
+
+  <!-- Right: data and services -->
+  <g class="n">
+    <rect class="box" x="884" y="136" width="176" height="104" rx="7"/>
+    <text class="t" x="972" y="162">MongoDB (team)</text>
+    <text class="s" x="972" y="181">21 models: accounts,</text>
+    <text class="s" x="972" y="197">projects, threads,</text>
+    <text class="s" x="972" y="213">notifications, audit</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="884" y="252" width="176" height="64" rx="7"/>
+    <text class="t" x="972" y="278">Email (Amazon SES)</text>
+    <text class="s" x="972" y="296">the morning digest</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="884" y="410" width="176" height="96" rx="7"/>
+    <text class="t" x="972" y="436">MongoDB (demo)</text>
+    <text class="s" x="972" y="455">a separate cluster:</text>
+    <text class="s" x="972" y="471">one copy of the fictional</text>
+    <text class="s" x="972" y="487">team for each code</text>
+  </g>
+  <g class="n">
+    <rect class="boxd" x="884" y="520" width="176" height="60" rx="7"/>
+    <text class="t" x="972" y="544">Outside services</text>
+    <text class="s" x="972" y="562">GitHub, email, AI, uploads</text>
+  </g>
+
+  <!-- Arrows -->
+  <path class="ar" d="M238 182 L316 182" marker-end="url(#ah)"/>
+  <text class="al" x="277" y="175">sign-in</text>
+  <path class="ar" d="M238 286 L332 286" marker-end="url(#ah)"/>
+  <text class="al" x="285" y="279">access code</text>
+  <path class="ar" d="M800 188 L884 188" marker-end="url(#ah)"/>
+  <text class="al" x="842" y="181">Mongoose</text>
+  <path class="ar" d="M784 284 L884 284" marker-end="url(#ah)"/>
+  <text class="al" x="842" y="277">digest</text>
+  <path class="ar" d="M442 300 L442 420" marker-end="url(#ah)"/>
+  <text class="al start" x="452" y="364">127.0.0.1 only</text>
+  <path class="ar" d="M800 458 L884 458" marker-end="url(#ah)"/>
+  <text class="al" x="842" y="451">Mongoose</text>
+  <path class="ard" d="M800 548 L884 548" marker-end="url(#ah)"/>
+  <text class="neg" x="842" y="541">off in code</text>
+
+  <!-- Notes -->
+  <text class="s start" x="48" y="616">Without the demo's settings, the container runs the team app alone.</text>
+  <text class="s start" x="48" y="634">The local demo (the start scripts) runs the demo copy by itself, on an in-memory MongoDB, with one access code it prints.</text>
+</svg>

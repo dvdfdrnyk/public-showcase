@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="762" viewBox="0 0 1100 762" role="img" aria-labelledby="title desc">
+  <title id="title">A bank statement becomes a scored deal, ranked by lender fit</title>
+  <desc id="desc">In the full local stack, the React frontend uploads statement PDFs to the NestJS API, which writes a parse job to Postgres. The Python parse worker claims the job, parses tables by word geometry, reconciles each month to the penny, and finds fraud signals, positions and metrics, then writes the results back. The API matches the merchant against each lender with knockouts and a fit score, and the frontend shows the ranked lenders for review and send. The live demo is the frontend alone on sample data.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg { fill: #0b1517; }
+      .h1 { fill: #ffffff; font-size: 27px; font-weight: 700; }
+      .panel { fill: #0f1e21; stroke: #22393c; stroke-width: 1; }
+      .sec { fill: #63d0bf; font-size: 13px; font-weight: 700; }
+      .div { stroke: #22393c; stroke-width: 1; }
+      .box { fill: #10242a; stroke: #3b5b60; stroke-width: 1; }
+      .boxd { fill: #10242a; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .t { fill: #ffffff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .s { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .ar { fill: none; stroke: #9fb6b4; stroke-width: 1.5; }
+      .ard { fill: none; stroke: #9fb6b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .al { fill: #63d0bf; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .neg { fill: #f2846c; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .start { text-anchor: start; }
+      .grp { fill: none; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .cap { fill: #a9bcbb; font-size: 12px; }
+      .hl { fill: #3a2c0e; stroke: #f2b233; stroke-width: 2; }
+      .pill { fill: #f2b233; }
+      .pt { fill: #1a1405; font-size: 12px; font-weight: 700; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6b4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="762"/>
+  <text class="h1" x="20" y="48">A bank statement becomes a scored deal, ranked by lender fit</text>
+
+  <rect class="panel" x="20" y="70" width="1060" height="672" rx="12"/>
+  <text class="sec" x="48" y="100">Full local stack (Docker Compose): statement PDFs in, a ranked and reviewed submission out</text>
+
+  <!-- Row 1: upload and intake -->
+  <g class="n">
+    <rect class="box" x="48" y="164" width="200" height="92" rx="7"/>
+    <text class="t" x="148" y="191">Statement upload</text>
+    <text class="s" x="148" y="210">React frontend: the broker</text>
+    <text class="s" x="148" y="226">adds the application and</text>
+    <text class="s" x="148" y="242">3 months of statements</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="313" y="164" width="200" height="92" rx="7"/>
+    <text class="t" x="413" y="191">NestJS API</text>
+    <text class="s" x="413" y="210">auth and org tenancy; keeps</text>
+    <text class="s" x="413" y="226">each PDF, then writes a</text>
+    <text class="s" x="413" y="242">parse job</text>
+  </g>
+
+  <!-- Postgres, the channel between API and worker -->
+  <g class="n">
+    <rect class="box" x="578" y="164" width="160" height="372" rx="7"/>
+    <text class="t" x="658" y="306">Postgres 16</text>
+    <text class="s" x="658" y="326">every query carries</text>
+    <text class="s" x="658" y="342">the caller's org;</text>
+    <text class="s" x="658" y="358">the parse-job table</text>
+    <text class="s" x="658" y="374">is the queue, so no</text>
+    <text class="s" x="658" y="390">message broker</text>
+  </g>
+
+  <!-- The parse worker -->
+  <text class="cap" x="802" y="134">Python parse worker (code/backend)</text>
+  <rect class="grp" x="802" y="144" width="250" height="412" rx="10"/>
+  <g class="n">
+    <rect class="box" x="818" y="164" width="218" height="92" rx="7"/>
+    <text class="t" x="927" y="191">Parse by word geometry</text>
+    <text class="s" x="927" y="210">digital or scanned check;</text>
+    <text class="s" x="927" y="226">rows rebuilt from where</text>
+    <text class="s" x="927" y="242">each word sits on the page</text>
+  </g>
+  <g class="n hlg">
+    <rect class="hl" x="818" y="290" width="218" height="120" rx="8"/>
+    <rect class="pill" x="830" y="280" width="116" height="20" rx="10"/>
+    <text class="pt" x="840" y="294">The trust gate</text>
+    <text class="t" x="927" y="324">Reconcile to the penny</text>
+    <text class="s" x="927" y="343">opening + credits − debits</text>
+    <text class="s" x="927" y="359">must equal the closing</text>
+    <text class="s" x="927" y="375">balance within $0.01;</text>
+    <text class="s" x="927" y="391">a break: Needs Attention</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="818" y="444" width="218" height="92" rx="7"/>
+    <text class="t" x="927" y="471">Signals and positions</text>
+    <text class="s" x="927" y="490">fraud signals as named flags;</text>
+    <text class="s" x="927" y="506">MCA positions by fingerprint;</text>
+    <text class="s" x="927" y="522">revenue, balance, NSF metrics</text>
+  </g>
+
+  <!-- Row 3: matching and review -->
+  <g class="n">
+    <rect class="box" x="313" y="444" width="200" height="92" rx="7"/>
+    <text class="t" x="413" y="471">Lender matching</text>
+    <text class="s" x="413" y="490">knockouts, then a 0 to 100</text>
+    <text class="s" x="413" y="506">fit score per lender, with</text>
+    <text class="s" x="413" y="522">required against actual</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="48" y="444" width="200" height="92" rx="7"/>
+    <text class="t" x="148" y="471">Review and send</text>
+    <text class="s" x="148" y="490">discrepancy review and</text>
+    <text class="s" x="148" y="506">three pre-send gates; no</text>
+    <text class="s" x="148" y="522">real lender is contacted</text>
+  </g>
+
+  <!-- Arrows, row 1 -->
+  <path class="ar" d="M248 210 L313 210" marker-end="url(#ah)"/>
+  <text class="al" x="280" y="203">PDFs</text>
+  <path class="ar" d="M513 210 L578 210" marker-end="url(#ah)"/>
+  <text class="al" x="545" y="203">parse job</text>
+  <path class="ar" d="M738 210 L818 210" marker-end="url(#ah)"/>
+  <text class="al" x="770" y="203">claimed</text>
+
+  <!-- Arrows, worker -->
+  <path class="ar" d="M927 256 L927 290" marker-end="url(#ah)"/>
+  <text class="al start" x="935" y="278">rows</text>
+  <path class="ar" d="M927 410 L927 444" marker-end="url(#ah)"/>
+  <text class="al start" x="935" y="432">reconciled</text>
+
+  <!-- Arrows, row 3 (back toward the broker) -->
+  <path class="ar" d="M818 490 L738 490" marker-end="url(#ah)"/>
+  <text class="al" x="770" y="483">results</text>
+  <path class="ar" d="M578 490 L513 490" marker-end="url(#ah)"/>
+  <text class="al" x="545" y="483">profile</text>
+  <path class="ar" d="M313 490 L248 490" marker-end="url(#ah)"/>
+  <text class="al" x="280" y="483">ranked</text>
+
+  <!-- Section 2: the live demo -->
+  <line class="div" x1="20" y1="574" x2="1080" y2="574"/>
+  <text class="sec" x="48" y="604">Live demo: the frontend alone, on built-in sample data</text>
+  <g class="n">
+    <rect class="box" x="48" y="626" width="240" height="92" rx="7"/>
+    <text class="t" x="168" y="653">Sample data (seedData.ts)</text>
+    <text class="s" x="168" y="672">fictional merchants, lenders</text>
+    <text class="s" x="168" y="688">and people, in the same</text>
+    <text class="s" x="168" y="704">shapes as the API returns</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="420" y="626" width="260" height="92" rx="7"/>
+    <text class="t" x="550" y="653">React frontend (Vercel)</text>
+    <text class="s" x="550" y="672">the data-source switch reads</text>
+    <text class="s" x="550" y="688">the sample data; an upload</text>
+    <text class="s" x="550" y="704">says nothing was sent</text>
+  </g>
+  <g class="n">
+    <rect class="boxd" x="812" y="626" width="240" height="92" rx="7"/>
+    <text class="t" x="932" y="653">API, worker and Postgres</text>
+    <text class="s" x="932" y="672">full local stack only:</text>
+    <text class="s" x="932" y="688">not in the live demo</text>
+  </g>
+  <path class="ar" d="M288 672 L420 672" marker-end="url(#ah)"/>
+  <text class="al" x="354" y="665">bundled in</text>
+  <path class="ard" d="M680 672 L812 672" marker-end="url(#ah)"/>
+  <text class="neg" x="746" y="665">no network calls</text>
+</svg>

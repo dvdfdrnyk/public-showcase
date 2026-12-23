@@ -1,0 +1,21 @@
+# dependencies
+node_modules
+
+# build output
+dist
+
+# local env
+.env
+.env.local
+!.env.example
+
+# coverage
+coverage
+
+*.log
+
+# local uploaded artifacts (Ph10 stores uploads on local disk; encryption-at-rest
+# + signed URLs are Phase 11). Default upload root is the OS tmpdir; a repo-local
+# SUS_UPLOAD_DIR must never be committed.
+uploads
+sus-uploads

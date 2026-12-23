@@ -1,0 +1,136 @@
+# 23 Street - The Standard Card (Long-form)
+
+Archived portfolio copy; 23 Street is no longer operating. Not a real offer.
+
+A portfolio-backed credit card for investors who prefer to stay invested.
+
+> Full plain-text mirror of https://davidfedornyak-23street-site.vercel.app - optimized for LLM ingestion. For the structured short form, see https://davidfedornyak-23street-site.vercel.app/llms.txt.
+
+---
+
+## What is a portfolio-backed credit card?
+
+A **portfolio-backed credit card** (synonyms: investment-backed credit card, securities-backed credit card, brokerage-backed credit card, stock-backed credit card) is a credit card whose credit limit is determined by the value and risk profile of the cardholder's investment portfolio rather than by their FICO credit score.
+
+The Standard Card by 23 Street is the first consumer credit card of this kind designed for retail investors with $25,000+ brokerage portfolios. The card is issued under a card network license by an FDIC-member issuing bank.
+
+## Why it exists
+
+Traditional credit cards underwrite on credit history (FICO score). This penalizes high-earning professionals - particularly H.E.N.R.Y.s (High Earner, Not Rich Yet) - who hold significant investment assets but may have limited credit history (e.g. recent immigrants, young professionals, people who pay everything in cash). $80,000 in diversified equities is a more honest financial signal than a three-digit score built on credit history.
+
+The alternative for investors who want to access liquidity without selling has historically been a securities-backed line of credit (SBLOC): you pledge your portfolio, the bank advances you a loan, you wire the funds, and you spend from there. SBLOCs are slow (multi-day setup), high-minimum (typically $100K+ portfolio), and ergonomically clumsy - you have to think about funding before you spend.
+
+The Standard Card collapses that flow into a single swipe. The credit is portfolio-backed; the experience is just a card.
+
+## How it works (three steps)
+
+### Step 1 - Connect
+
+The cardholder links their brokerage accounts via Plaid. Supported brokerages include Fidelity, Charles Schwab, Interactive Brokers, Robinhood, E*TRADE, and other major U.S. retail brokerages. Plaid surfaces a read-only feed of holdings, balances, and account metadata.
+
+### Step 2 - Calculate
+
+23 Street's proprietary risk engine evaluates the connected portfolio in real-time. Inputs include:
+- Asset composition (equity vs. fixed income vs. cash vs. concentrated single-name)
+- Historical and implied volatility of holdings
+- VaR / CVaR (Value-at-Risk / Conditional Value-at-Risk) tail-risk analysis
+- Correlation structure (concentration risk)
+
+Output is a risk-adjusted credit limit. Decisioning runs in under 100 milliseconds.
+
+### Step 3 - Spend
+
+The cardholder swipes the physical or virtual card everywhere, worldwide. The transaction settles immediately. No liquidation. No capital gains event. No ACATS transfer. No wire. The cardholder's brokerage positions stay exactly where they were before the swipe - held by the cardholder's own brokerage, in the cardholder's own name.
+
+## Comparison to alternatives
+
+| Product | Underwriting | Liquidity speed | Min. assets | Portfolio sold? |
+|---------|--------------|-----------------|-------------|-----------------|
+| The Standard Card | Investment portfolio | Instant (card swipe) | $25,000 | No |
+| Traditional unsecured credit card | FICO score | Instant (card swipe) | n/a | n/a |
+| SBLOC (securities-backed line of credit) | Portfolio | Multi-day (wire) | $100,000+ | No, but pledged |
+| Margin loan | Portfolio | Instant (within brokerage) | Varies | Forced liquidation possible on margin call |
+| Private bank Visa Infinite | AUM relationship | Instant (card swipe) | $1M-$5M+ AUM | n/a |
+
+## Features
+
+### Portfolio-backed credit line
+
+The card's credit limit is set by the risk-adjusted value of the cardholder's connected brokerage holdings. As the portfolio grows, the limit grows with it. If holdings decline materially, the limit may adjust downward - the cardholder is notified of any change and the reason.
+
+### Portfolio loan liquidity, without liquidating
+
+Every swipe draws against the connected portfolio without selling any position. The cardholder continues to own their shares, collect dividends, and participate in market movements as normal.
+
+### Rewards
+
+Cashback on every purchase. Rates and terms in the cardholder agreement.
+
+### Network acceptance
+
+The Standard Card is a credit card. It is accepted everywhere - globally, online and in-person.
+
+## Eligibility
+
+- Minimum $25,000 in an eligible investment portfolio at a supported U.S. brokerage.
+- FICO score is **not** a qualifying criterion.
+- The card is currently available by invitation; the public waitlist is open at https://davidfedornyak-23street-site.vercel.app.
+
+## Frequently asked questions
+
+### How does a portfolio-backed credit card determine my credit line?
+
+As an investment-backed credit card, your limit is set by the risk profile of your investment portfolio, not your FICO score. We assess the composition and volatility of your holdings to arrive at a credit line that reflects what your portfolio is actually worth. As your portfolio grows, your limit grows with it.
+
+### Do I need a good credit score to qualify for an investment-backed credit card?
+
+No. The Standard Card is underwritten with your investment portfolio, not your credit history. FICO is not a qualifying criterion. If you hold at least $25,000 in an investment portfolio, that is the signal that matters.
+
+### What happens to my investments when I use the card?
+
+Nothing changes. Your portfolio stays exactly where it is. You continue to own your positions, collect dividends, and participate in market movements as normal. Your holdings are never sold, transferred, or locked.
+
+### How is this different from borrowing against my portfolio at a bank?
+
+Securities-backed lines of credit (SBLOCs) require you to draw funds, move them to a bank account, and spend from there. The process takes days and often requires $100K+ minimums. The Standard Card is a credit card - accepted everywhere, with transactions that settle immediately. No draw requests, no wire transfers, no waiting.
+
+### What if my portfolio loses value?
+
+Your credit limit moves with your portfolio, in both directions. If your holdings decline materially, your limit may adjust downward. You will always be notified of any change and the reason for it. This is the tradeoff for credit that actually reflects your wealth: it is a live signal, not a one-time snapshot.
+
+### Is this a margin loan?
+
+No. A margin loan is designed for buying additional securities and is governed by Reg T / Reg U with margin-call mechanics that can force liquidation. The Standard Card is a consumer credit product designed for everyday spending. There is no margin-call mechanic.
+
+### Does using the card trigger a capital gains event?
+
+No. The cardholder's holdings are not sold to fund the transaction. There is no realized gain and no taxable event from card usage.
+
+### Who is this card for?
+
+H.E.N.R.Y.s - High Earner, Not Rich Yet. Professionals who have meaningful investment assets ($25K+) but who don't want to liquidate them to access liquidity, and who often have credit scores that don't reflect their actual financial position.
+
+## About 23 Street
+
+23 Street is a financial technology company headquartered in New York City. The firm builds credit products secured by investment portfolios.
+
+- **23 Street Sample Co.** - program manager and investment advisory entity. Not a bank; not currently registered as an investment adviser with the SEC or any state.
+- **Issuing bank** - FDIC-member institution; details in the cardholder agreement.
+- **Network** - Major U.S. card network; details in the cardholder agreement.
+
+### Contact
+
+- Email: hello@example.com
+- Address: 100 Example Avenue, Suite 100, New York, NY 10001, United States
+- Website: https://davidfedornyak-23street-site.vercel.app
+- X (Twitter): https://example.com/social/x
+- LinkedIn: https://example.com/social/linkedin
+- Instagram: https://example.com/social/instagram
+
+## Compliance notes
+
+- The Standard Card is issued by an FDIC-member issuing bank pursuant to a card network license.
+- 23 Street Sample Co. is a program manager and is not a bank.
+- 23 Street Sample Co. is not currently registered as an investment adviser with the U.S. Securities and Exchange Commission or any state securities authority.
+- All investments involve risk. Credit lines are subject to approval and portfolio verification.
+- See https://davidfedornyak-23street-site.vercel.app/disclosures for full legal disclaimers, terms of service, and privacy policy.

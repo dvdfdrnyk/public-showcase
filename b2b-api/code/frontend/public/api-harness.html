@@ -1,0 +1,1483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Standard B2B API — API console</title>
+<style>
+  /* ============================================================
+     23 STREET design system — dark-only, institutional.
+     Backgrounds Midnight/Charcoal/Ash/Smoke; text Ivory/Silver/Stone;
+     two sanctioned state accents (Error #F87171, Positive #5FB682) only.
+     Variable NAMES are preserved from the original sheet because the
+     inline scripts emit `var(--line/--text/--muted/--ok)`; only their
+     VALUES are remapped to the palette so behavior is untouched.
+     ============================================================ */
+  :root {
+    --bg: #121212;        /* Midnight  — page canvas            */
+    --panel: #232323;     /* Charcoal  — cards, header, config  */
+    --panel2: #1b1b1b;    /* recessed  — inputs, wells, chips   */
+    --line: #2E2E2E;      /* Ash       — borders, dividers      */
+    --smoke: #383838;     /* Smoke     — structural header lines */
+    --text: #EFECE7;      /* Ivory     — primary text           */
+    --silver: #DEDEDE;    /* Silver    — secondary text         */
+    --muted: #A39C8F;     /* Stone     — labels, metadata       */
+    --accent: #EFECE7;    /* Ivory     — emphasis (was blue)    */
+    --accent2: #EFECE7;   /* Ivory     — emphasis (was purple)  */
+    --ok: #5FB682;        /* Positive  — gain / success ONLY    */
+    --warn: #A39C8F;      /* Stone     — caution (no amber)     */
+    --err: #F87171;       /* Error     — destructive ONLY       */
+    --display: "Playfair Display", Georgia, serif;
+    --ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.6 var(--body); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--muted); }
+  a:hover { text-decoration-color: var(--text); }
+  header.top { padding: 22px 24px 20px; border-bottom: 1px solid var(--smoke); background: var(--panel); }
+  header.top .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+  header.top .wordmark { font-family: var(--ui); font-weight: 500; font-size: 13px;
+    text-transform: uppercase; letter-spacing: 0.32em; color: var(--text); }
+  header.top .brand .rule { width: 1px; height: 16px; background: var(--smoke); }
+  header.top .brand .surface { font-family: var(--ui); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.24em; color: var(--muted); }
+  header.top h1 { margin: 0 0 6px; font-family: var(--display); font-weight: 400; font-size: 26px;
+    letter-spacing: 0.01em; line-height: 1.15; color: var(--text); }
+  header.top p { margin: 0; color: var(--silver); font-size: 13px; }
+  header.top .naming { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* config bar */
+  .config { position: sticky; top: 0; z-index: 20; background: var(--panel);
+    border-bottom: 1px solid var(--line); padding: 16px 24px; }
+  .config .grid { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px 18px;
+    grid-template-columns: 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-family: var(--ui); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.16em; color: var(--muted); }
+  .field .row { display: flex; gap: 8px; }
+  input[type=text], textarea, select {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 4px; padding: 8px 10px; font-family: var(--mono); font-size: 12.5px; width: 100%;
+    outline: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
+  input[type=text]::placeholder, textarea::placeholder { color: var(--muted); }
+  input[type=text]:focus, textarea:focus, select:focus {
+    border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+  textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+  .hint { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .hint code { background: var(--panel2); border: 1px solid var(--line); padding: 1px 5px;
+    border-radius: 4px; font-family: var(--mono); }
+
+  /* Buttons — 23 STREET: square, uppercase, tracked. Default = transparent w/
+     Ivory text + Ash border; primary = Ivory-bordered, inverts to Ivory fill /
+     Midnight text on hover; ghost = Stone text, faint hover; send = primary. */
+  button { cursor: pointer; border: 1px solid var(--line); background: transparent;
+    color: var(--text); border-radius: 0; padding: 8px 14px; font-family: var(--ui);
+    font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.12em;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; }
+  button:hover { border-color: var(--text); background: rgba(239, 236, 231, 0.06); }
+  button.primary { background: transparent; border-color: var(--text); color: var(--text); }
+  button.primary:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+  button.ghost { background: transparent; border-color: transparent; color: var(--muted);
+    font-weight: 500; padding: 6px 10px; }
+  button.ghost:hover { color: var(--text); background: rgba(35, 35, 35, 0.6); border-color: transparent; }
+  button.send { background: transparent; border-color: var(--text); color: var(--text); }
+  button.send:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:disabled:hover { background: transparent; border-color: var(--line); color: var(--text); }
+
+  h2.section { margin: 36px 0 10px; font-family: var(--ui); font-weight: 500; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.2em; color: var(--text);
+    border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  h2.section .tag { font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: 0;
+    text-transform: none; color: var(--muted); margin-left: 10px; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+    padding: 16px; margin: 12px 0; }
+  /* Status outcome accents — sole-use: Positive (2xx), Stone (4xx, neutral
+     caution — no amber in the palette), Error (5xx). */
+  .card.s2xx { border-left: 2px solid var(--ok); }
+  .card.s4xx { border-left: 2px solid var(--warn); }
+  .card.s5xx { border-left: 2px solid var(--err); }
+  .card .ep { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  /* HTTP method chips — quiet mono labels (verbs aren't a state, so no hue);
+     DELETE alone leans on the sole-use Error color to signal destructiveness. */
+  .m { font-family: var(--mono); font-weight: 600; font-size: 10.5px; letter-spacing: 0.06em;
+    padding: 2px 8px; border-radius: 4px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--text); }
+  .m.GET { color: var(--silver); }
+  .m.POST { color: var(--text); }
+  .m.PUT { color: var(--silver); }
+  .m.DELETE { color: var(--err); border-color: rgba(248, 113, 113, 0.45); }
+  .path { font-family: var(--mono); font-size: 13px; color: var(--text); }
+  .desc { color: var(--silver); font-size: 12.5px; margin: 8px 0 0; line-height: 1.55; }
+  .expect { color: var(--muted); font-size: 11.5px; margin-top: 5px; line-height: 1.55; }
+  .expect b { color: var(--text); font-weight: 600; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .param { display: flex; align-items: center; gap: 6px; }
+  .param label { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .param input { width: 320px; }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .resp { margin-top: 12px; display: none; }
+  .resp.show { display: block; }
+  .resp .status { font-family: var(--mono); font-size: 12px; margin-bottom: 8px; color: var(--muted); }
+  .resp .status .code { font-weight: 600; padding: 1px 8px; border-radius: 4px;
+    border: 1px solid var(--line); background: var(--panel2); }
+  .resp .status .code.ok { color: var(--ok); border-color: rgba(95, 182, 130, 0.45); }
+  .resp .status .code.warn { color: var(--silver); }
+  .resp .status .code.err { color: var(--err); border-color: rgba(248, 113, 113, 0.45); }
+  pre { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 12px;
+    overflow: auto; max-height: 360px; font-family: var(--mono); font-size: 12px;
+    line-height: 1.5; color: var(--silver); margin: 0; }
+  .pillrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .note { background: var(--panel2); border: 1px solid var(--line); border-left: 2px solid var(--muted);
+    border-radius: 4px; padding: 12px 14px; font-size: 12.5px; color: var(--silver);
+    line-height: 1.6; margin: 12px 0; }
+  .warnnote { border-left-color: var(--err); color: var(--silver); }
+  .small { font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  .seed-out { margin-top: 8px; }
+
+  /* tabs */
+  nav.tabs { position: sticky; top: 0; z-index: 30; display: flex; gap: 28px;
+    background: var(--bg); border-bottom: 1px solid var(--line); padding: 0 24px; }
+  nav.tabs .tab { background: transparent; border: 0; border-bottom: 1px solid transparent;
+    color: var(--muted); font-family: var(--ui); font-weight: 500; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.18em; padding: 14px 0; margin-bottom: -1px;
+    border-radius: 0; transition: color 200ms ease, border-color 200ms ease; }
+  nav.tabs .tab:hover { color: var(--text); background: transparent; }
+  nav.tabs .tab.active { background: transparent; border-bottom-color: var(--text); color: var(--text); }
+  .config { top: 46px; }            /* sits under the sticky tab bar */
+  .view { animation: fade .15s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* API reference (Swagger UI) embed */
+  .docsbar { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; flex-wrap: wrap; }
+  .docsbar .spacer { flex: 1; }
+  .docshint { margin-bottom: 8px; }
+  /* height is set by JS to the embedded doc's content height (same-origin) so the
+     iframe never scrolls internally — only the main page scrolls. min-height keeps
+     it usable before JS sizes it / in cross-origin :3000-direct mode. */
+  .docsframe { width: 100%; min-height: 600px; display: block;
+    border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+
+  /* getting-started rendered markdown */
+  .article { color: var(--silver); }
+  .article h1 { font-family: var(--display); font-weight: 400; font-size: 28px; letter-spacing: 0.01em;
+    color: var(--text); margin: 22px 0 10px; line-height: 1.15; }
+  .article h2 { font-family: var(--display); font-weight: 400; font-size: 20px; color: var(--text);
+    margin: 28px 0 10px; border-bottom: 1px solid var(--line); padding-bottom: 7px; }
+  .article h3 { font-family: var(--ui); font-weight: 500; font-size: 12px; text-transform: uppercase;
+    letter-spacing: 0.16em; color: var(--muted); margin: 18px 0 8px; }
+  .article p { margin: 10px 0; line-height: 1.65; }
+  .article ul, .article ol { margin: 10px 0; padding-left: 22px; line-height: 1.65; }
+  .article li { margin: 5px 0; }
+  .article a { text-decoration: underline; }
+  .article blockquote { margin: 12px 0; padding: 10px 14px; border-left: 2px solid var(--muted);
+    background: var(--panel2); border-radius: 0 4px 4px 0; color: var(--silver); }
+  .article code { background: var(--panel2); border: 1px solid var(--line); padding: 1px 5px;
+    border-radius: 4px; font-family: var(--mono); font-size: 12.5px; color: var(--text); }
+  .article pre.md { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px;
+    padding: 12px; overflow: auto; margin: 12px 0; }
+  .article pre.md code { background: none; border: 0; padding: 0; font-size: 12.5px; line-height: 1.55;
+    color: var(--silver); }
+  .article hr { border: none; border-top: 1px solid var(--line); margin: 20px 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="wordmark">23 Street</span>
+    <span class="rule"></span>
+    <span class="surface">Standard · Developer Console</span>
+  </div>
+  <h1>Standard B2B Risk-Underwriting API — API console</h1>
+  <p>Click a button per endpoint and see the live request and response.</p>
+  <p class="naming">External-audience naming: entity = <b>23 Street</b>, product = <b>Standard</b>. The <code>@23-street/*</code> scope is build-internal only.</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-view="harness">Test Harness</button>
+  <button class="tab" data-view="gs">Getting Started</button>
+  <button class="tab" data-view="docs">API Reference</button>
+  <button class="tab" data-view="tiers">Tiers</button>
+</nav>
+
+<section class="config" id="configBar">
+  <div class="grid">
+    <div class="field">
+      <label>Base URL <span class="small">(blank = same origin via the dashboard proxy — recommended)</span></label>
+      <div class="row">
+        <input id="baseUrl" type="text" placeholder="(blank) — relative, proxied by the :5180 dashboard" />
+        <button class="ghost" onclick="setBase('')">Use proxy</button>
+        <button class="ghost" onclick="setBase('http://localhost:8090')">:8090 direct</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Bootstrap (NODE_ENV-gated dev routes)</label>
+      <div class="row">
+        <button class="primary" onclick="seedRoster()">POST /dev/seed-roster</button>
+        <button onclick="getRoster()">GET /dev/roster</button>
+        <button class="ghost" onclick="resetRoster()">POST /dev/reset</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>B2B API key — <code>Authorization: Bearer …</code> (machine /v1/* surface)</label>
+      <div class="row">
+        <input id="apiKey" type="text" placeholder="sk_sandbox_…  (Seed roster auto-fills Tenant A's full sandbox key)" />
+        <select id="keyPicker" onchange="pickKey()" style="max-width:340px"><option value="">— minted keys —</option></select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Subscriber session — <code>x-subscriber-session</code> (dashboard /subscriber/* surface)</label>
+      <div class="row">
+        <input id="session" type="text" placeholder="accountId.hmac  (Get roster auto-fills Tenant A's token)" />
+        <select id="sessionPicker" onchange="pickSession()" style="max-width:340px"><option value="">— seeded tenants —</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:8px">
+    <div class="hint">Auth headers are sent automatically per endpoint group. Keys and sessions are kept in this tab's sessionStorage only, and cleared when the tab closes.</div>
+    <div class="hint" id="seedSummary"></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div id="view-harness" class="view">
+  <div class="note">
+    <b>Local stack:</b> run <code>start.cmd</code> or <code>start.sh</code> in <code>b2b-api/code/</code>, then open
+    this page at <code>http://localhost:5180/api-harness.html</code>. Leave <b>Base URL blank</b>: the dashboard
+    forwards <code>/v1</code>, <code>/subscriber</code>, <code>/dev</code> and <code>/docs</code> to the API, so there is
+    <b>no CORS step</b>. Click <b>POST /dev/seed-roster</b> first: it mints fresh keys and fills in Tenant A's
+    full sandbox key (the roster's earlier keys stop working).
+  </div>
+  <div class="seed-out"><pre id="seedResult" style="display:none"></pre></div>
+
+  <div id="endpoints"></div>
+  </div><!-- /view-harness -->
+
+  <div id="view-gs" class="view article" hidden></div>
+
+  <div id="view-docs" class="view" hidden>
+    <!-- Share this documentation (beta — no public docs site yet): .md for feeding
+         into AI agents, HTML for an interactive (collapsible) reference (preview in a
+         new tab → download from there), PDF for a static print artifact. -->
+    <div class="docsbar">
+      <span class="small">Share this documentation</span>
+      <span class="spacer"></span>
+      <button class="send" onclick="downloadApiRefMarkdown()">Download .md</button>
+      <button class="send" onclick="previewApiRefHtml()">Preview HTML</button>
+      <button class="send" onclick="downloadApiRefPdf()">Download PDF</button>
+    </div>
+    <div class="docsbar">
+      <span>Live <b>OpenAPI 3</b> reference (Swagger UI), embedded from <code>/docs</code>.</span>
+      <span class="spacer"></span>
+      <button class="ghost" onclick="reloadDocs()">Reload</button>
+      <button class="send" onclick="openDocsTab()">Open Swagger UI ↗</button>
+      <button class="ghost" onclick="openDocsJson()">Raw OpenAPI JSON ↗</button>
+    </div>
+    <div class="hint docshint">Embedded through the dashboard's proxy (<code>/docs</code> → backend). If the panel is blank: confirm the backend is running, and that you opened this page at <code>http://localhost:5180/api-harness.html</code> In <code>:8090</code>-direct mode, browser frame protection blocks embedding — use “Open Swagger UI ↗”.</div>
+    <iframe id="docsFrame" class="docsframe" title="OpenAPI reference" scrolling="no"></iframe>
+  </div>
+
+  <div id="view-tiers" class="view article" hidden></div>
+</div>
+
+<script>
+/* ───────────────────────── state + storage ───────────────────────── */
+const LS = { base: 'b2bh.base', key: 'b2bh.key', sess: 'b2bh.sess' };
+// Keys and session tokens live in sessionStorage (this tab only). Earlier versions
+// used localStorage, which outlives the tab: clear anything they left behind.
+try { Object.values(LS).forEach(k => localStorage.removeItem(k)); } catch {}
+const els = {
+  baseUrl: document.getElementById('baseUrl'),
+  apiKey: document.getElementById('apiKey'),
+  session: document.getElementById('session'),
+  keyPicker: document.getElementById('keyPicker'),
+  sessionPicker: document.getElementById('sessionPicker'),
+  seedSummary: document.getElementById('seedSummary'),
+  seedResult: document.getElementById('seedResult'),
+};
+els.baseUrl.value = sessionStorage.getItem(LS.base) || '';
+els.apiKey.value = sessionStorage.getItem(LS.key) || '';
+els.session.value = sessionStorage.getItem(LS.sess) || '';
+els.baseUrl.oninput = () => sessionStorage.setItem(LS.base, els.baseUrl.value.trim());
+els.apiKey.oninput = () => sessionStorage.setItem(LS.key, els.apiKey.value.trim());
+els.session.oninput = () => sessionStorage.setItem(LS.sess, els.session.value.trim());
+function setBase(v){ els.baseUrl.value = v; sessionStorage.setItem(LS.base, v); }
+
+/* cross-fill ids captured from responses (report_id, jobId, apiKeyId) */
+const captured = {};
+function setParam(epId, value){
+  const inp = document.querySelector(`[data-paramfor="${epId}"]`);
+  if (inp && value) inp.value = value;
+}
+
+/* ───────────────────────── core request helper ───────────────────────── */
+function maskKey(k){ return k ? k.slice(0, 12) + '…' + k.slice(-4) : '(none)'; }
+
+async function send(def, targetEp){
+  const base = els.baseUrl.value.trim();
+  let path = def.path;
+  // substitute :params
+  (def.params || []).forEach(p => {
+    const inp = document.querySelector(`#param-${targetEp.uid}-${p.name}`);
+    const val = inp ? inp.value.trim() : '';
+    path = path.replace(':' + p.name, encodeURIComponent(val || ':' + p.name));
+  });
+  const url = base + path;
+
+  const headers = {};
+  const sentHeaders = {};
+  if (def.auth === 'b2b') {
+    const k = els.apiKey.value.trim();
+    if (k) { headers['Authorization'] = 'Bearer ' + k; sentHeaders['Authorization'] = 'Bearer ' + maskKey(k); }
+  } else if (def.auth === 'subscriber') {
+    const s = els.session.value.trim();
+    if (s) { headers['x-subscriber-session'] = s; sentHeaders['x-subscriber-session'] = maskKey(s); }
+  }
+  Object.assign(headers, def.fixedHeaders || {});
+  Object.assign(sentHeaders, def.fixedHeaders || {});
+
+  // extra header inputs (e.g. Idempotency-Key)
+  (def.headers || []).forEach(h => {
+    const inp = document.querySelector(`#hdr-${targetEp.uid}-${cssName(h.name)}`);
+    const v = inp ? inp.value.trim() : '';
+    if (v) { headers[h.name] = v; sentHeaders[h.name] = v; }
+  });
+
+  let bodyText = null;
+  const ta = document.querySelector(`#body-${targetEp.uid}`);
+  if (ta && def.hasBody) {
+    bodyText = ta.value;
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const respWrap = document.querySelector(`#resp-${targetEp.uid}`);
+  const card = document.querySelector(`#card-${targetEp.uid}`);
+  const t0 = performance.now();
+  let status = 0, statusText = '', text = '', netErr = null;
+  try {
+    const res = await fetch(url, { method: def.method, headers, body: bodyText });
+    status = res.status; statusText = res.statusText;
+    text = await res.text();
+  } catch (e) {
+    netErr = e;
+  }
+  const ms = Math.round(performance.now() - t0);
+
+  // pretty-print json if possible
+  let pretty = text, json = null;
+  try { json = JSON.parse(text); pretty = JSON.stringify(json, null, 2); } catch {}
+
+  const cls = netErr ? 'err' : status >= 500 ? 'err' : status >= 400 ? 'warn' : status >= 200 ? 'ok' : 'warn';
+  card.classList.remove('s2xx','s4xx','s5xx');
+  if (!netErr) card.classList.add(status >= 500 ? 's5xx' : status >= 400 ? 's4xx' : 's2xx');
+
+  const reqLine = `${def.method} ${url}`;
+  const hdrLines = Object.entries(sentHeaders).map(([k,v]) => `  ${k}: ${v}`).join('\n');
+  let out = '';
+  if (netErr) {
+    out += `<div class="status">⚠ <span class="code err">NETWORK ERROR</span> ${escapeHtml(String(netErr))}</div>`;
+    out += `<div class="small">A network/CORS failure usually means: backend not running, wrong Base URL, or this page's origin isn't in <code>B2B_CORS_ORIGINS</code>. Serving via the :5173 dashboard avoids CORS.</div>`;
+  } else {
+    out += `<div class="status"><span class="code ${cls}">${status} ${escapeHtml(statusText)}</span> · ${ms} ms</div>`;
+  }
+  out += `<pre>› ${escapeHtml(reqLine)}\n${escapeHtml(hdrLines)}${bodyText ? '\n\n' + escapeHtml(bodyText) : ''}\n\n‹ ${escapeHtml(pretty || '(empty body)')}</pre>`;
+  respWrap.innerHTML = out;
+  respWrap.classList.add('show');
+
+  // capture ids for cross-filling
+  if (json && def.capture) def.capture(json);
+}
+
+function cssName(s){ return s.replace(/[^a-z0-9]/gi,'_'); }
+function escapeHtml(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+/* ───────────────────────── bootstrap: seed / roster / reset ───────────────────────── */
+async function devCall(method, path){
+  const base = els.baseUrl.value.trim();
+  const res = await fetch(base + path, { method });
+  const text = await res.text();
+  let json = null; try { json = JSON.parse(text); } catch {}
+  return { res, text, json };
+}
+
+async function seedRoster(){
+  els.seedResult.style.display = 'block';
+  els.seedResult.textContent = 'POST /dev/seed-roster …';
+  try {
+    const { res, text, json } = await devCall('POST', '/dev/seed-roster');
+    els.seedResult.textContent = `POST /dev/seed-roster → ${res.status}\n\n` + (json ? JSON.stringify(json, null, 2) : text);
+    if (json && json.roster) populateKeys(json.roster);
+  } catch (e) {
+    els.seedResult.textContent = 'Seed failed: ' + e + '\n\nIs the backend on the Base URL, with DEV_ENDPOINTS_ENABLED=true? (Serving via :5173 avoids CORS.)';
+  }
+}
+async function getRoster(){
+  els.seedResult.style.display = 'block';
+  els.seedResult.textContent = 'GET /dev/roster …';
+  try {
+    const { res, text, json } = await devCall('GET', '/dev/roster');
+    els.seedResult.textContent = `GET /dev/roster → ${res.status}\n\n` + (json ? JSON.stringify(json, null, 2) : text);
+    if (Array.isArray(json)) populateSessions(json);
+  } catch (e) { els.seedResult.textContent = 'Roster fetch failed: ' + e; }
+}
+async function resetRoster(){
+  els.seedResult.style.display = 'block';
+  els.seedResult.textContent = 'POST /dev/reset …';
+  try {
+    const { res, text, json } = await devCall('POST', '/dev/reset');
+    els.seedResult.textContent = `POST /dev/reset → ${res.status}\n\n` + (json ? JSON.stringify(json, null, 2) : text);
+  } catch (e) { els.seedResult.textContent = 'Reset failed: ' + e; }
+}
+
+function populateKeys(roster){
+  const sel = els.keyPicker;
+  sel.innerHTML = '<option value="">— minted keys —</option>';
+  let firstFullSandbox = '';
+  roster.forEach(acct => {
+    (acct.keys || []).forEach(k => {
+      if (!k.full) return; // only freshly-minted secrets have .full
+      const label = `${acct.label} · ${k.label} (${k.env}/${k.outputTier}) [${k.status}]`;
+      const opt = document.createElement('option');
+      opt.value = k.full; opt.textContent = label; sel.appendChild(opt);
+      if (!firstFullSandbox && k.env === 'sandbox' && k.status === 'active' && k.outputTier === 'full') firstFullSandbox = k.full;
+    });
+  });
+  if (firstFullSandbox) { els.apiKey.value = firstFullSandbox; sessionStorage.setItem(LS.key, firstFullSandbox); }
+  els.seedSummary.innerHTML = `Seeded ${roster.length} tenants · auto-selected Tenant A's full sandbox key. Pick others from the dropdown.`;
+}
+function populateSessions(rows){
+  const sel = els.sessionPicker;
+  sel.innerHTML = '<option value="">— seeded tenants —</option>';
+  let first = '';
+  rows.forEach(r => {
+    const label = `${r.accountId.slice(0,8)}… · ${r.subscriptionTier} (${r.keyCount} keys, ${(r.envs||[]).join('+')})`;
+    const opt = document.createElement('option');
+    opt.value = r.sessionToken; opt.textContent = label; sel.appendChild(opt);
+    if (!first) first = r.sessionToken;
+  });
+  if (first) { els.session.value = first; sessionStorage.setItem(LS.sess, first); }
+}
+function pickKey(){ const v = els.keyPicker.value; if (v){ els.apiKey.value = v; sessionStorage.setItem(LS.key, v); } }
+function pickSession(){ const v = els.sessionPicker.value; if (v){ els.session.value = v; sessionStorage.setItem(LS.sess, v); } }
+
+/* ───────────────────────── endpoint definitions ───────────────────────── */
+const APPROVED_MODE_A = {
+  subject_ref: "demo-subject-001",
+  cash_value: 5000,
+  positions: [
+    { ticker: "AAPL", quantity: 200, value: 36000, cost_basis: 24000, type: "equity" },
+    { ticker: "VTI",  quantity: 100, value: 25000, cost_basis: 20000, type: "equity" }
+  ]
+};
+const DENIAL_MODE_A = {
+  subject_ref: "demo-denial-001",
+  positions: [
+    { ticker: null, quantity: -100, value: -650, type: "derivative",
+      option_contract: { contract_type: "call", expiration_date: "2026-12-18", strike_price: 220, underlying_security_ticker: "AAPL" } }
+  ]
+};
+
+const EPS = [
+  // ── Underwrite (B2B key) ──
+  { group: 'Underwrite — machine /v1 surface', auth: 'b2b', method: 'POST', path: '/v1/underwrite',
+    desc: 'Mode A (sync) — underwrite from self-reported raw holdings. The v1 default + headline.',
+    expect: '<b>200</b> tiered report: decision_status, credit_limit, ltv, apr_tier, apr_bps.',
+    hasBody: true, body: APPROVED_MODE_A,
+    presets: [ { label: 'Approved portfolio', body: APPROVED_MODE_A }, { label: 'Naked short call → denial', body: DENIAL_MODE_A } ],
+    capture: j => { if (j && j.report_id) { captured.reportId = j.report_id; setParam('reports-get', j.report_id); } } },
+
+  { group: 'Underwrite — machine /v1 surface', auth: 'b2b', method: 'POST', path: '/v1/underwrite/delegated',
+    desc: 'Mode C (sync) — server pulls holdings with a caller-supplied Plaid access token, computes inline.',
+    expect: 'Needs sandbox PLAID creds; without them a <b>safe error</b> is expected (demo never hard-depends on live Plaid).',
+    hasBody: true, body: { subject_ref: "demo-subject-002", accessToken: "access-sandbox-REPLACE-ME" } },
+
+  { group: 'Underwrite — machine /v1 surface', auth: 'b2b', method: 'POST', path: '/v1/underwrite/plaid-link',
+    desc: 'Mode B (async) — mint a Plaid Hosted Link; the report arrives later via the SESSION_FINISHED webhook.',
+    expect: 'Returns a hosted-link URL (needs Plaid creds). Report retrieved later via GET /v1/reports/:id.',
+    hasBody: true, body: { subject_ref: "demo-subject-003" } },
+
+  { group: 'Underwrite — machine /v1 surface', auth: 'b2b', method: 'POST', path: '/v1/underwrite/bulk',
+    desc: 'Async bulk enqueue: no position cap (the 256 KB body limit applies), own pg-boss lane. Body = a Mode-A request, validated like the sync route. Optional Idempotency-Key.',
+    expect: '<b>201</b> {jobId, status}. Re-send the same Idempotency-Key → the same job (no recompute), for 24 hours.',
+    hasBody: true, body: { ...APPROVED_MODE_A, subject_ref: "demo-bulk-001" },
+    headers: [ { name: 'Idempotency-Key', default: 'demo-batch-1' } ],
+    capture: j => { if (j && j.jobId) { captured.jobId = j.jobId; setParam('jobs-poll', j.jobId); } } },
+
+  // ── Reports + Jobs (B2B key) ──
+  { group: 'Reports & jobs — machine /v1 surface', auth: 'b2b', method: 'GET', path: '/v1/reports/:id',
+    desc: 'Fetch a report by id, tier-minimized to the presenting key. The most BOLA-sensitive read.',
+    expect: '<b>200</b> own report · <b>403</b> for a random/other-tenant id (no 404 existence leak).',
+    id: 'reports-get', params: [ { name: 'id', placeholder: 'report uuid (auto-filled from a Mode-A underwrite)' } ] },
+
+  { group: 'Reports & jobs — machine /v1 surface', auth: 'b2b', method: 'GET', path: '/v1/jobs/:id',
+    desc: 'Poll a bulk job (tenant-scoped). When done, returns the tier-serialized report.',
+    expect: '<b>200</b> {jobId, status[, report]} · <b>403</b> for a cross-tenant/unknown id.',
+    id: 'jobs-poll', params: [ { name: 'id', placeholder: 'job id (auto-filled from a bulk enqueue)' } ] },
+
+  // ── Auth boundary (no/garbage key) ──
+  { group: 'Auth boundary (Req 5)', auth: 'none', method: 'POST', path: '/v1/underwrite',
+    desc: 'No Authorization header at all.', expect: '<b>401</b> — no detail leak.',
+    hasBody: true, body: APPROVED_MODE_A },
+  { group: 'Auth boundary (Req 5)', auth: 'none', method: 'POST', path: '/v1/underwrite',
+    desc: 'Garbage bearer key.', expect: '<b>401</b> — unknown/garbage key rejected (timing-safe hash compare).',
+    fixedHeaders: { 'Authorization': 'Bearer sk_sandbox_bogus' }, hasBody: true, body: APPROVED_MODE_A },
+
+  // ── Subscriber dashboard (session token) ──
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'GET', path: '/subscriber/keys',
+    desc: 'List this subscriber\'s keys (active + disabled + revoked) with displayPrefix only — never the secret.',
+    expect: '<b>200</b> array of keys scoped to the session tenant.',
+    capture: j => { if (Array.isArray(j) && j[0] && j[0].apiKeyId) { setParam('sub-rotate', j[0].apiKeyId); setParam('sub-disable', j[0].apiKeyId); setParam('sub-reactivate', j[0].apiKeyId); setParam('sub-revoke', j[0].apiKeyId); } } },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'POST', path: '/subscriber/keys',
+    desc: 'Generate a new key under the tier cap. Returns the full secret ONCE.',
+    expect: '<b>201</b> with the full sk_… secret (shown once).',
+    hasBody: true, body: { env: "sandbox", outputTier: "full", rateTier: "full" },
+    capture: j => { const id = j && (j.apiKeyId || j.id); if (id) { captured.apiKeyId = id; ['sub-rotate','sub-disable','sub-reactivate','sub-revoke','sub-activeset'].forEach(t => setParam(t, id)); } } },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'POST', path: '/subscriber/keys/:id/rotate',
+    desc: 'Rotate a key — mints a replacement; the old value stops resolving after the grace window (CR-02).',
+    expect: '<b>201</b> new secret once.', id: 'sub-rotate', params: [ { name: 'id', placeholder: 'apiKeyId' } ] },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'POST', path: '/subscriber/keys/:id/disable',
+    desc: 'Gray out a key (reactivatable within cap).', expect: '<b>204</b> no content.',
+    id: 'sub-disable', params: [ { name: 'id', placeholder: 'apiKeyId' } ] },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'POST', path: '/subscriber/keys/:id/reactivate',
+    desc: 'Promote a grayed key (only if under the cap).', expect: '<b>204</b> · over-cap → 4xx.',
+    id: 'sub-reactivate', params: [ { name: 'id', placeholder: 'apiKeyId' } ] },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'POST', path: '/subscriber/keys/active-set',
+    desc: 'Drag-to-activate: promote a grayed key; at cap it bumps the oldest active key out.',
+    expect: '<b>200</b> updated key list.', id: 'sub-activeset', hasBody: true, body: { promote: "REPLACE-WITH-apiKeyId" } },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'DELETE', path: '/subscriber/keys/:id',
+    desc: 'Revoke immediately (non-reactivatable).', expect: '<b>204</b> · the key 401s thereafter.',
+    id: 'sub-revoke', params: [ { name: 'id', placeholder: 'apiKeyId' } ] },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'GET', path: '/subscriber/tier',
+    desc: 'Current subscription tier + active-key cap.', expect: '<b>200</b> {tier, cap}.' },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'PUT', path: '/subscriber/tier',
+    desc: 'Change tier (immediate). Downgrade below active count grays the excess oldest keys (never deletes).',
+    expect: '<b>200</b> {tier, cap}.', hasBody: true, body: { tier: "standard" } },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'GET', path: '/subscriber/usage',
+    desc: 'Simulated cost breakdown (shadow meter — no real billing).', expect: '<b>200</b> {simulated:true, counts, simulatedCostUsd, breakdown}.' },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'GET', path: '/subscriber/reports',
+    desc: 'Env-isolated report browser scoped to this subscriber.', expect: '<b>200</b> array; only this tenant\'s reports.' },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'GET', path: '/subscriber/access-groups',
+    desc: 'List this subscriber\'s access groups.', expect: '<b>200</b> array.' },
+
+  { group: 'Subscriber dashboard — /subscriber (session token)', auth: 'subscriber', method: 'POST', path: '/subscriber/access-groups',
+    desc: 'Create an access group. Supplied keyIds must all belong to the calling account (BOLA WR-01).',
+    expect: '<b>201</b> {id, name, keyIds}. Foreign keyId → 403.',
+    hasBody: true, body: { name: "demo-group", keyIds: [] } },
+
+  // ── Docs / dev ──
+  { group: 'Docs & dev', auth: 'none', method: 'GET', path: '/docs-json',
+    desc: 'The generated OpenAPI 3 document (tier schemas injected from FIELD_TIERS). UI lives at /docs.',
+    expect: '<b>200</b> OpenAPI JSON. Open the Swagger UI at <a href="#" onclick="openDocs();return false;">/docs</a>.' },
+
+  { group: 'Docs & dev', auth: 'none', method: 'GET', path: '/dev/roster',
+    desc: 'Enumerate seeded tenants + their signed session tokens (NODE_ENV-gated). Mirrors the top Bootstrap button.',
+    expect: '<b>200</b> array of {accountId, subscriptionTier, keyCount, envs, sessionToken}.' },
+];
+
+function openDocs(){ const base = els.baseUrl.value.trim() || 'http://localhost:8090'; window.open(base + '/docs', '_blank'); }
+
+/* ───────────────────────── render ───────────────────────── */
+function render(){
+  const root = document.getElementById('endpoints');
+  let uid = 0;
+  const groups = {};
+  EPS.forEach(def => { (groups[def.group] = groups[def.group] || []).push(def); });
+
+  Object.entries(groups).forEach(([group, defs]) => {
+    const h = document.createElement('h2');
+    h.className = 'section';
+    const authTag = defs[0].auth === 'b2b' ? 'Authorization: Bearer sk_…'
+      : defs[0].auth === 'subscriber' ? 'x-subscriber-session: …' : 'no auth';
+    h.innerHTML = `${escapeHtml(group)} <span class="tag">${authTag}</span>`;
+    root.appendChild(h);
+
+    defs.forEach(def => {
+      const ep = { uid: ++uid };
+      def._uid = ep.uid;
+      const card = document.createElement('div');
+      card.className = 'card'; card.id = `card-${ep.uid}`;
+
+      let html = `<div class="ep"><span class="m ${def.method}">${def.method}</span><span class="path">${escapeHtml(def.path)}</span></div>`;
+      html += `<div class="desc">${def.desc}</div>`;
+      if (def.expect) html += `<div class="expect">→ ${def.expect}</div>`;
+
+      // params
+      if (def.params) {
+        html += `<div class="controls">`;
+        def.params.forEach(p => {
+          html += `<div class="param"><label>:${p.name}</label><input id="param-${ep.uid}-${p.name}" data-paramfor="${def.id||''}" type="text" placeholder="${escapeHtml(p.placeholder||'')}" /></div>`;
+        });
+        html += `</div>`;
+      }
+      // extra headers
+      if (def.headers) {
+        html += `<div class="controls">`;
+        def.headers.forEach(hd => {
+          html += `<div class="param"><label>${escapeHtml(hd.name)}</label><input id="hdr-${ep.uid}-${cssName(hd.name)}" type="text" value="${escapeHtml(hd.default||'')}" /></div>`;
+        });
+        html += `</div>`;
+      }
+      // presets
+      if (def.presets && def.presets.length) {
+        html += `<div class="presets">`;
+        def.presets.forEach((pr,i) => { html += `<button class="ghost" data-preset="${ep.uid}-${i}">${escapeHtml(pr.label)}</button>`; });
+        html += `</div>`;
+      }
+      // body
+      if (def.hasBody) {
+        html += `<textarea id="body-${ep.uid}" spellcheck="false">${escapeHtml(JSON.stringify(def.body, null, 2))}</textarea>`;
+      }
+      html += `<div class="controls"><button class="send" data-send="${ep.uid}">Send request</button></div>`;
+      html += `<div class="resp" id="resp-${ep.uid}"></div>`;
+      card.innerHTML = html;
+      root.appendChild(card);
+
+      // wire send
+      card.querySelector(`[data-send="${ep.uid}"]`).onclick = () => send(def, ep);
+      // wire presets
+      (def.presets || []).forEach((pr,i) => {
+        const b = card.querySelector(`[data-preset="${ep.uid}-${i}"]`);
+        if (b) b.onclick = () => { document.querySelector(`#body-${ep.uid}`).value = JSON.stringify(pr.body, null, 2); };
+      });
+    });
+  });
+}
+render();
+
+/* ───────────────────────── tabs / views ───────────────────────── */
+const VIEWS = { harness: 'view-harness', gs: 'view-gs', docs: 'view-docs', tiers: 'view-tiers' };
+let gsRendered = false, docsLoaded = false, tiersRendered = false;
+function showView(name){
+  Object.entries(VIEWS).forEach(([k, id]) => { document.getElementById(id).hidden = (k !== name); });
+  document.getElementById('configBar').style.display = (name === 'harness') ? '' : 'none';
+  document.querySelectorAll('nav.tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  if (name === 'gs') renderGS();
+  if (name === 'docs') ensureDocs();
+  if (name === 'tiers') renderTiers();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav.tabs .tab').forEach(b => b.onclick = () => showView(b.dataset.view));
+
+/* ───────────────────────── API reference (Swagger UI) embed ───────────────────────── */
+function docsTarget(){ return els.baseUrl.value.trim() || ''; }
+let docsRO = null;
+// Swagger UI forces `html { overflow-y: scroll }`, which renders a (non-functional)
+// scrollbar gutter even when the iframe is tall enough to show everything. Since we
+// size the iframe to content below, neutralize that inner overflow so the page's
+// scrollbar is the only one. Same-origin (the proxy) lets us inject the style.
+function killDocsInnerScrollbar(doc){
+  if (doc.getElementById('harness-no-scroll')) return;
+  const s = doc.createElement('style');
+  s.id = 'harness-no-scroll';
+  s.textContent = 'html{overflow:hidden !important;} ::-webkit-scrollbar{width:0 !important;height:0 !important;}';
+  (doc.head || doc.documentElement).appendChild(s);
+}
+// Grow the iframe to its embedded content height so it never scrolls internally
+// (same-origin via the proxy lets us measure it). One scrollbar — the page's.
+function sizeDocsFrame(){
+  const f = document.getElementById('docsFrame');
+  try {
+    const doc = f.contentWindow.document;
+    const h = Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0);
+    if (h > 0) f.style.height = (h + 4) + 'px';
+  } catch { f.style.height = '80vh'; } // cross-origin (:8090-direct) — can't measure
+}
+// Attach once: on every load kill the inner scrollbar + re-measure (Swagger renders
+// post-load), and observe the BODY so expand/collapse/"Try it out" re-size live.
+// (Observing body, not documentElement: with html overflow hidden, documentElement's
+// box tracks the viewport we set, not the content — body grows with the content.)
+function wireDocsAutosize(){
+  const f = document.getElementById('docsFrame');
+  f.addEventListener('load', () => {
+    try { killDocsInnerScrollbar(f.contentWindow.document); } catch { /* cross-origin */ }
+    sizeDocsFrame();
+    [200, 600, 1200, 2500].forEach(t => setTimeout(sizeDocsFrame, t));
+    try {
+      if (docsRO) docsRO.disconnect();
+      docsRO = new ResizeObserver(() => sizeDocsFrame());
+      docsRO.observe(f.contentWindow.document.body);
+    } catch { /* cross-origin — observer unavailable */ }
+  });
+}
+function ensureDocs(){ const f = document.getElementById('docsFrame'); if (!docsLoaded){ f.src = docsTarget() + '/docs'; docsLoaded = true; } }
+function reloadDocs(){ const f = document.getElementById('docsFrame'); f.src = docsTarget() + '/docs'; docsLoaded = true; }
+function openDocsTab(){ window.open((els.baseUrl.value.trim() || 'http://localhost:8090') + '/docs', '_blank'); }
+function openDocsJson(){ window.open((els.baseUrl.value.trim() || 'http://localhost:8090') + '/docs-json', '_blank'); }
+
+/* ───────────────────────── Getting Started (embedded GETTING-STARTED.md snapshot) ───────────────────────── */
+function renderGS(){
+  if (gsRendered) return; gsRendered = true;
+  const md = document.getElementById('gs-md').textContent;
+  // The "Share this documentation" download controls moved to the top of the API
+  // Reference tab (they share the whole documentation, not just this walkthrough).
+  const banner = `<div class="note">Embedded copy of <code>b2b-api/code/backend/GETTING-STARTED.md</code>. The always-current, interactive reference is the <a href="#" onclick="showView('docs');return false;">API Reference tab</a> (Swagger UI at <code>/docs</code>).</div>`;
+  document.getElementById('view-gs').innerHTML = banner + renderMarkdown(md);
+}
+
+/* ── Share the documentation: download the API REFERENCE as .md / PDF ──
+   Generated from the LIVE OpenAPI document (/docs-json) so it never goes stale and
+   this static page stays dependency-free. `.md` is a clean, linear reference for
+   feeding an AI agent; PDF opens a brand-styled, self-contained print window and
+   triggers the browser's print-to-PDF. (The Getting Started snapshot is unchanged
+   on its own tab — only these share controls, now on the API Reference tab, emit
+   the reference.) */
+function docsBaseUrl(){ return (els.baseUrl.value.trim() || 'http://localhost:8090').replace(/\/+$/, ''); }
+
+// Fetch the OpenAPI doc — relative first (same-origin / dashboard proxy), then the
+// configured base URL (direct), so it works in both :5180-proxy and :8090-direct modes.
+async function fetchOpenApiDoc(){
+  let lastErr;
+  for (const url of ['/docs-json', docsBaseUrl() + '/docs-json']){
+    try { const r = await fetch(url, { headers: { accept: 'application/json' } }); if (r.ok) return await r.json(); lastErr = new Error(url + ' → HTTP ' + r.status); }
+    catch (e){ lastErr = e; }
+  }
+  throw lastErr || new Error('could not reach /docs-json');
+}
+
+// Resolve a local $ref (#/components/schemas/X) against the OpenAPI document.
+function derefSchema(s, doc){
+  if (s && s.$ref){ let o = doc; for (const k of s.$ref.replace(/^#\//, '').split('/')){ o = o && o[k]; } return o || {}; }
+  return s || {};
+}
+
+// One bullet per property; recurses into nested objects (var{…} / concentration{…}) up to 2 levels.
+function schemaPropLines(schema, doc, depth){
+  const s = derefSchema(schema, doc);
+  const req = new Set(s.required || []);
+  const out = [];
+  for (const [name, raw] of Object.entries(s.properties || {})){
+    const v = derefSchema(raw, doc);
+    out.push('  '.repeat(depth) + '- `' + name + '`: ' + schemaTypeLabel(raw, doc) + (req.has(name) ? ' *(required)*' : ''));
+    if (v.properties && depth < 2) out.push(...schemaPropLines(v, doc, depth + 1));
+  }
+  return out;
+}
+
+// One readable type label for a (deref'd) schema — shared by params + schema props.
+function schemaTypeLabel(schema, doc){
+  const v = derefSchema(schema, doc);
+  if (v.enum) return v.enum.map(e => '`' + e + '`').join(' | ');
+  if (v.type === 'array') return 'array<' + (derefSchema(v.items || {}, doc).type || 'object') + '>';
+  return (v.type || 'object') + (v.nullable ? ' | null' : '');
+}
+
+// Does a response body resolve (through oneOf/anyOf/allOf/array) to an UnderwriteReport_* schema?
+// Used to cross-reference the per-tier schema section only where a report is actually returned.
+function responseReturnsReport(r, doc){
+  const sch = r && r.content && r.content['application/json'] && r.content['application/json'].schema;
+  if (!sch) return false;
+  const refs = [];
+  (function collect(x){
+    if (!x || typeof x !== 'object') return;
+    if (x.$ref) refs.push(x.$ref);
+    for (const k of ['oneOf', 'anyOf', 'allOf']) if (Array.isArray(x[k])) x[k].forEach(collect);
+    if (x.items) collect(x.items);
+  })(sch);
+  return refs.some(ref => /UnderwriteReport/.test(ref));
+}
+
+// Transform the OpenAPI document → a linear Markdown API reference (no tables —
+// the print renderer doesn't support them; bullet lists are also better for AI ingest).
+function openApiToMarkdown(doc){
+  const info = doc.info || {};
+  const L = [];
+  L.push('# ' + (info.title || 'API') + ' — API Reference');
+  L.push('', '*' + [info.version ? 'Version ' + info.version : null, 'generated from the live OpenAPI document (`/docs-json`)'].filter(Boolean).join(' · ') + '*');
+  if (info.description) L.push('', String(info.description).trim());
+
+  // Flatten endpoints in document order, capturing each one's tag for grouping.
+  const paths = doc.paths || {};
+  const endpoints = [];
+  for (const path of Object.keys(paths)){
+    for (const [method, op] of Object.entries(paths[path])){
+      if (!op || typeof op !== 'object' || !/^(get|post|put|patch|delete)$/i.test(method)) continue;
+      endpoints.push({ path, method: method.toUpperCase(), op, tag: (op.tags && op.tags[0]) || null });
+    }
+  }
+  const hasTags = endpoints.some(e => e.tag);
+
+  // Contents — a flat list of every endpoint, in document order.
+  if (endpoints.length){
+    L.push('', '## Contents');
+    for (const e of endpoints){
+      L.push('- **' + e.method + '** `' + e.path + '`' + (e.op.summary ? ' — ' + e.op.summary : ''));
+    }
+  }
+
+  L.push('', '## Authentication', '',
+    'Every endpoint authenticates with an API key in the `Authorization: Bearer sk_...` header — never in a URL or query parameter. The key carries an environment (`sk_sandbox_` / `sk_live_`) and an **output tier** (base / standard / full); the server minimizes each report to that tier (you never request fields).');
+
+  L.push('', '## Endpoints', '',
+    'All endpoints are versioned under `/v1` and authenticate with a Bearer API key (see **Authentication**).'
+      + (hasTags ? ' Endpoints are grouped by resource below.' : ''));
+
+  // Group by tag (first-seen order); fall back to a single flat group when untagged.
+  const tagOrder = [];
+  const byTag = {};
+  for (const e of endpoints){
+    const key = e.tag || '';
+    if (!byTag[key]){ byTag[key] = []; tagOrder.push(key); }
+    byTag[key].push(e);
+  }
+  const tagDescs = {};
+  for (const t of (doc.tags || [])) if (t && t.name) tagDescs[t.name] = t.description;
+
+  // Tagged endpoints nest a level deeper (### resource → #### endpoint) than flat ones (### endpoint).
+  const epHeading = hasTags ? '#### ' : '### ';
+  for (const tag of tagOrder){
+    if (hasTags){
+      L.push('', '### ' + tag);
+      if (tagDescs[tag]) L.push('', String(tagDescs[tag]).trim());
+    }
+    for (const { path, method, op } of byTag[tag]){
+      L.push('', epHeading + method + ' ' + path);
+      if (op.summary) L.push('', '**' + op.summary + '**');
+      if (op.description) L.push('', String(op.description).trim());
+
+      if ((op.parameters || []).length){
+        L.push('', '**Parameters**');
+        for (const p of op.parameters){
+          const meta = [schemaTypeLabel(p.schema || {}, doc), p.in, p.required ? 'required' : null].filter(Boolean).join(', ');
+          L.push('- `' + p.name + '`' + (meta ? ' (' + meta + ')' : '') + (p.description ? ' — ' + p.description : ''));
+        }
+      }
+
+      const reqJson = op.requestBody && op.requestBody.content && op.requestBody.content['application/json'];
+      if (reqJson && (reqJson.examples || reqJson.example !== undefined)){
+        L.push('', '**Request body**');
+        if (reqJson.examples){
+          for (const [, ex] of Object.entries(reqJson.examples)){
+            if (ex && ex.summary) L.push('', '*' + ex.summary + '*');
+            L.push('', '```json', JSON.stringify(ex ? ex.value : null, null, 2), '```');
+          }
+        } else {
+          L.push('', '```json', JSON.stringify(reqJson.example, null, 2), '```');
+        }
+      }
+
+      const responses = op.responses || {};
+      if (Object.keys(responses).length){
+        L.push('', '**Responses**');
+        for (const [code, r] of Object.entries(responses)){
+          L.push('', '- **' + code + '** — ' + ((r && r.description) || ''));
+          // Sub-bullet (renders nested) cross-referencing the per-tier schema section.
+          if (responseReturnsReport(r, doc)){
+            L.push('  - Returns a tier-minimized underwriting report; the fields present depend on the key’s output tier — see **Report response schemas (per tier)**.');
+          }
+          const rJson = r && r.content && r.content['application/json'];
+          if (rJson && rJson.examples){
+            for (const [, e] of Object.entries(rJson.examples)){
+              if (e && e.summary) L.push('', '  *' + e.summary + '*');
+              L.push('', '```json', JSON.stringify(e ? e.value : null, null, 2), '```');
+            }
+          }
+        }
+      }
+      L.push('', '---');
+    }
+  }
+
+  const schemas = (doc.components && doc.components.schemas) || {};
+  const tierNames = ['UnderwriteReport_base', 'UnderwriteReport_standard', 'UnderwriteReport_full'].filter(n => schemas[n]);
+  if (tierNames.length){
+    L.push('', '## Report response schemas (per tier)', '',
+      'The underwriting report is tier-minimized server-side. Each tier returns everything the lower tiers do, plus its own fields (omitted fields are absent, not null).');
+    for (const n of tierNames){
+      L.push('', '### ' + n);
+      L.push(...schemaPropLines(schemas[n], doc, 0));
+    }
+  }
+  return L.join('\n') + '\n';
+}
+
+async function buildApiReferenceMarkdown(){ return openApiToMarkdown(await fetchOpenApiDoc()); }
+
+// HTML escape for text injected directly into the interactive doc (prose goes
+// through renderMarkdown, which escapes via mdInline).
+function htmlEsc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function anchorId(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+// A collapsed <details> wrapping a JSON block (rendered through the shared code-fence styler).
+function detailsJson(summaryHtml, value){
+  return '<details class="d"><summary>' + summaryHtml + '</summary><div class="dbody">'
+    + renderMarkdown('```json\n' + JSON.stringify(value, null, 2) + '\n```') + '</div></details>';
+}
+
+// Transform the OpenAPI document → an INTERACTIVE HTML reference: native
+// <details>/<summary> dropdowns (collapsed by default) for every JSON example and
+// each per-tier schema, a clickable Contents, and always-visible summary/params.
+// Reuses the same data helpers + renderMarkdown styling as the .md/PDF generator.
+function openApiToHtml(doc){
+  const info = doc.info || {};
+  const H = [];
+  H.push('<h1>' + htmlEsc(info.title || 'API') + ' — API Reference</h1>');
+  H.push('<p class="sub"><em>' + htmlEsc([info.version ? 'Version ' + info.version : null, 'generated from the live OpenAPI document (/docs-json)'].filter(Boolean).join(' · ')) + '</em></p>');
+  if (info.description) H.push(renderMarkdown(String(info.description).trim()));
+
+  const paths = doc.paths || {};
+  const endpoints = [];
+  for (const path of Object.keys(paths)){
+    for (const [method, op] of Object.entries(paths[path])){
+      if (!op || typeof op !== 'object' || !/^(get|post|put|patch|delete)$/i.test(method)) continue;
+      endpoints.push({ path, method: method.toUpperCase(), op, tag: (op.tags && op.tags[0]) || null, id: anchorId(method + ' ' + path) });
+    }
+  }
+  const hasTags = endpoints.some(e => e.tag);
+
+  if (endpoints.length){
+    H.push('<h2>Contents</h2><ul class="toc">');
+    for (const e of endpoints){
+      H.push('<li><a href="#' + e.id + '"><strong>' + e.method + '</strong> <code>' + htmlEsc(e.path) + '</code></a>' + (e.op.summary ? ' — ' + htmlEsc(e.op.summary) : '') + '</li>');
+    }
+    H.push('</ul>');
+  }
+
+  H.push('<h2>Authentication</h2>');
+  H.push(renderMarkdown('Every endpoint authenticates with an API key in the `Authorization: Bearer sk_...` header — never in a URL or query parameter. The key carries an environment (`sk_sandbox_` / `sk_live_`) and an **output tier** (base / standard / full); the server minimizes each report to that tier (you never request fields).'));
+
+  H.push('<h2>Endpoints</h2>');
+  H.push(renderMarkdown('All endpoints are versioned under `/v1` and authenticate with a Bearer API key (see **Authentication**).' + (hasTags ? ' Endpoints are grouped by resource.' : '')));
+
+  const tagOrder = [], byTag = {};
+  for (const e of endpoints){ const k = e.tag || ''; if (!byTag[k]){ byTag[k] = []; tagOrder.push(k); } byTag[k].push(e); }
+  const tagDescs = {};
+  for (const t of (doc.tags || [])) if (t && t.name) tagDescs[t.name] = t.description;
+
+  for (const tag of tagOrder){
+    if (hasTags){ H.push('<h3>' + htmlEsc(tag) + '</h3>'); if (tagDescs[tag]) H.push(renderMarkdown(String(tagDescs[tag]).trim())); }
+    for (const { path, method, op, id } of byTag[tag]){
+      H.push('<section class="ep" id="' + id + '">');
+      H.push('<h4>' + htmlEsc(method + ' ' + path) + '</h4>');
+      if (op.summary) H.push('<p class="op-summary">' + htmlEsc(op.summary) + '</p>');
+      if (op.description) H.push(renderMarkdown(String(op.description).trim()));
+
+      if ((op.parameters || []).length){
+        H.push('<p class="op-sec">Parameters</p><ul>');
+        for (const p of op.parameters){
+          const meta = [schemaTypeLabel(p.schema || {}, doc), p.in, p.required ? 'required' : null].filter(Boolean).join(', ');
+          H.push('<li><code>' + htmlEsc(p.name) + '</code>' + (meta ? ' (' + htmlEsc(meta) + ')' : '') + (p.description ? ' — ' + htmlEsc(p.description) : '') + '</li>');
+        }
+        H.push('</ul>');
+      }
+
+      const reqJson = op.requestBody && op.requestBody.content && op.requestBody.content['application/json'];
+      if (reqJson && (reqJson.examples || reqJson.example !== undefined)){
+        const exs = reqJson.examples ? Object.values(reqJson.examples) : [{ value: reqJson.example }];
+        for (const ex of exs) H.push(detailsJson('Request body — ' + htmlEsc((ex && ex.summary) || 'example'), ex ? ex.value : null));
+      }
+
+      const responses = op.responses || {};
+      if (Object.keys(responses).length){
+        H.push('<p class="op-sec">Responses</p>');
+        for (const [code, r] of Object.entries(responses)){
+          let line = '<p class="resp"><strong>' + htmlEsc(code) + '</strong> — ' + htmlEsc((r && r.description) || '');
+          if (responseReturnsReport(r, doc)) line += '<br><span class="xref">Returns a tier-minimized underwriting report; the fields present depend on the key’s output tier — see <a href="#report-schemas">Report response schemas</a>.</span>';
+          H.push(line + '</p>');
+          const rJson = r && r.content && r.content['application/json'];
+          if (rJson && rJson.examples){
+            for (const ex of Object.values(rJson.examples)) H.push(detailsJson(htmlEsc(code) + ' response — ' + htmlEsc((ex && ex.summary) || 'example'), ex ? ex.value : null));
+          }
+        }
+      }
+      H.push('</section>');
+    }
+  }
+
+  const schemas = (doc.components && doc.components.schemas) || {};
+  const tierNames = ['UnderwriteReport_base', 'UnderwriteReport_standard', 'UnderwriteReport_full'].filter(n => schemas[n]);
+  if (tierNames.length){
+    H.push('<h2 id="report-schemas">Report response schemas (per tier)</h2>');
+    H.push(renderMarkdown('The underwriting report is tier-minimized server-side. Each tier returns everything the lower tiers do, plus its own fields (omitted fields are absent, not null).'));
+    for (const n of tierNames){
+      const fields = renderMarkdown(schemaPropLines(schemas[n], doc, 0).join('\n'));
+      H.push('<details class="d"><summary><code>' + htmlEsc(n) + '</code></summary><div class="dbody">' + fields + '</div></details>');
+    }
+  }
+  return H.join('\n');
+}
+
+// The 23 STREET SVG wordmark (assets/wordmark_black.svg), recolored to the doc ink
+// via CSS (.wm path{fill:...}). Shared by the print + interactive-HTML exports.
+function wordmarkSvg(){ return '<svg class="wm" viewBox="0 0 454 54" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="23 STREET"><path d="M33.1816 42.7183L29.5312 52.398H0V50.9625C2.32422 48.8297 4.83984 46.4371 7.54688 43.7847C10.2812 41.1324 12.8652 38.357 15.2988 35.4586C17.7598 32.5328 19.7695 29.566 21.3281 26.5582C22.8867 23.523 23.666 20.5699 23.666 17.6988C23.666 15.7574 23.2695 13.9527 22.4766 12.2847C21.6836 10.6168 20.5488 9.27692 19.0723 8.2652C17.5957 7.22614 15.832 6.7066 13.7812 6.7066C10.9375 6.7066 8.59961 7.47223 6.76758 9.00348C4.96289 10.5347 3.60938 12.5992 2.70703 15.1968H1.39453C1.91406 11.15 3.34961 7.77301 5.70117 5.06598C8.05273 2.35895 11.3887 1.00543 15.709 1.00543C18.252 1.00543 20.6035 1.56598 22.7637 2.68707C24.9512 3.78082 26.7012 5.32574 28.0137 7.32184C29.3535 9.31793 30.0234 11.6422 30.0234 14.2945C30.0234 16.7554 29.4629 19.23 28.3418 21.7183C27.248 24.1793 25.8672 26.5172 24.1992 28.732C22.5586 30.9195 20.918 32.8882 19.2773 34.6382C17.4453 36.6343 15.5859 38.6851 13.6992 40.7906C11.8125 42.8961 9.87109 44.8785 7.875 46.7379H20.959C22.8457 46.7379 24.418 46.6695 25.6758 46.5328C26.9336 46.3687 28.041 46.0132 28.998 45.4664C29.9551 44.8922 30.8711 43.9761 31.7461 42.7183H33.1816ZM74.7239 35.7457C74.7239 39.6285 73.8079 42.8687 71.9759 45.4664C70.1712 48.064 67.7649 50.0191 64.7571 51.3316C61.7493 52.6441 58.427 53.3004 54.7903 53.3004C53.888 53.3004 52.7532 53.232 51.386 53.0953C50.0188 52.9586 48.7884 52.6031 47.6946 52.0289C46.6282 51.4547 46.095 50.5386 46.095 49.2808C46.095 48.5152 46.4095 47.8863 47.0384 47.3941C47.6673 46.9019 48.3372 46.6558 49.0481 46.6558C50.1145 46.6558 51.1809 46.9429 52.2473 47.5172C53.3411 48.0914 54.4895 48.6656 55.6927 49.2398C56.9231 49.814 58.2903 50.1011 59.7942 50.1011C61.5716 50.1011 63.1575 49.65 64.552 48.7476C65.9739 47.8179 67.095 46.6148 67.9153 45.1382C68.7356 43.6343 69.1458 42.0211 69.1458 40.2984C69.1458 37.3453 68.4895 34.939 67.177 33.0797C65.8919 31.1929 64.1419 29.7984 61.927 28.8961C59.7395 27.9937 57.2923 27.5289 54.5852 27.5015V26.3121C56.6087 26.066 58.4817 25.4234 60.2044 24.3843C61.927 23.3179 63.3079 21.9507 64.347 20.2828C65.4134 18.5875 65.9466 16.6871 65.9466 14.5816C65.9466 12.1754 65.1946 10.1656 63.6907 8.55231C62.2141 6.93903 60.218 6.13239 57.7024 6.13239C55.597 6.13239 53.7513 6.72028 52.1653 7.89606C50.5794 9.04449 49.2259 10.5074 48.1048 12.2847L46.8333 11.7105C47.7903 9.68707 48.843 7.86871 49.9915 6.25543C51.1673 4.64215 52.5891 3.37067 54.2571 2.44098C55.9251 1.48395 57.9759 1.00543 60.4095 1.00543C62.4329 1.00543 64.3333 1.40192 66.1106 2.19489C67.888 2.96051 69.3235 4.10895 70.4173 5.6402C71.5384 7.17145 72.0989 9.04449 72.0989 11.2593C72.0989 13.5289 71.3743 15.6207 69.9251 17.5347C68.5032 19.4488 66.9856 21.1304 65.3723 22.5797C71.6067 24.8492 74.7239 29.2379 74.7239 35.7457ZM140.777 53.25C138.221 53.25 135.878 52.9423 133.748 52.327C131.618 51.7117 129.819 51.049 128.352 50.339C126.884 49.5817 125.819 49.061 125.157 48.777C124.541 49.2503 123.997 49.6763 123.524 50.055C123.098 50.4337 122.553 50.9543 121.891 51.617C121.417 52.0903 120.968 52.2323 120.542 52.043C120.116 51.8063 119.903 51.4277 119.903 50.907V37.062C119.903 36.494 120.21 36.1627 120.826 36.068C121.488 35.9733 121.891 36.139 122.033 36.565C122.932 39.2157 124.305 41.5823 126.151 43.665C127.997 45.7477 130.198 47.3807 132.754 48.564C135.357 49.7 138.15 50.268 141.132 50.268C143.593 50.268 145.581 49.771 147.096 48.777C148.658 47.783 149.817 46.5287 150.575 45.014C151.332 43.452 151.711 41.9137 151.711 40.399C151.711 38.3637 151.143 36.7307 150.007 35.5C148.871 34.222 147.38 33.2043 145.534 32.447C143.688 31.6423 141.629 30.956 139.357 30.388C137.132 29.82 134.907 29.2047 132.683 28.542C130.458 27.8793 128.423 27.0273 126.577 25.986C124.731 24.8973 123.24 23.4773 122.104 21.726C120.968 19.9273 120.4 17.6553 120.4 14.91C120.4 11.644 121.181 8.92234 122.743 6.74501C124.352 4.52034 126.482 2.84001 129.133 1.70401C131.783 0.568007 134.647 7.7486e-06 137.724 7.7486e-06C139.712 7.7486e-06 141.605 0.236674 143.404 0.710007C145.25 1.18334 146.906 1.75134 148.374 2.41401C149.841 3.02934 150.977 3.59734 151.782 4.11801C152.35 3.59734 152.823 3.17134 153.202 2.84001C153.628 2.46134 153.959 2.17734 154.196 1.98801C154.669 1.60934 155.095 1.53834 155.474 1.77501C155.852 1.96434 156.042 2.36667 156.042 2.98201V15.123C156.042 15.7383 155.734 16.117 155.119 16.259C154.551 16.401 154.148 16.1643 153.912 15.549C152.87 13.2297 151.545 11.076 149.936 9.08801C148.374 7.10001 146.551 5.49068 144.469 4.26001C142.433 3.02934 140.185 2.41401 137.724 2.41401C135.688 2.41401 133.89 2.86367 132.328 3.76301C130.766 4.61501 129.535 5.75101 128.636 7.17101C127.736 8.59101 127.287 10.1767 127.287 11.928C127.287 13.916 127.855 15.5017 128.991 16.685C130.174 17.8683 131.712 18.815 133.606 19.525C135.499 20.235 137.582 20.8503 139.854 21.371C142.173 21.8917 144.469 22.4833 146.741 23.146C149.013 23.7613 151.095 24.6133 152.989 25.702C154.882 26.7907 156.397 28.258 157.533 30.104C158.716 31.9027 159.308 34.2693 159.308 37.204C159.308 40.5647 158.503 43.452 156.894 45.866C155.284 48.28 153.083 50.126 150.291 51.404C147.498 52.6347 144.327 53.25 140.777 53.25ZM188.863 52.398C188.299 52.398 188.018 52.0947 188.018 51.488C188.018 50.838 188.299 50.513 188.863 50.513C191.289 50.513 192.914 50.1663 193.738 49.473C194.561 48.7797 194.973 47.8047 194.973 46.548V7.22301H189.708C188.061 7.22301 186.653 7.61301 185.483 8.39301C184.313 9.12967 183.338 10.083 182.558 11.253C181.778 12.3797 181.149 13.5063 180.673 14.633C180.196 15.7597 179.828 16.713 179.568 17.493C179.481 17.753 179.351 17.9047 179.178 17.948C179.004 17.9913 178.766 17.9913 178.463 17.948C178.419 17.948 178.376 17.948 178.333 17.948C178.073 17.9047 177.921 17.818 177.878 17.688C177.834 17.5147 177.813 17.3413 177.813 17.168C177.813 16.9947 177.834 16.4313 177.878 15.478C177.921 14.5247 177.964 13.4413 178.008 12.228C178.094 11.0147 178.159 9.88801 178.203 8.84801C178.246 7.80801 178.268 7.09301 178.268 6.70301C178.268 5.70634 178.831 5.20801 179.958 5.20801C180.174 5.20801 181.106 5.22968 182.753 5.27301C184.399 5.31634 186.609 5.35967 189.383 5.40301C192.199 5.40301 195.428 5.40301 199.068 5.40301C202.708 5.40301 205.914 5.40301 208.688 5.40301C211.504 5.35967 213.758 5.31634 215.448 5.27301C217.138 5.22968 218.091 5.20801 218.308 5.20801C219.348 5.20801 219.889 5.72801 219.933 6.76801C219.933 7.07134 219.954 7.74301 219.998 8.78301C220.084 9.77968 220.149 10.9063 220.193 12.163C220.236 13.3763 220.279 14.4813 220.323 15.478C220.366 16.4313 220.388 16.9947 220.388 17.168C220.388 17.428 220.366 17.623 220.323 17.753C220.279 17.8397 220.084 17.9047 219.738 17.948C219.694 17.948 219.629 17.9697 219.543 18.013C219.369 18.013 219.218 18.013 219.088 18.013C218.958 17.9697 218.806 17.7747 218.633 17.428C218.286 16.6913 217.853 15.7597 217.333 14.633C216.856 13.5063 216.228 12.3797 215.448 11.253C214.711 10.1263 213.779 9.17301 212.653 8.39301C211.526 7.61301 210.139 7.22301 208.493 7.22301H202.773V46.548C202.773 47.2847 202.881 47.9563 203.098 48.563C203.358 49.1697 203.899 49.6463 204.723 49.993C205.589 50.3397 206.911 50.513 208.688 50.513C209.338 50.513 209.663 50.838 209.663 51.488C209.663 52.0947 209.338 52.398 208.688 52.398C208.254 52.398 207.171 52.3763 205.438 52.333C203.748 52.2463 201.559 52.203 198.873 52.203C196.186 52.203 193.954 52.2463 192.178 52.333C190.444 52.3763 189.339 52.398 188.863 52.398ZM272.335 52.918C270.645 52.918 269.259 52.5063 268.175 51.683C267.135 50.8163 266.269 49.6897 265.575 48.303C264.925 46.9163 264.384 45.3997 263.95 43.753C263.517 42.1063 263.105 40.4597 262.715 38.813C262.369 37.1663 261.935 35.6497 261.415 34.263C260.895 32.8763 260.202 31.7713 259.335 30.948C258.512 30.0813 257.407 29.648 256.02 29.648H250.105V46.548C250.105 47.4147 250.214 48.1513 250.43 48.758C250.69 49.3647 251.21 49.8197 251.99 50.123C252.77 50.383 253.962 50.513 255.565 50.513C256.129 50.513 256.41 50.838 256.41 51.488C256.41 51.7047 256.324 51.9213 256.15 52.138C256.02 52.3113 255.825 52.398 255.565 52.398C255.132 52.398 254.049 52.3763 252.315 52.333C250.625 52.2463 248.589 52.203 246.205 52.203C243.952 52.203 242.002 52.2463 240.355 52.333C238.752 52.3763 237.712 52.398 237.235 52.398C236.672 52.398 236.39 52.0947 236.39 51.488C236.39 50.838 236.672 50.513 237.235 50.513C238.839 50.513 239.987 50.3613 240.68 50.058C241.374 49.7547 241.807 49.3213 241.98 48.758C242.154 48.1513 242.24 47.4147 242.24 46.548V10.928C242.24 10.148 242.132 9.47634 241.915 8.91301C241.742 8.34967 241.309 7.91634 240.615 7.61301C239.965 7.26634 238.882 7.09301 237.365 7.09301C237.062 7.09301 236.824 7.00634 236.65 6.83301C236.52 6.61634 236.455 6.39968 236.455 6.18301C236.455 5.53301 236.759 5.20801 237.365 5.20801C237.669 5.20801 238.644 5.25134 240.29 5.33801C241.98 5.38134 243.952 5.40301 246.205 5.40301C249.802 5.40301 252.792 5.38134 255.175 5.33801C257.559 5.25134 259.53 5.20801 261.09 5.20801C263.734 5.20801 266.139 5.61968 268.305 6.44301C270.515 7.22301 272.292 8.47968 273.635 10.213C274.979 11.9463 275.65 14.2213 275.65 17.038C275.65 19.248 275.13 21.0897 274.09 22.563C273.094 23.993 271.837 25.1197 270.32 25.943C268.847 26.7663 267.374 27.3947 265.9 27.828C264.427 28.2613 263.214 28.5863 262.26 28.803C264.21 29.063 265.77 29.7347 266.94 30.818C268.154 31.858 269.107 33.1363 269.8 34.653C270.494 36.1263 271.035 37.6863 271.425 39.333C271.859 40.9363 272.249 42.4313 272.595 43.818C272.942 45.2047 273.375 46.353 273.895 47.263C274.459 48.1297 275.217 48.563 276.17 48.563C276.56 48.563 276.95 48.4763 277.34 48.303C277.73 48.0863 278.142 47.7397 278.575 47.263C278.792 47.003 278.987 46.8297 279.16 46.743C279.334 46.6563 279.55 46.7213 279.81 46.938C280.027 47.1113 280.114 47.3063 280.07 47.523C280.07 47.7397 280.005 47.9997 279.875 48.303C279.442 49.2563 278.554 50.2747 277.21 51.358C275.91 52.398 274.285 52.918 272.335 52.918ZM250.105 27.503H257.06C260.267 27.503 262.715 26.6363 264.405 24.903C266.095 23.1697 266.94 20.548 266.94 17.038C266.94 14.1347 266.225 11.773 264.795 9.95301C263.409 8.13301 261.285 7.22301 258.425 7.22301H250.105V27.503ZM297.858 52.398C297.295 52.398 297.013 52.0513 297.013 51.358C297.013 50.7947 297.295 50.513 297.858 50.513C300.285 50.513 301.91 50.2097 302.733 49.603C303.6 48.9963 304.033 47.978 304.033 46.548V10.928C304.033 9.62801 303.643 8.65301 302.863 8.00301C302.083 7.35301 300.523 7.02801 298.183 7.02801C297.62 7.02801 297.338 6.70301 297.338 6.05301C297.338 5.48968 297.62 5.20801 298.183 5.20801C298.53 5.20801 300.176 5.22968 303.123 5.27301C306.113 5.31634 310.49 5.33801 316.253 5.33801C321.713 5.33801 325.851 5.31634 328.668 5.27301C331.485 5.22968 333.088 5.20801 333.478 5.20801C334.475 5.20801 334.995 5.70634 335.038 6.70301C335.125 7.09301 335.19 7.74301 335.233 8.65301C335.276 9.51967 335.32 10.4513 335.363 11.448C335.406 12.4447 335.428 13.333 335.428 14.113C335.471 14.893 335.493 15.3913 335.493 15.608C335.493 15.7813 335.45 15.9763 335.363 16.193C335.276 16.3663 335.081 16.453 334.778 16.453C334.475 16.453 334.236 16.4313 334.063 16.388C333.933 16.3013 333.803 16.1063 333.673 15.803C333.153 14.633 332.481 13.398 331.658 12.098C330.878 10.7547 329.816 9.60634 328.473 8.65301C327.173 7.69967 325.461 7.22301 323.338 7.22301H311.898V27.243H316.058C317.878 27.243 319.265 26.853 320.218 26.073C321.171 25.293 321.865 24.383 322.298 23.343C322.775 22.303 323.165 21.4147 323.468 20.678C323.598 20.3313 323.706 20.093 323.793 19.963C323.923 19.7897 324.161 19.703 324.508 19.703C324.811 19.703 325.006 19.8113 325.093 20.028C325.223 20.2447 325.288 20.4613 325.288 20.678C325.288 21.0247 325.266 21.653 325.223 22.563C325.223 23.4297 325.201 24.383 325.158 25.423C325.158 26.463 325.158 27.4163 325.158 28.283C325.158 29.1063 325.158 30.103 325.158 31.273C325.201 32.3997 325.223 33.4397 325.223 34.393C325.266 35.303 325.288 35.9097 325.288 36.213C325.288 36.863 325.028 37.188 324.508 37.188C324.031 37.188 323.706 36.9063 323.533 36.343C323.23 35.5197 322.84 34.5663 322.363 33.483C321.886 32.3563 321.171 31.3813 320.218 30.558C319.265 29.6913 317.878 29.258 316.058 29.258H311.898V49.018C311.898 49.8413 312.331 50.253 313.198 50.253H321.973C324.053 50.253 325.808 49.8847 327.238 49.148C328.668 48.368 329.838 47.4147 330.748 46.288C331.701 45.118 332.438 43.9697 332.958 42.843C333.478 41.673 333.868 40.698 334.128 39.918C334.258 39.528 334.388 39.3113 334.518 39.268C334.691 39.2247 334.93 39.2247 335.233 39.268C335.276 39.268 335.298 39.268 335.298 39.268C335.645 39.3113 335.84 39.4197 335.883 39.593C335.926 39.7663 335.948 39.9613 335.948 40.178C335.948 40.3513 335.926 40.893 335.883 41.803C335.883 42.713 335.861 43.7747 335.818 44.988C335.818 46.158 335.796 47.263 335.753 48.303C335.753 49.2997 335.753 49.993 335.753 50.383C335.753 50.9463 335.58 51.423 335.233 51.813C334.93 52.203 334.475 52.398 333.868 52.398C333.565 52.398 332.893 52.3763 331.853 52.333C330.813 52.2897 329.101 52.268 326.718 52.268C324.335 52.2247 320.998 52.203 316.708 52.203C311.421 52.203 307.066 52.2463 303.643 52.333C300.263 52.3763 298.335 52.398 297.858 52.398ZM354.974 52.398C354.411 52.398 354.129 52.0513 354.129 51.358C354.129 50.7947 354.411 50.513 354.974 50.513C357.401 50.513 359.026 50.2097 359.849 49.603C360.716 48.9963 361.149 47.978 361.149 46.548V10.928C361.149 9.62801 360.759 8.65301 359.979 8.00301C359.199 7.35301 357.639 7.02801 355.299 7.02801C354.736 7.02801 354.454 6.70301 354.454 6.05301C354.454 5.48968 354.736 5.20801 355.299 5.20801C355.646 5.20801 357.293 5.22968 360.239 5.27301C363.229 5.31634 367.606 5.33801 373.369 5.33801C378.829 5.33801 382.968 5.31634 385.784 5.27301C388.601 5.22968 390.204 5.20801 390.594 5.20801C391.591 5.20801 392.111 5.70634 392.154 6.70301C392.241 7.09301 392.306 7.74301 392.349 8.65301C392.393 9.51967 392.436 10.4513 392.479 11.448C392.523 12.4447 392.544 13.333 392.544 14.113C392.588 14.893 392.609 15.3913 392.609 15.608C392.609 15.7813 392.566 15.9763 392.479 16.193C392.393 16.3663 392.198 16.453 391.894 16.453C391.591 16.453 391.353 16.4313 391.179 16.388C391.049 16.3013 390.919 16.1063 390.789 15.803C390.269 14.633 389.598 13.398 388.774 12.098C387.994 10.7547 386.933 9.60634 385.589 8.65301C384.289 7.69967 382.578 7.22301 380.454 7.22301H369.014V27.243H373.174C374.994 27.243 376.381 26.853 377.334 26.073C378.288 25.293 378.981 24.383 379.414 23.343C379.891 22.303 380.281 21.4147 380.584 20.678C380.714 20.3313 380.823 20.093 380.909 19.963C381.039 19.7897 381.278 19.703 381.624 19.703C381.928 19.703 382.123 19.8113 382.209 20.028C382.339 20.2447 382.404 20.4613 382.404 20.678C382.404 21.0247 382.383 21.653 382.339 22.563C382.339 23.4297 382.318 24.383 382.274 25.423C382.274 26.463 382.274 27.4163 382.274 28.283C382.274 29.1063 382.274 30.103 382.274 31.273C382.318 32.3997 382.339 33.4397 382.339 34.393C382.383 35.303 382.404 35.9097 382.404 36.213C382.404 36.863 382.144 37.188 381.624 37.188C381.148 37.188 380.823 36.9063 380.649 36.343C380.346 35.5197 379.956 34.5663 379.479 33.483C379.003 32.3563 378.288 31.3813 377.334 30.558C376.381 29.6913 374.994 29.258 373.174 29.258H369.014V49.018C369.014 49.8413 369.448 50.253 370.314 50.253H379.089C381.169 50.253 382.924 49.8847 384.354 49.148C385.784 48.368 386.954 47.4147 387.864 46.288C388.818 45.118 389.554 43.9697 390.074 42.843C390.594 41.673 390.984 40.698 391.244 39.918C391.374 39.528 391.504 39.3113 391.634 39.268C391.808 39.2247 392.046 39.2247 392.349 39.268C392.393 39.268 392.414 39.268 392.414 39.268C392.761 39.3113 392.956 39.4197 392.999 39.593C393.043 39.7663 393.064 39.9613 393.064 40.178C393.064 40.3513 393.043 40.893 392.999 41.803C392.999 42.713 392.978 43.7747 392.934 44.988C392.934 46.158 392.913 47.263 392.869 48.303C392.869 49.2997 392.869 49.993 392.869 50.383C392.869 50.9463 392.696 51.423 392.349 51.813C392.046 52.203 391.591 52.398 390.984 52.398C390.681 52.398 390.009 52.3763 388.969 52.333C387.929 52.2897 386.218 52.268 383.834 52.268C381.451 52.2247 378.114 52.203 373.824 52.203C368.538 52.203 364.183 52.2463 360.759 52.333C357.379 52.3763 355.451 52.398 354.974 52.398ZM421.581 52.398C421.017 52.398 420.736 52.0947 420.736 51.488C420.736 50.838 421.017 50.513 421.581 50.513C424.007 50.513 425.632 50.1663 426.456 49.473C427.279 48.7797 427.691 47.8047 427.691 46.548V7.22301H422.426C420.779 7.22301 419.371 7.61301 418.201 8.39301C417.031 9.12967 416.056 10.083 415.276 11.253C414.496 12.3797 413.867 13.5063 413.391 14.633C412.914 15.7597 412.546 16.713 412.286 17.493C412.199 17.753 412.069 17.9047 411.896 17.948C411.722 17.9913 411.484 17.9913 411.181 17.948C411.137 17.948 411.094 17.948 411.051 17.948C410.791 17.9047 410.639 17.818 410.596 17.688C410.552 17.5147 410.531 17.3413 410.531 17.168C410.531 16.9947 410.552 16.4313 410.596 15.478C410.639 14.5247 410.682 13.4413 410.726 12.228C410.812 11.0147 410.877 9.88801 410.921 8.84801C410.964 7.80801 410.986 7.09301 410.986 6.70301C410.986 5.70634 411.549 5.20801 412.676 5.20801C412.892 5.20801 413.824 5.22968 415.471 5.27301C417.117 5.31634 419.327 5.35967 422.101 5.40301C424.917 5.40301 428.146 5.40301 431.786 5.40301C435.426 5.40301 438.632 5.40301 441.406 5.40301C444.222 5.35967 446.476 5.31634 448.166 5.27301C449.856 5.22968 450.809 5.20801 451.026 5.20801C452.066 5.20801 452.607 5.72801 452.651 6.76801C452.651 7.07134 452.672 7.74301 452.716 8.78301C452.802 9.77968 452.867 10.9063 452.911 12.163C452.954 13.3763 452.997 14.4813 453.041 15.478C453.084 16.4313 453.106 16.9947 453.106 17.168C453.106 17.428 453.084 17.623 453.041 17.753C452.997 17.8397 452.802 17.9047 452.456 17.948C452.412 17.948 452.347 17.9697 452.261 18.013C452.087 18.013 451.936 18.013 451.806 18.013C451.676 17.9697 451.524 17.7747 451.351 17.428C451.004 16.6913 450.571 15.7597 450.051 14.633C449.574 13.5063 448.946 12.3797 448.166 11.253C447.429 10.1263 446.497 9.17301 445.371 8.39301C444.244 7.61301 442.857 7.22301 441.211 7.22301H435.491V46.548C435.491 47.2847 435.599 47.9563 435.816 48.563C436.076 49.1697 436.617 49.6463 437.441 49.993C438.307 50.3397 439.629 50.513 441.406 50.513C442.056 50.513 442.381 50.838 442.381 51.488C442.381 52.0947 442.056 52.398 441.406 52.398C440.972 52.398 439.889 52.3763 438.156 52.333C436.466 52.2463 434.277 52.203 431.591 52.203C428.904 52.203 426.672 52.2463 424.896 52.333C423.162 52.3763 422.057 52.398 421.581 52.398Z"></path></svg>'; }
+
+// The brand-styled, self-contained print document (reused for the PDF export).
+// LIGHT print inversion of the 23 STREET dark system (DS V2). Hard brand rules:
+// no #FFFFFF, no pure-black text → Ivory paper (#EFECE7) + Midnight ink (#121212).
+// On screen the page is Ivory; in print it falls to the printer's paper-white (ink
+// economy) while code panels keep a faint warm fill via print-color-adjust. The
+// "23 STREET" mark is the SVG wordmark (rule 3: never typeset as text). A monospace
+// is used for JSON only — a scoped functional exception (the system defines no mono).
+function brandPrintDoc(title, bodyHtml){
+  const WORDMARK = wordmarkSvg();
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>${title}</title>
+<style>
+  :root{
+    --paper:#EFECE7;          /* Ivory — page (screen); print falls to paper-white */
+    --panel:#E4E0D6;          /* recessed warm panel — code / quotes (Ivory shaded) */
+    --ink:#121212;            /* Midnight — primary text (never pure black) */
+    --muted:#6B655B;          /* derived warm taupe (darker Stone) — labels / metadata */
+    --hairline:rgba(18,18,18,0.14);
+    --hairline-strong:rgba(18,18,18,0.30);
+    --display:"Playfair Display",Georgia,serif;--ui:"Inter",system-ui,-apple-system,sans-serif;
+    --body:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font:13px/1.6 var(--body);-webkit-font-smoothing:antialiased;}
+  .doc{padding:40px 36px;}
+  .brand{display:flex;align-items:center;gap:14px;margin:0 0 30px;padding-bottom:16px;border-bottom:1px solid var(--hairline-strong);}
+  .brand .wm{height:17px;width:auto;display:block;}
+  .brand .wm path{fill:var(--ink);}
+  .brand .rule{width:1px;height:16px;background:var(--hairline-strong);}
+  .brand .surface{font-family:var(--ui);font-weight:500;font-size:10.5px;text-transform:uppercase;letter-spacing:0.22em;color:var(--muted);}
+  h1{font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:0.01em;color:var(--ink);margin:14px 0 8px;line-height:1.12;}
+  h2{font-family:var(--display);font-weight:400;font-size:21px;color:var(--ink);margin:30px 0 12px;border-bottom:1px solid var(--hairline);padding-bottom:7px;}
+  h3{font-family:var(--display);font-weight:500;font-size:18px;letter-spacing:0.01em;color:var(--ink);margin:30px 0 10px;}
+  section.ep{padding-top:16px;border-top:1px solid var(--hairline);margin-top:18px;}
+  h4{font-family:var(--mono);font-weight:600;font-size:15.5px;color:var(--ink);margin:0 0 6px;}
+  p.op-summary{font-family:var(--display);font-weight:400;font-size:16px;line-height:1.3;color:var(--ink);margin:4px 0 8px;}
+  p.op-sec{font-family:var(--ui);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.16em;color:var(--muted);margin:16px 0 7px;}
+  p.resp{margin:9px 0 4px;} p.resp strong{font-size:14.5px;}
+  p{margin:9px 0;} ul,ol{margin:9px 0;padding-left:22px;} li{margin:4px 0;} ul ul,ol ol,ul ol,ol ul{margin:4px 0;}
+  strong{font-family:var(--ui);font-weight:600;color:var(--ink);}
+  em{font-style:italic;color:var(--muted);}
+  a{color:var(--ink);text-underline-offset:2px;}
+  code{background:var(--panel);border:1px solid var(--hairline);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px;color:var(--ink);
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  pre.md{background:var(--panel);border:1px solid var(--hairline);border-radius:4px;padding:13px 15px;margin:11px 0;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  pre.md code{background:none;border:0;padding:0;font-size:11.5px;line-height:1.5;color:var(--ink);white-space:pre-wrap;word-break:break-word;}
+  blockquote{margin:11px 0;padding:10px 14px;border-left:2px solid var(--muted);background:var(--panel);border-radius:0 4px 4px 0;color:var(--ink);
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  hr{border:none;border-top:1px solid var(--hairline);margin:18px 0;}
+  .ep{margin:0;}
+  @page{margin:18mm 16mm;}
+  @media print{
+    html,body{background:transparent;}
+    .doc{padding:0;}
+    h1,h2,h3,h4{break-after:avoid;}
+    pre.md,blockquote{break-inside:avoid;}
+    .ep{break-inside:avoid;}
+  }
+</style></head>
+<body><div class="doc">
+  <div class="brand">${WORDMARK}<span class="rule"></span><span class="surface">Standard · Risk-Underwriting API</span></div>
+  ${bodyHtml}
+</div>
+<script>window.onload=function(){(window.document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.focus();window.print();},150);});};<\/script>
+</body></html>`;
+}
+
+// Self-contained INTERACTIVE HTML document (sibling of brandPrintDoc). Same 23 STREET
+// light theme + shared wordmark, but screen-first: a centered measure, native
+// <details> dropdowns, a clickable Contents, and a sticky Expand/Collapse-all bar
+// (tiny inline handlers — no library). Prints in whatever expand state the reader left.
+function brandHtmlDoc(title, bodyHtml){
+  const WORDMARK = wordmarkSvg();
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<style>
+  :root{
+    --paper:#EFECE7;--panel:#E4E0D6;--ink:#121212;--muted:#6B655B;
+    --hairline:rgba(18,18,18,0.14);--hairline-strong:rgba(18,18,18,0.30);
+    --display:"Playfair Display",Georgia,serif;--ui:"Inter",system-ui,-apple-system,sans-serif;
+    --body:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font:13.5px/1.6 var(--body);-webkit-font-smoothing:antialiased;}
+  .doc{max-width:880px;margin:0 auto;padding:32px 32px 64px;}
+  .brand{display:flex;align-items:center;gap:14px;margin:0 0 4px;padding-bottom:16px;border-bottom:1px solid var(--hairline-strong);}
+  .brand .wm{height:17px;width:auto;display:block;} .brand .wm path{fill:var(--ink);}
+  .brand .rule{width:1px;height:16px;background:var(--hairline-strong);}
+  .brand .surface{font-family:var(--ui);font-weight:500;font-size:10.5px;text-transform:uppercase;letter-spacing:0.22em;color:var(--muted);}
+  .toolbar{position:sticky;top:0;z-index:5;display:flex;gap:8px;justify-content:flex-start;align-items:center;
+    padding:10px 0;margin-bottom:8px;background:var(--paper);border-bottom:1px solid var(--hairline);}
+  .toolbar .tb-sp{flex:1;}
+  .toolbar button{font-family:var(--ui);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;
+    color:var(--ink);background:transparent;border:1px solid var(--hairline-strong);border-radius:2px;padding:6px 12px;cursor:pointer;transition:all .15s ease;}
+  .toolbar button.tb-primary{border-color:var(--ink);}
+  .toolbar button:hover{background:var(--ink);color:var(--paper);}
+  h1{font-family:var(--display);font-weight:400;font-size:31px;letter-spacing:0.01em;margin:14px 0 6px;line-height:1.12;}
+  h2{font-family:var(--display);font-weight:400;font-size:22px;margin:30px 0 12px;border-bottom:1px solid var(--hairline);padding-bottom:7px;}
+  h3{font-family:var(--display);font-weight:500;font-size:19px;letter-spacing:0.01em;color:var(--ink);margin:34px 0 10px;}
+  h4{font-family:var(--mono);font-weight:600;font-size:16px;color:var(--ink);margin:0 0 6px;}
+  section.ep{padding-top:18px;border-top:1px solid var(--hairline);margin-top:20px;}
+  p.op-summary{font-family:var(--display);font-weight:400;font-size:17px;line-height:1.3;color:var(--ink);margin:4px 0 8px;}
+  p.op-sec{font-family:var(--ui);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:0.16em;color:var(--muted);margin:18px 0 8px;}
+  p{margin:9px 0;} p.sub{margin-top:4px;color:var(--muted);} p.resp{margin:10px 0 4px;} p.resp strong{font-size:15px;}
+  ul,ol{margin:9px 0;padding-left:22px;} li{margin:4px 0;} ul ul,ol ol,ul ol,ol ul{margin:4px 0;}
+  ul.toc{list-style:none;padding-left:0;} ul.toc li{margin:5px 0;}
+  ul.toc a{text-decoration:none;color:var(--ink);border-bottom:1px solid transparent;}
+  ul.toc a:hover{border-bottom-color:var(--ink);}
+  strong{font-family:var(--ui);font-weight:600;} em{font-style:italic;color:var(--muted);}
+  .xref{color:var(--muted);font-size:12px;} .xref a{color:var(--ink);}
+  a{color:var(--ink);text-underline-offset:2px;}
+  code{background:var(--panel);border:1px solid var(--hairline);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:12px;color:var(--ink);}
+  pre.md{background:var(--panel);border:1px solid var(--hairline);border-radius:4px;padding:13px 15px;margin:8px 0;}
+  pre.md code{background:none;border:0;padding:0;font-size:11.5px;line-height:1.5;color:var(--ink);white-space:pre-wrap;word-break:break-word;}
+  blockquote{margin:11px 0;padding:10px 14px;border-left:2px solid var(--muted);background:var(--panel);border-radius:0 4px 4px 0;}
+  hr{border:none;border-top:1px solid var(--hairline);margin:18px 0;}
+  section.ep{scroll-margin-top:56px;}
+  details.d{margin:8px 0 10px;border:1px solid var(--hairline);border-radius:4px;overflow:hidden;}
+  details.d>summary{cursor:pointer;list-style:none;padding:8px 12px;font-family:var(--ui);font-size:12px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px;background:var(--paper);}
+  details.d>summary::-webkit-details-marker{display:none;}
+  details.d>summary::before{content:"\\25B8";color:var(--muted);font-size:11px;line-height:1;transition:transform .15s ease;}
+  details.d[open]>summary::before{transform:rotate(90deg);}
+  details.d>summary:hover{background:var(--panel);}
+  details.d[open]>summary{border-bottom:1px solid var(--hairline);}
+  details.d>summary code{background:none;border:0;padding:0;font-size:12px;}
+  .dbody{padding:2px 14px 8px;} .dbody>:first-child{margin-top:8px;}
+  @media print{ html,body{background:transparent;} .toolbar{display:none;} .doc{max-width:none;padding:0;} h1,h2,h3,h4{break-after:avoid;} pre.md{break-inside:avoid;} }
+</style></head>
+<body><div class="doc">
+  <div class="brand">${WORDMARK}<span class="rule"></span><span class="surface">Standard · Risk-Underwriting API</span></div>
+  <div class="toolbar">
+    <button type="button" class="tb-primary" onclick="downloadSelfHtml();">Download .html</button>
+    <span class="tb-sp"></span>
+    <button type="button" onclick="document.querySelectorAll('details.d').forEach(function(d){d.open=true});">Expand all</button>
+    <button type="button" onclick="document.querySelectorAll('details.d').forEach(function(d){d.open=false});">Collapse all</button>
+  </div>
+  ${bodyHtml}
+</div>
+<script>
+// Self-download: serialise the doc as currently viewed (expanded sections included) → .html file.
+function downloadSelfHtml(){
+  var html = '<!doctype html>\\n' + document.documentElement.outerHTML;
+  var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = 'Standard-Risk-Underwriting-API-Reference.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+}
+<\/script>
+</body></html>`;
+}
+
+// Preview the interactive reference in a new tab (no download). The previewed doc
+// carries its own "Download .html" button (downloadSelfHtml) so the user saves it
+// from there — capturing whatever sections they expanded.
+async function previewApiRefHtml(){
+  const w = window.open('', '_blank');   // open inside the click gesture so it isn't pop-up-blocked
+  if (!w){ alert('Pop-up blocked — allow pop-ups for this page to preview the docs.'); return; }
+  w.document.write('<!doctype html><meta charset="utf-8"><title>API Reference…</title><body style="margin:0;background:#EFECE7;color:#6B655B;font:13px/1.6 ui-sans-serif,system-ui,sans-serif;padding:40px 36px">Generating the interactive API reference from /docs-json…</body>');
+  w.document.close();
+  let doc;
+  try { doc = await fetchOpenApiDoc(); }
+  catch (e){ try { w.document.body.textContent = 'Could not load /docs-json — is the API running? ' + e.message; } catch (_){} return; }
+  w.document.open();
+  w.document.write(brandHtmlDoc('Standard Risk Underwriting API — API Reference', openApiToHtml(doc)));
+  w.document.close();
+}
+
+async function downloadApiRefMarkdown(){
+  let md;
+  try { md = await buildApiReferenceMarkdown(); }
+  catch (e){ alert('Could not load the API reference from /docs-json — is the API running?\n\n' + e.message); return; }
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Standard-Risk-Underwriting-API-Reference.md';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function downloadApiRefPdf(){
+  const w = window.open('', '_blank');   // open inside the click gesture so it isn't pop-up-blocked
+  if (!w){ alert('Pop-up blocked — allow pop-ups for this page to export the PDF.'); return; }
+  w.document.write('<!doctype html><meta charset="utf-8"><title>API Reference…</title><body style="margin:0;background:#EFECE7;color:#6B655B;font:13px/1.6 ui-sans-serif,system-ui,sans-serif;padding:40px 36px">Generating the API reference from /docs-json…</body>');
+  w.document.close();
+  let md;
+  try { md = await buildApiReferenceMarkdown(); }
+  catch (e){ try { w.document.body.textContent = 'Could not load /docs-json — is the API running? ' + e.message; } catch (_){} return; }
+  w.document.open();
+  w.document.write(brandPrintDoc('Standard Risk Underwriting API — API Reference', groupEndpointsForPrint(renderMarkdown(md))));
+  w.document.close();
+}
+function mdInline(s){
+  s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
+  s = s.replace(/`([^`]+)`/g, (m, c) => `<code>${c}</code>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');   // italic (asterisk-only — underscores recur in field names)
+  return s;
+}
+// Parse a run of list lines (any nesting depth, indent = 2 spaces/level) into nested <ul>/<ol>.
+// Returns [html, nextLineIndex]. Continuation lines (indented, no marker) fold into the prior item.
+function renderListBlock(lines, start){
+  const re = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
+  const items = []; let i = start;
+  while (i < lines.length){
+    const m = lines[i].match(re);
+    if (m){ items.push({ indent: m[1].length, ordered: /\d/.test(m[2]), text: m[3] }); i++; }
+    else if (/^\s+\S/.test(lines[i]) && items.length){ items[items.length - 1].text += ' ' + lines[i].trim(); i++; }
+    else break;
+  }
+  return [buildNestedList(items, { i: 0 }, items[0].indent), i];
+}
+// Recursively emit one list level; descends when the next item is more indented, returns when less.
+function buildNestedList(items, cur, indent){
+  const tag = items[cur.i].ordered ? 'ol' : 'ul';
+  let html = '<' + tag + '>';
+  while (cur.i < items.length && items[cur.i].indent === indent){
+    let li = '<li>' + mdInline(items[cur.i].text);
+    cur.i++;
+    if (cur.i < items.length && items[cur.i].indent > indent) li += buildNestedList(items, cur, items[cur.i].indent);
+    html += li + '</li>';
+  }
+  return html + '</' + tag + '>';
+}
+function renderMarkdown(md){
+  md = md.replace(/\r\n/g, '\n');
+  const codes = [];
+  md = md.replace(/```(\w*)\n([\s\S]*?)```/g, (m, lang, code) => {
+    const esc = code.replace(/\n$/, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    codes.push(`<pre class="md"><code>${esc}</code></pre>`);
+    return `~C${codes.length - 1}~`;
+  });
+  const lines = md.split('\n'); let html = ''; let i = 0;
+  while (i < lines.length){
+    const line = lines[i];
+    const tok = line.match(/^~C(\d+)~$/);
+    if (tok){ html += codes[+tok[1]]; i++; continue; }
+    if (/^\s*$/.test(line)){ i++; continue; }
+    if (/^---+$/.test(line.trim())){ html += '<hr>'; i++; continue; }
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h){ html += `<h${h[1].length}>${mdInline(h[2])}</h${h[1].length}>`; i++; continue; }
+    if (/^>\s?/.test(line)){
+      const buf = []; while (i < lines.length && /^>\s?/.test(lines[i])){ buf.push(lines[i].replace(/^>\s?/, '')); i++; }
+      html += `<blockquote>${mdInline(buf.join(' '))}</blockquote>`; continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s+/.test(line)){
+      const [listHtml, next] = renderListBlock(lines, i);
+      html += listHtml; i = next; continue;
+    }
+    const buf = [];
+    while (i < lines.length){
+      const l = lines[i];
+      if (/^\s*$/.test(l) || /^~C\d+~$/.test(l) || /^#{1,6}\s+/.test(l) || /^>\s?/.test(l)
+        || /^\s*([-*]|\d+\.)\s+/.test(l) || /^---+$/.test(l.trim())) break;
+      buf.push(l); i++;
+    }
+    html += `<p>${mdInline(buf.join(' '))}</p>`;
+  }
+  return html;
+}
+
+// Wrap each endpoint (its heading through the trailing <hr>) in a break-inside:avoid
+// container so short endpoints don't split across print pages. Endpoints are <h4>
+// when grouped by tag, else <h3>; tier-schema <h3>s have no trailing <hr> so they're
+// left untouched. Tall endpoints still break (acceptable) — only the small ones are kept whole.
+function groupEndpointsForPrint(html){
+  const tag = html.indexOf('<h4>') !== -1 ? 'h4' : 'h3';
+  return html.replace(new RegExp('<' + tag + '>[\\s\\S]*?<hr>', 'g'), m => '<section class="ep">' + m + '</section>');
+}
+
+// ───────────────────────── Tiers (what each subscription tier grants) ─────────────────────────
+// Mirrors the server FIELD_TIERS SoT + CAP_BY_TIER + throttler.config (caps/limits are demo
+// defaults, env-configurable). Live schemas at /docs (UnderwriteReport_base/standard/full).
+function renderTiers(){
+  if (tiersRendered) return; tiersRendered = true;
+  const tiers = [
+    { label: 'Base', cap: 1, perMin: 6, perDay: 60 },
+    { label: 'Standard', cap: 5, perMin: 30, perDay: 300 },
+    { label: 'Full', cap: 23, perMin: 60, perDay: 600 },
+  ];
+  const rank = { base: 0, standard: 1, full: 2 };
+  const fields = [
+    ['report_id','base','identity'],['subject_ref','base','identity'],['env','base','identity'],['schema_version','base','identity'],
+    ['credit_limit','base',''],['decision_status','base',''],['apr_tier','base',''],['portfolio_value','base',''],
+    ['ltv','standard',''],['apr_bps','standard',''],['computedAt','standard',''],
+    ['reason_codes','full','ECOA adverse-action reasons'],['inputs','full',''],['var','full','VaR/CVaR'],['concentration','full','HHI / Effective-N'],
+  ];
+  const cols = ['base','standard','full'];
+  const th = 'style="padding:10px;border-bottom:1px solid var(--line);text-align:center;color:var(--muted);font-family:var(--ui);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.14em"';
+  const thl = 'style="padding:10px;border-bottom:1px solid var(--line);text-align:left;color:var(--muted);font-family:var(--ui);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.14em"';
+  const td = 'style="padding:8px 10px;text-align:center;border-top:1px solid var(--line)"';
+  const tdl = 'style="padding:8px 10px;text-align:left;border-top:1px solid var(--line);color:var(--muted)"';
+  let h = `<div class="note">What each subscription tier grants. Tiers are <b>cumulative</b> — each returns what the lower tiers do, plus its own; the response is minimized to the presenting key's output tier server-side (you never request fields). Live schemas: <a href="#" onclick="showView('docs');return false;">API Reference</a> (UnderwriteReport_base/standard/full). Mirrors the server FIELD_TIERS source of truth.</div>`;
+  h += `<h2>Plan limits</h2><table style="width:100%;border-collapse:collapse">`;
+  h += `<tr><th ${thl}>Plan</th>${tiers.map(t => `<th ${th}>${t.label}</th>`).join('')}</tr>`;
+  h += `<tr><td ${tdl}>Active-key cap</td>${tiers.map(t => `<td ${td}>${t.cap}${t.label === 'Full' ? ' ✦' : ''}</td>`).join('')}</tr>`;
+  h += `<tr><td ${tdl}>Requests / minute</td>${tiers.map(t => `<td ${td}>${t.perMin}</td>`).join('')}</tr>`;
+  h += `<tr><td ${tdl}>Requests / day</td>${tiers.map(t => `<td ${td}>${t.perDay}</td>`).join('')}</tr></table>`;
+  h += `<h2>Report fields by tier</h2><table style="width:100%;border-collapse:collapse">`;
+  h += `<tr><th ${thl}>Field</th>${tiers.map(t => `<th ${th}>${t.label}</th>`).join('')}</tr>`;
+  fields.forEach(([name, minTier, note]) => {
+    h += `<tr><td style="padding:8px 10px;border-top:1px solid var(--line)"><code>${name}</code>${note ? ` <span style="color:var(--muted);font-size:11px">${note}</span>` : ''}</td>`;
+    h += cols.map(c => { const inc = rank[c] >= rank[minTier]; return `<td ${td}><span style="color:${inc ? 'var(--ok)' : 'var(--muted)'}">${inc ? '✓' : '—'}</span></td>`; }).join('');
+    h += `</tr>`;
+  });
+  h += `</table><p class="small" style="margin-top:14px">Lower tiers OMIT higher-tier fields (absent, not null). <code>reason_codes</code> is full-tier only (the ECOA adverse-action reasons). Caps/limits are demo defaults (env-configurable). <code>full = 23</code> ✦ = the 23 Street nod.</p>`;
+  document.getElementById('view-tiers').innerHTML = h;
+}
+
+wireDocsAutosize();
+showView('harness');
+</script>
+
+<script id="gs-md" type="text/markdown">
+# Getting Started: Standard Risk Underwriting API (v1)
+
+This walkthrough takes you from the running local stack to your **first underwriting report**:
+pick a sandbox subscriber, get an `sk_sandbox_` API key, and call `POST /v1/underwrite`. Every
+request authenticates with the key in the `Authorization` header (over TLS in production). Keys
+are **never** passed in a URL or query parameter.
+
+> The interactive, always-current API reference (every endpoint and the per-tier response
+> schemas) is served at **`/docs`** once the API is running: `http://localhost:8090/docs`.
+
+---
+
+## 1. Start the stack
+
+From the `b2b-api/code/` folder, run `.\start.cmd` (Windows) or `./start.sh` (macOS, Linux). It
+runs `docker compose up --build`: Postgres, the API, a seed step and the developer dashboard.
+
+The API listens on `http://localhost:8090` and the dashboard on `http://localhost:5180`. Wait for
+the seed step to print "Demo data ready".
+
+---
+
+## 2. Pick a sandbox subscriber
+
+The seed step already ran the dev seed, which creates an all-paths subscriber roster (the dev
+routes exist only outside production). To list the roster (no secrets):
+
+```bash
+curl -s http://localhost:8090/dev/roster | jq
+```
+
+Use **Acme Lending (full)**, account id `11111111-1111-4111-8111-111111111111`: a `full`-tier
+subscriber whose keys can return every report field.
+
+---
+
+## 3. Get an `sk_sandbox_` key
+
+Subscribers issue keys from the **dashboard**, which signs them in separately from the API keys
+themselves. Open `http://localhost:5180`, sign in as Acme Lending, and on **Keys & tier** generate
+a sandbox key. The whole key is shown once; only a hash is stored.
+
+Or re-run the dev seed, whose response includes freshly minted keys (this replaces the roster's
+earlier keys):
+
+```bash
+curl -s -X POST http://localhost:8090/dev/seed-roster | jq
+```
+
+Copy the `full` value of the `A-sandbox` key, then:
+
+```bash
+export STANDARD_KEY="sk_sandbox_xxxxxxxxxxxxxxxxxxxxxxxx"
+```
+
+> Keys carry an environment prefix: `sk_sandbox_` (sandbox) or `sk_live_` (live). The key's
+> **output tier** (base, standard or full) decides which fields appear in the response: the server
+> minimizes the report to that tier (you never request fields).
+
+---
+
+## 4. Call `POST /v1/underwrite` (Mode A) with your key
+
+Mode A underwrites from self-reported raw holdings (provenance `unconnected_30pct`). Send the key in
+the `Authorization` header, never in the URL:
+
+```bash
+curl -s -X POST http://localhost:8090/v1/underwrite \
+  -H "Authorization: Bearer $STANDARD_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "subject_ref": "subj-demo-001",
+    "positions": [
+      { "ticker": "AAPL", "quantity": 50, "value": 9400, "cost_basis": 7000,
+        "type": "equity", "subtype": "common stock", "market_identifier_code": "XNAS",
+        "is_cash_equivalent": false },
+      { "ticker": "MSFT", "quantity": 30, "value": 12600, "cost_basis": 9000,
+        "type": "equity", "subtype": "common stock", "market_identifier_code": "XNAS",
+        "is_cash_equivalent": false }
+    ]
+  }' | jq
+```
+
+---
+
+## 5. Read the tiered report
+
+A `full`-tier key returns the complete report envelope plus every gated field:
+
+```json
+{
+  "report_id": "…uuid…",
+  "subject_ref": "subj-demo-001",
+  "env": "sandbox",
+  "schema_version": "…",
+  "credit_limit": 12345,
+  "decision_status": "approved",
+  "apr_tier": "unconnected_30pct",
+  "portfolio_value": 22000,
+  "ltv": 0.42,
+  "apr_bps": 3000,
+  "computedAt": "2026-06-06T12:00:00.000Z",
+  "reason_codes": [],
+  "inputs": { "positionCount": 2, "totalValue": 22000 },
+  "var": {
+    "parametric": { "v90": 280, "v95": 360, "v99": 510, "v995": 585, "v999": 735, "es99": 592, "v99_pct": 0.0232, "port_vol_ann": 0.235 },
+    "monte_carlo": { "v90": 274, "v95": 354, "v99": 503, "v995": 578, "v999": 752, "es99": 588 },
+    "historical": { "v90": 261, "v95": 345, "v99": 537, "v995": 636, "v999": 812, "es99": 624 }
+  },
+  "concentration": {
+    "hhi": 0.51,
+    "effective_n": 1.96,
+    "max_weight": 0.573,
+    "max_ticker": "MSFT",
+    "max_component_var": { "ticker": "MSFT", "value": 312, "pct_of_var": 61.2 }
+  }
+}
+```
+
+A `base`-tier key gets the same `decision_status`, `credit_limit`, `apr_tier` and
+`portfolio_value` envelope but **omits** the extended fields (`ltv`, `apr_bps`, `computedAt`,
+`reason_codes`, `inputs`, `var`, `concentration`): they are absent, not null. The exact per-tier
+shape is the `UnderwriteReport_base`, `_standard` and `_full` schema in **`/docs`**.
+
+Fetch a report again later by id (tier-minimized to the fetching key, ownership-scoped):
+
+```bash
+curl -s http://localhost:8090/v1/reports/<report_id> \
+  -H "Authorization: Bearer $STANDARD_KEY" | jq
+```
+
+---
+
+## Next steps
+
+- **Mode B (Plaid Hosted Link):** `POST /v1/underwrite/plaid-link` mints a hosted link; the report
+  is produced asynchronously by the verified webhook and fetched with `GET /v1/reports/:id`. In this
+  local copy, `POST /dev/standin/hosted-link/complete` with `{"link_token": "..."}` plays Plaid's
+  part and sends the signed webhook.
+- **Mode C (delegated):** `POST /v1/underwrite/delegated` pulls holdings server-side from a Plaid
+  access token (provenance `connected_12pct`) and returns the report inline. In this local copy,
+  try `access-standin-diversified`, `access-standin-covered-call` or `access-standin-naked-call`.
+- **Bulk (async):** `POST /v1/underwrite/bulk` enqueues a job (optional `Idempotency-Key` header);
+  poll `GET /v1/jobs/:id` for the result. A Mode A call with more than 20 positions is queued the
+  same way.
+- **Full reference:** browse every endpoint and the per-tier response schemas at **`/docs`**.
+</script>
+</body>
+</html>

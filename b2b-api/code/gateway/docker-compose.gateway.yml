@@ -1,0 +1,72 @@
+# Local/containerized API gateway + WAF for the B2B risk-engine API (D-22, SPEC Req 7).
+#
+#   caller --(https :443)--> Traefik  (TLS terminate + coarse per-IP rate cap)
+#                                |--> Coraza WAF (OWASP Core Rule Set request inspection)
+#                                `--> backend   (the NestJS backend, PORT 8090)
+#
+# The in-app ApiKeyGuard + ApiKeyThrottlerGuard remain the AUTHORITATIVE controls; this
+# edge is DEFENSE IN DEPTH and demonstrates the production edge topology.
+#
+# PROVISIONAL: the gateway choice was to be revisited once LendAPI determined hosting.
+#
+# Optional and off by default. Start the main stack first (../start.cmd or ../start.sh),
+# then, from this folder:
+#
+#   docker compose -f docker-compose.gateway.yml up
+#
+# Unlike the main stack, this needs internet on first start: it pulls the Traefik image
+# and Traefik downloads the Coraza WAF plugin. See README.md.
+
+name: b2b-api-gateway
+
+services:
+  # --- One-shot: a self-signed TLS cert for localhost, kept in a volume ----------------------
+  certs:
+    image: alpine:3.20
+    command:
+      - sh
+      - -c
+      - >-
+        test -f /certs/local.crt ||
+        (apk add --no-cache openssl >/dev/null &&
+        openssl req -x509 -newkey rsa:2048 -nodes -days 365
+        -keyout /certs/local.key -out /certs/local.crt
+        -subj /CN=localhost -addext subjectAltName=DNS:localhost)
+    volumes:
+      - gateway-certs:/certs
+
+  # --- Traefik + Coraza edge --------------------------------------------------------------
+  gateway:
+    image: traefik:v3.3
+    container_name: standard-b2b-gateway
+    restart: unless-stopped
+    ports:
+      # Local only.
+      - "127.0.0.1:80:80"     # web entrypoint (redirects to https)
+      - "127.0.0.1:443:443"   # websecure entrypoint — the real edge
+      - "127.0.0.1:8081:8080" # Traefik dashboard (local demo only; mapped off :8080 to avoid clashes)
+    volumes:
+      # Static config (entrypoints, plugin loader, file provider).
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      # Dynamic config (routers, middlewares: coarse rate-limit + Coraza WAF, service, TLS).
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+      # Coraza engine config + OWASP CRS includes.
+      - ./coraza:/etc/traefik/coraza:ro
+      # The self-signed local TLS cert made by the certs step.
+      - gateway-certs:/etc/traefik/certs:ro
+    networks:
+      - standard-b2b-net
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+
+volumes:
+  gateway-certs:
+
+# Join the main stack's network, where the backend service answers as `backend` on port
+# 8090 (dynamic.yml's service url). It is the default network of ../docker-compose.yml,
+# whose compose project is named b2b-api.
+networks:
+  standard-b2b-net:
+    name: b2b-api_default
+    external: true

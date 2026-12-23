@@ -1,0 +1,18 @@
+/* Design tokens — port from Beta 6 :root block (lines 18–27 of original) */
+:root {
+  --bg:       #0a0a0a;
+  --surface:  #111111;
+  --surface2: #1a1a1a;
+  --border:   #262626;
+  --border2:  #333333;
+  --text:     #e0e0e0;
+  --muted:    #888888;
+  --faint:    #555555;
+  --red:      #dc2626;
+  --grn:      #16a34a;
+  --amb:      #d97706;
+  --blue:     #2563eb;
+  --purple:   #7c3aed;
+  --serif:    'Lora', Georgia, 'Times New Roman', serif;
+  --sans:     Arial, 'Segoe UI', system-ui, sans-serif;
+}

@@ -1,0 +1,14 @@
+# Keep host node_modules, build output, and local env out of the build context.
+node_modules/
+dist/
+test/
+coverage/
+*.log
+.env
+.env.local
+!.env.example
+uploads/
+sus-uploads/
+.DS_Store
+Dockerfile
+.dockerignore

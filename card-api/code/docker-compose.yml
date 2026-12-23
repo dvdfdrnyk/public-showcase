@@ -1,0 +1,78 @@
+# The card API's local stack: Postgres, the API and a one-shot seed step.
+#
+# Runs fully offline: PLAID_MODE=standin and MARKET_DATA_MODE=fixture replace
+# Plaid and the market-data feed with local stand-ins. Every value below is a
+# local demo value, not a credential.
+#
+# The card app (../../card-app/code/docker-compose.yml) includes this file and
+# adds the app on top.
+name: card-api
+
+x-api-env: &api-env
+  NODE_ENV: development
+  PORT: "8080"
+  DATABASE_URL: postgresql://card:card_demo@db:5432/card
+  DEV_ENDPOINTS_ENABLED: "true"
+  PLAID_MODE: standin
+  MARKET_DATA_MODE: fixture
+  # 64 hex zeros: the local secret store's demo encryption keys.
+  LOCAL_SECRET_ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+  ACATS_AUTH_ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+  # The card app (5173) and the risk monitor (8000).
+  DEMO_CORS_ORIGINS: http://localhost:5173,http://localhost:8000
+  # Demo bearer tokens: nine cardholders and one dev/ops user.
+  DEMO_BEARER_TOKENS: >-
+    {"demo-token-eligible-low":{"userId":"demo-eligible-low","role":"cardholder"},
+    "demo-token-eligible-med":{"userId":"demo-eligible-med","role":"cardholder"},
+    "demo-token-eligible-high":{"userId":"demo-eligible-high","role":"cardholder"},
+    "demo-token-eligible-critical":{"userId":"demo-eligible-critical","role":"cardholder"},
+    "demo-token-unconnected":{"userId":"demo-unconnected","role":"cardholder"},
+    "demo-token-unconnected-eligible-1":{"userId":"demo-unconnected-eligible-1","role":"cardholder"},
+    "demo-token-unconnected-eligible-2":{"userId":"demo-unconnected-eligible-2","role":"cardholder"},
+    "demo-token-ineligible":{"userId":"demo-ineligible","role":"cardholder"},
+    "demo-token-multi-account":{"userId":"demo-multi-account","role":"cardholder"},
+    "demo-token-devops":{"userId":"demo-devops","role":"devops"}}
+
+x-api-build: &api-build
+  context: ../..
+  dockerfile: card-api/code/api/Dockerfile
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: card
+      POSTGRES_PASSWORD: card_demo
+      POSTGRES_DB: card
+    # Kept in memory: every start begins from a clean, freshly seeded database.
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U card -d card"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: *api-build
+    environment: *api-env
+    ports:
+      # Local only: the dev seeding routes need no token.
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health >/dev/null || exit 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  seed:
+    build: *api-build
+    command: ["node", "scripts/seed-demo.mjs"]
+    environment:
+      API_BASE: http://api:8080
+    depends_on:
+      api:
+        condition: service_healthy

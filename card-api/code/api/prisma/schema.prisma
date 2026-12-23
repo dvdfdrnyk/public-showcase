@@ -1,0 +1,173 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  plaidItems             PlaidItem[]
+  holdings               PortfolioHolding[]
+  acatsAuths             PlaidAcatsAuth[]
+  riskAssessments        RiskAssessment[]
+  eligibilityEvaluations EligibilityEvaluation[]
+
+  @@map("users")
+}
+
+// Phase 4 D-04: links a user's brokerage to a Plaid item
+model PlaidItem {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  itemId           String    @unique @map("item_id")
+  institutionId    String?   @map("institution_id")
+  institutionName  String?   @map("institution_name")
+  status           String    @default("active") // active | login_required | pending_expiration | error | removed
+  errorCode        String?   @map("error_code")
+  lastRefreshError String?   @map("last_refresh_error") @db.Text
+  linkedAt         DateTime  @default(now()) @map("linked_at")
+  lastRefreshedAt  DateTime? @map("last_refreshed_at")
+  // Phase 08 resume: normalized snapshot of the item's Plaid accounts[]
+  // (name/mask/type/subtype/balance), captured at exchange + refresh. Read
+  // (investment-filtered) by GET /portfolio/accounts to drive the real
+  // connected-brokerage display instead of mock account identity.
+  accountsSnapshot Json?     @map("accounts_snapshot")
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  holdings  PortfolioHolding[]
+  acatsAuth PlaidAcatsAuth?
+
+  @@index([userId])
+  @@index([status])
+  @@map("plaid_items")
+}
+
+// Phase 4 D-06: normalized security metadata, shared across users + items
+model Security {
+  id                   String    @id @default(uuid())
+  plaidSecurityId      String    @unique @map("plaid_security_id")
+  tickerSymbol         String?   @map("ticker_symbol")
+  cusip                String?
+  isin                 String?
+  name                 String?
+  type                 String?
+  closePrice           Decimal?  @map("close_price") @db.Decimal(20, 8)
+  closePriceAsOf       DateTime? @map("close_price_as_of")
+  isoCurrencyCode      String?   @map("iso_currency_code")
+  subtype              String?   @map("subtype")
+  isCashEquivalent     Boolean?  @map("is_cash_equivalent")
+  marketIdentifierCode String?   @map("market_identifier_code")
+  cfiCode              String?   @map("cfi_code")
+  optionContract       Json?     @map("option_contract")
+  fixedIncome          Json?     @map("fixed_income")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  holdings PortfolioHolding[]
+
+  @@index([tickerSymbol])
+  @@map("securities")
+}
+
+// Phase 4 D-05 + D-08: per-account holding rows; duplicate securities tracked by plaid_account_id
+model PortfolioHolding {
+  id               String    @id @default(uuid())
+  userId           String    @map("user_id")
+  plaidItemId      String    @map("plaid_item_id")
+  plaidAccountId   String    @map("plaid_account_id")
+  securityId       String    @map("security_id")
+  quantity         Decimal   @db.Decimal(20, 8)
+  institutionValue Decimal?  @map("institution_value") @db.Decimal(20, 4)
+  institutionPrice Decimal?  @map("institution_price") @db.Decimal(20, 8)
+  costBasis        Decimal?  @map("cost_basis") @db.Decimal(20, 4)
+  vestedQuantity   Decimal?  @map("vested_quantity") @db.Decimal(20, 8)
+  isoCurrencyCode  String?   @map("iso_currency_code")
+  priceAsOf        DateTime? @map("price_as_of")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item     PlaidItem @relation(fields: [plaidItemId], references: [id], onDelete: Cascade)
+  security Security  @relation(fields: [securityId], references: [id])
+
+  @@index([userId])
+  @@index([plaidItemId])
+  @@index([securityId])
+  @@map("portfolio_holdings")
+}
+
+// Phase 4 D-14: ACATS pre-auth captured at link time via /investments/auth/get.
+// account_number stored as AES-256-GCM ciphertext (local stand-in for AWS KMS).
+model PlaidAcatsAuth {
+  id                  String   @id @default(uuid())
+  userId              String   @map("user_id")
+  plaidItemId         String   @unique @map("plaid_item_id")
+  plaidAccountId      String   @map("plaid_account_id")
+  accountNumberCipher String   @map("account_number_cipher") @db.Text
+  dtcNumbers          String[] @map("dtc_numbers")
+  holderName          String?  @map("holder_name")
+  dataSource          String?  @map("data_source")
+  collectedAt         DateTime @default(now()) @map("collected_at")
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item PlaidItem @relation(fields: [plaidItemId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("plaid_acats_auth")
+}
+
+// Phase 6 Tier 1: persisted risk-engine output (audit trail).
+// Output schema is the 23-street -> LendAPI custom-attribute payload per
+// PLAID-LENDAPI-BOUNDARY.md §3.1 row 14 — stable across MVP placeholder
+// math and post-MVP refactor-v1 lift.
+//
+// Privacy: `inputs` jsonb may contain holdings-derived data; cascade-delete
+// with the user per RISK-ENGINE-INPUTS.md §3.4 retention call (MVP: yes;
+// post-MVP: revisit with compliance).
+model RiskAssessment {
+  id                        String   @id @default(uuid())
+  userId                    String   @map("user_id")
+  aprTier                   String   @map("apr_tier") // connected_12pct | unconnected_30pct
+  aprBps                    Int      @map("apr_bps")
+  creditLimitRecommendation Int      @map("credit_limit_recommendation")
+  // SPEC Req 4: utilisation-adjusted LTV (ratio 0..~0.65) surfaced from the
+  // engine's blended-credit pipeline. Nullable — fallback/unconnected paths
+  // write null. Float matches the JS number returned by adjustedLTV.
+  ltv                       Float?   @map("ltv")
+  reasonCodes               String[] @map("reason_codes")
+  inputs                    Json
+  computedAt                DateTime @default(now()) @map("computed_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, computedAt(sort: Desc)])
+  @@map("risk_assessments")
+}
+
+// Phase 5.1 D-03: persistent eligibility evaluation history.
+// Every refresh writes a row (one per user per refresh). Non-eligible
+// outcomes capture classified_positions_snapshot for audit + re-evaluation.
+// Privacy: cascade-delete with user (mirrors RiskAssessment posture).
+//
+// outcome enum (string in DB): 'eligible' | 'hard_reject' | 'soft_demote' | 'pending_classification' | 'classifier_error'
+// refresh_trigger enum (string in DB): 'scheduled' | 'on_demand' | 'webhook' | 'manual'
+model EligibilityEvaluation {
+  id                          String   @id @default(uuid())
+  userId                      String   @map("user_id")
+  evaluatedAt                 DateTime @default(now()) @map("evaluated_at")
+  outcome                     String
+  reasonCodes                 Json     @map("reason_codes")
+  classifiedPositionsSnapshot Json     @map("classified_positions_snapshot")
+  engineInvoked               Boolean  @map("engine_invoked")
+  refreshTrigger              String   @map("refresh_trigger")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, evaluatedAt(sort: Desc)])
+  @@map("eligibility_evaluations")
+}

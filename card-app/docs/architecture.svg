@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="912" viewBox="0 0 1100 912" role="img" aria-labelledby="title desc">
+  <title id="title">Card app: two data sources and the main screens</title>
+  <desc id="desc">The card app is one React codebase built in one of two modes. The default build reads built-in sample data. The full-stack build reads the card API: the verdict arrives over server-sent events and is re-read over REST, the live market simulation arrives by polling and SSE, and brokerage linking goes through the API. One hook derives every figure the screens show.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg { fill: #0b1517; }
+      .panel { fill: #0f1e21; stroke: #22393c; stroke-width: 1; }
+      .box { fill: #10242a; stroke: #3b5b60; stroke-width: 1; }
+      .hl { fill: #3a2c0e; stroke: #f2b233; stroke-width: 2; }
+      .pill { fill: #f2b233; }
+      .pt { fill: #1a1405; font-size: 12px; font-weight: 700; }
+      .h { fill: #ffffff; font-size: 27px; font-weight: 700; }
+      .sec { fill: #63d0bf; font-size: 13px; font-weight: 700; }
+      .t { fill: #ffffff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .s { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .a { fill: none; stroke: #9fb6b4; stroke-width: 1.5; }
+      .ad { fill: none; stroke: #9fb6b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .al { fill: #63d0bf; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .dl { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .grp { fill: none; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .cap { fill: #a9bcbb; font-size: 12px; }
+      .div { stroke: #22393c; stroke-width: 1; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,1.5 L10,5 L0,8.5 z" fill="#9fb6b4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1100" height="912"/>
+  <text class="h" x="20" y="54">One app, two data sources: sample data or the live card API</text>
+
+  <rect class="panel" x="20" y="80" width="1060" height="808" rx="12"/>
+
+  <!-- Section 1: data path -->
+  <text class="sec" x="48" y="110">Data path: appMode.ts picks the source at build time</text>
+
+  <!-- Sample data mode -->
+  <text class="cap" x="56" y="140">Sample data mode (default build): no backend, no network calls</text>
+  <rect class="grp" x="40" y="148" width="640" height="92" rx="10"/>
+  <rect class="box" x="64" y="160" width="250" height="68" rx="7"/>
+  <text class="t" x="189" y="182">Sample data</text>
+  <text class="s" x="189" y="200">mockData.ts, userProfile.ts,</text>
+  <text class="s" x="189" y="216">v1 and v2 price-history CSVs</text>
+  <path class="a" d="M314,194 H773" marker-end="url(#ah)"/>
+  <text class="al" x="545" y="188">sample build</text>
+
+  <!-- Full stack mode -->
+  <text class="cap" x="56" y="276">Full stack mode (VITE_DATA_MODE=live): the card API, Postgres and risk-core in Docker</text>
+  <rect class="grp" x="40" y="284" width="640" height="292" rx="10"/>
+
+  <rect class="box" x="64" y="300" width="210" height="260" rx="7"/>
+  <text class="t" x="169" y="418">Card API</text>
+  <text class="s" x="169" y="436">NestJS + Postgres</text>
+  <text class="s" x="169" y="452">with risk-core</text>
+
+  <!-- useVerdict (highlight) -->
+  <rect class="hl" x="420" y="308" width="240" height="88" rx="8"/>
+  <rect class="pill" x="432" y="298" width="92" height="20" rx="10"/>
+  <text class="pt" x="442" y="312">Live verdict</text>
+  <text class="t" x="540" y="344">useVerdict</text>
+  <text class="s" x="540" y="362">verdict stream over SSE</text>
+  <text class="s" x="540" y="378">token in a header, never a URL</text>
+
+  <rect class="box" x="420" y="418" width="240" height="64" rx="7"/>
+  <text class="t" x="540" y="438">SimStreamContext</text>
+  <text class="s" x="540" y="456">one poll and one SSE stream</text>
+  <text class="s" x="540" y="472">for the live market simulation</text>
+
+  <rect class="box" x="420" y="496" width="240" height="64" rx="7"/>
+  <text class="t" x="540" y="516">PlaidConnect</text>
+  <text class="s" x="540" y="534">mock Plaid sheet, then the</text>
+  <text class="s" x="540" y="550">link and exchange calls</text>
+
+  <path class="a" d="M274,326 H417" marker-end="url(#ah)"/>
+  <text class="al" x="347" y="320">SSE push</text>
+  <path class="ad" d="M420,372 H277" marker-end="url(#ah)"/>
+  <text class="dl" x="347" y="366">REST re-read</text>
+  <path class="a" d="M274,450 H417" marker-end="url(#ah)"/>
+  <text class="al" x="347" y="444">poll + SSE</text>
+  <path class="a" d="M420,528 H277" marker-end="url(#ah)"/>
+  <text class="al" x="347" y="522">link, exchange</text>
+
+  <!-- usePortfolioData -->
+  <rect class="box" x="776" y="160" width="260" height="330" rx="7"/>
+  <text class="t" x="906" y="313">usePortfolioData</text>
+  <text class="s" x="906" y="331">derives every figure on screen</text>
+  <text class="s" x="906" y="347">live values win over sample data</text>
+
+  <path class="a" d="M660,352 H773" marker-end="url(#ah)"/>
+  <text class="al" x="718" y="346">verdict</text>
+  <path class="a" d="M660,450 H773" marker-end="url(#ah)"/>
+  <text class="al" x="718" y="444">sim prices</text>
+
+  <!-- to the screens -->
+  <path class="a" d="M906,490 V669" marker-end="url(#ah)"/>
+  <text class="al" x="916" y="646" style="text-anchor:start">feeds every screen</text>
+
+  <!-- Section 2: screens -->
+  <line class="div" x1="20" y1="604" x2="1080" y2="604"/>
+  <text class="sec" x="48" y="634">Main screens (src/pages)</text>
+
+  <rect class="box" x="56" y="732" width="230" height="72" rx="7"/>
+  <text class="t" x="171" y="756">Sign in</text>
+  <text class="s" x="171" y="774">Face ID animation (sample)</text>
+  <text class="s" x="171" y="790">or a demo cardholder picker</text>
+  <path class="a" d="M286,768 H377" marker-end="url(#ah)"/>
+  <text class="al" x="333" y="762">signed in</text>
+
+  <text class="cap" x="396" y="664">Tab bar (TabBar.tsx)</text>
+  <rect class="grp" x="380" y="672" width="672" height="192" rx="10"/>
+
+  <rect class="box" x="396" y="688" width="312" height="72" rx="7"/>
+  <text class="t" x="552" y="712">Dashboard</text>
+  <text class="s" x="552" y="730">portfolio chart with the credit line,</text>
+  <text class="s" x="552" y="746">available to spend, LTV, utilization</text>
+
+  <rect class="box" x="724" y="688" width="312" height="72" rx="7"/>
+  <text class="t" x="880" y="712">Card</text>
+  <text class="s" x="880" y="730">card render with tap-to-reveal details,</text>
+  <text class="s" x="880" y="746">credit-line history, verdict refresh</text>
+
+  <rect class="box" x="396" y="776" width="312" height="72" rx="7"/>
+  <text class="t" x="552" y="800">Portfolio</text>
+  <text class="s" x="552" y="818">linked accounts, sortable positions,</text>
+  <text class="s" x="552" y="834">allocation, link another brokerage</text>
+
+  <rect class="box" x="724" y="776" width="312" height="72" rx="7"/>
+  <text class="t" x="880" y="800">Settings</text>
+  <text class="s" x="880" y="818">sample data source (v1 or v2),</text>
+  <text class="s" x="880" y="834">utilization presets and sign-out</text>
+</svg>

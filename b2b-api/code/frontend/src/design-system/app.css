@@ -1,0 +1,329 @@
+/* ============================================================
+   23 STREET — App Foundations (Standard Card mobile app)
+   Extends the shared foundation with the app surface's
+   component vocabulary (the .standard-* classes), the two-tier
+   numeric system, app motion tokens, and app-only spacing.
+
+   Shared palette, fonts, and core tokens come from
+   colors_and_type.css — imported below so the app and website
+   resolve to ONE set of color/type tokens.
+
+   ⚠ CONFLICTS WITH THE WEBSITE FOUNDATION ARE FLAGGED INLINE
+   (search "CONFLICT"). They are scoped per-surface, never
+   silently overridden.
+   ============================================================ */
+
+@import url("colors_and_type.css");
+
+:root {
+  /* ── App-only tokens ─────────────────────────────────────── */
+  --surface-elevated: var(--charcoal);   /* elevated card == Charcoal */
+  --charcoal-muted:   #2a2a2a;            /* center sheen of the concierge gradient */
+
+  --radius:    0.25rem;                   /* 4px — UI surface cap */
+  --radius-md: 0.125rem;                  /* 2px (Tailwind rounded-md) */
+  --radius-sm: 0;                         /* 0px (Tailwind rounded-sm) */
+
+  --spacing-18: 4.5rem;                   /* 72px */
+  --spacing-22: 5.5rem;                   /* 88px */
+  --gutter:     1.25rem;                  /* 20px universal page gutter (px-5) */
+
+  --safe-top:    max(env(safe-area-inset-top), 0.5rem);
+  --safe-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+
+  /* App label tracking (differs from the web eyebrow — see CONFLICT note) */
+  --tracking-app-label:   0.15em;   /* .standard-label */
+  --tracking-app-label-sm:0.18em;   /* .standard-label-sm */
+  --tracking-app-btn:     0.15em;   /* primary button */
+  --tracking-app-btn-2:   0.12em;   /* secondary / ghost button */
+  --tracking-app-tab:     0.2em;    /* tab-bar label */
+}
+
+/* ============================================================
+   Numeric system — the app's two-tier convention.
+
+   ⚠ CONFLICT (typography): On the WEBSITE, numerics use the
+   Headlines font (Playfair Display) + tabular-nums, and
+   Scheherazade New is reserved EXCLUSIVELY for the wordmark.
+   In the APP, the hero numeric tier (.numeric-title) uses
+   Scheherazade New, expanding that face's role to hero numbers.
+   Both are intentional, per-surface. Do NOT apply .numeric-title
+   to website numerics, and do NOT apply the web Playfair-numeric
+   rule inside the app shell.
+   ============================================================ */
+
+.numeric-title {
+  font-family: var(--font-scheherazade);  /* Scheherazade New — app hero numerics */
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.numeric-supporting {
+  font-family: var(--font-body);          /* system sans — deltas, %, row trails, PAN */
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   Type treatments — app labels & wordmark
+   ============================================================ */
+
+.font-brand {
+  font-family: var(--font-scheherazade);
+  letter-spacing: 0.25em;   /* uppercase applied inline */
+}
+.font-section {
+  font-family: var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-app-label);
+  color: var(--stone);
+  font-weight: 500;
+  font-size: 0.75rem;   /* 12px — font-section is canonically paired with text-xs */
+}
+
+/* ⚠ CONFLICT (labels): the website ships .section-label as an
+   IVORY eyebrow with a leading 40px rule (a marketing device).
+   The app ships .standard-label as a STONE section header with
+   NO rule. Different archetypes for different surfaces — both kept. */
+.standard-label {
+  font-family: var(--font-ui);
+  color: var(--stone);
+  text-transform: uppercase;
+  font-size: 0.75rem;      /* 12px */
+  letter-spacing: var(--tracking-app-label);
+}
+.standard-label-sm {
+  font-family: var(--font-ui);
+  color: var(--stone);
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: var(--tracking-app-label-sm);
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+
+/* PRIMARY — transparent at rest, inverts to solid Ivory on hover.
+   ⚠ CONFLICT (CTA fill): the website's .btn-primary rests on a
+   CHARCOAL fill; the app's primary rests fully TRANSPARENT, which
+   is the stricter reading of visual_identity.md ("transparent
+   only — never filled"). Both invert to Ivory/Midnight on hover. */
+.standard-button-primary {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-ui);
+  background: transparent;
+  border: 1px solid var(--ivory);
+  color: var(--ivory);
+  letter-spacing: var(--tracking-app-btn);
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+.standard-button-primary:hover { background: var(--ivory); color: var(--midnight); }
+.standard-button-primary:active { transform: scale(0.98); }
+
+/* SECONDARY — Charcoal fill, Ash border */
+.standard-button-secondary {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-ui);
+  background: var(--charcoal);
+  color: var(--ivory);
+  border: 1px solid var(--ash);
+  letter-spacing: var(--tracking-app-btn-2);
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+.standard-button-secondary:hover { background: #2b2b2b; }
+.standard-button-secondary:active { transform: scale(0.98); }
+
+/* GHOST — Ivory @60%, fills faint Charcoal on hover */
+.standard-button-ghost {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-ui);
+  background: transparent;
+  color: rgba(239, 236, 231, 0.6);
+  border: 0;
+  letter-spacing: var(--tracking-app-btn-2);
+  text-transform: uppercase;
+  font-size: 0.8125rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+.standard-button-ghost:hover { color: var(--ivory); background: rgba(35, 35, 35, 0.5); }
+
+/* INLINE GHOST-OUTLINE — Card page action pills (Reveal / Freeze / Replace / Dispute) */
+.standard-button-inline {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  height: 36px;
+  border-radius: 2px;
+  border: 1px solid rgba(239, 236, 231, 0.6);
+  background: transparent;
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  letter-spacing: var(--tracking-app-btn-2);
+  text-transform: uppercase;
+  padding: 0 0.875rem;
+  cursor: pointer;
+  transition: all 200ms ease;
+}
+.standard-button-inline:hover { background: rgba(239, 236, 231, 0.06); }
+
+/* ============================================================
+   Surfaces
+   ============================================================ */
+
+.standard-card {
+  background: var(--charcoal);
+  border: 1px solid var(--ash);
+  border-radius: var(--radius);      /* 4px */
+  padding-inline: 1.25rem;
+}
+.standard-card-elevated {
+  background: var(--surface-elevated);
+  border: 1px solid var(--ash);
+  border-radius: var(--radius);
+  padding-inline: 1.25rem;
+}
+
+/* ============================================================
+   Badge / tag pill (app)
+   ============================================================ */
+
+.standard-badge {
+  display: inline-flex; align-items: center;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.3px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background: transparent;
+  border: 1px solid rgba(222, 222, 222, 0.4);  /* Silver @40% */
+  color: var(--stone);
+}
+
+/* ============================================================
+   List item
+   ============================================================ */
+
+.standard-list-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem;
+  border-bottom: 1px solid var(--ash);
+  transition: background-color 150ms ease;
+}
+.standard-list-item:last-child { border-bottom: 0; }
+.standard-list-item:active { background: rgba(35, 35, 35, 0.3); }
+
+/* ============================================================
+   Quick-action tile & concierge
+   ============================================================ */
+
+.standard-action {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: rgba(35, 35, 35, 0.5);
+  border: 1px solid var(--ash);
+  color: var(--ivory);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+.standard-action:active { transform: scale(0.97); background: var(--charcoal); }
+
+.standard-concierge {
+  width: 100%;
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: linear-gradient(to right, var(--charcoal), var(--charcoal-muted), var(--charcoal));
+  border: 1px solid var(--ash);
+  cursor: pointer;
+  transition: transform 300ms ease;
+}
+.standard-concierge:active { transform: scale(0.99); }
+
+/* ============================================================
+   Input
+   ============================================================ */
+
+.standard-input {
+  width: 100%;
+  background: var(--charcoal);
+  border: 1px solid var(--ash);
+  border-radius: var(--radius);
+  padding: 0.625rem 1rem 0.625rem 2.5rem;   /* pl-10 for a leading glyph */
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--ivory);
+  outline: none;
+  transition: box-shadow 150ms ease, border-color 150ms ease;
+}
+.standard-input::placeholder { color: var(--stone); }
+.standard-input:focus { box-shadow: 0 0 0 1px var(--ivory); border-color: var(--ivory); }
+
+/* ============================================================
+   Shell — status bar & tab bar
+   ============================================================ */
+
+.standard-statusbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  color: var(--ivory);
+}
+.standard-tabbar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(18, 18, 18, 0.95);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--smoke);
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 0.5rem 0.5rem 1.5rem;
+  z-index: 50;
+}
+.standard-tab {
+  display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
+  padding: 0.5rem 1rem; min-width: 64px;
+  background: transparent; border: 0; cursor: pointer;
+}
+.standard-tab-label {
+  font-family: var(--font-ui);
+  font-size: 10px; font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-app-tab);
+}
+
+/* ============================================================
+   State accent helpers (shared, sole-use rules apply)
+   ============================================================ */
+.text-positive { color: var(--positive); }
+.text-error    { color: var(--error); }
+.text-stone    { color: var(--stone); }
+.text-silver   { color: var(--silver); }
+.text-ivory    { color: var(--ivory); }
+
+/* ============================================================
+   Motion tokens (app idiom — subtle, fast, ease-out)
+   ============================================================ */
+
+@keyframes fade-up   { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade-in   { from { opacity: 0; transform: translateY(8px); }  to { opacity: 1; transform: translateY(0); } }
+@keyframes shimmer   { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes subtle-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+.anim-fade-up { animation: fade-up 0.4s ease-out both; }
+.anim-fade-in { animation: fade-in 0.3s ease-out both; }
+.anim-subtle-pulse { animation: subtle-pulse 2s ease-in-out infinite; }
+.anim-shimmer {
+  background: linear-gradient(90deg, var(--charcoal) 25%, var(--ash) 37%, var(--charcoal) 63%);
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+.press-scale { transition: transform 150ms ease; }
+.press-scale:active { transform: scale(0.97); }

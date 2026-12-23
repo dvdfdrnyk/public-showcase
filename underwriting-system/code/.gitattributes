@@ -1,0 +1,2 @@
+# PDFs are binary: never apply line-ending normalization, which would corrupt them.
+*.pdf binary

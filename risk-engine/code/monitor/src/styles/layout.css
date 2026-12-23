@@ -1,0 +1,274 @@
+/* App shell: header, tab nav, layout grids, section cards, mobile banner.
+   Beta 6 source: lines 32-77, 79-92, 355-408. */
+
+/* ── HEADER ───────────────────────────────────────────────── */
+.app-header {
+  background: linear-gradient(180deg, #141414 0%, #0a0a0a 100%);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  min-height: 64px;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .9rem 1.5rem;
+}
+.header-brand { display: flex; align-items: center; gap: .85rem; }
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex-shrink: 0;
+  /* Asset is already white-on-black (opaque). The previous brightness(0) +
+     invert(1) chain was designed for a transparent-bg/dark-glyph variant
+     and crushed this PNG to a solid white square, hiding the "23". */
+  filter: drop-shadow(0 0 5px rgba(255,255,255,0.35));
+}
+.brand-divider {
+  width: 1px;
+  height: 36px;
+  background: #2a2a2a;
+  flex-shrink: 0;
+}
+.brand-text { display: flex; flex-direction: column; gap: .12rem; }
+.brand-name {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.brand-product {
+  font-family: var(--serif);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: .15em;
+  line-height: 1;
+}
+.brand-portfolio-name {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-style: italic;
+  color: #60a5fa;
+  letter-spacing: .03em;
+  line-height: 1;
+  margin-top: .06rem;
+}
+.header-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .1rem;
+}
+.header-date {
+  font-family: var(--serif);
+  font-size: 10px;
+  color: var(--faint);
+  font-style: italic;
+  letter-spacing: .03em;
+}
+.header-clock {
+  font-family: var(--serif);
+  font-size: 11px;
+  color: #444;
+  letter-spacing: .04em;
+}
+.header-port-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid rgba(96,165,250,.3);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-family: var(--serif);
+  font-size: 10px;
+  color: #60a5fa;
+  letter-spacing: .04em;
+}
+
+/* Header export button (Beta 6 line 376) */
+.btn-export {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--faint);
+  border-radius: 2px;
+  padding: .22rem .6rem;
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.btn-export:not(:disabled):hover { color: var(--text); border-color: #555; }
+.btn-export:disabled              { opacity: .25; cursor: not-allowed; }
+
+/* VaR update timestamp shown next to section title (Beta 6 line 404) */
+.var-update-status {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-style: italic;
+  color: var(--faint);
+  margin-left: .5rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ── TAB NAV ──────────────────────────────────────────────── */
+.app-nav {
+  background: #000;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.app-nav .nav-link {
+  font-family: var(--serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--muted);
+  border: none;
+  border-radius: 0;
+  padding: .6rem 1rem .6rem 0;
+  margin-right: 1.5rem;
+  background: transparent;
+  cursor: pointer;
+  transition: color .12s;
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  position: relative;
+}
+.app-nav .nav-link.active {
+  color: #fff;
+  margin-bottom: -1px;
+  background: rgba(255,255,255,.03);
+}
+.app-nav .nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+}
+.app-nav .nav-link:hover:not(.active):not(.locked) { color: var(--text); }
+.app-nav .nav-link.locked { opacity: .5; cursor: not-allowed; pointer-events: none; }
+
+.tab-badge {
+  display: inline-block;
+  background: #141414;
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  padding: .05rem .25rem;
+  color: var(--faint);
+  vertical-align: middle;
+}
+.tab-badge.ready {
+  background: rgba(22,163,74,.12);
+  border-color: rgba(22,163,74,.3);
+  color: #4ade80;
+}
+
+/* ── TAB PANES ────────────────────────────────────────────── */
+.tab-pane         { display: none; }
+.tab-pane.active  { display: block; }
+.tab-content-area { padding: 1.15rem 1.5rem; }
+
+/* ── PRIMARY LAYOUT GRIDS ─────────────────────────────────── */
+.split-layout {
+  display: grid;
+  grid-template-columns: 450px 1fr;
+  gap: 1.15rem;
+  align-items: start;
+}
+.dash-two-col {
+  display: grid;
+  grid-template-columns: 60% 40%;
+  gap: .9rem;
+  align-items: start;
+  margin-bottom: .9rem;
+}
+.dash-bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .9rem;
+  align-items: start;
+}
+
+/* ── SECTION CARD ─────────────────────────────────────────── */
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1rem 1.1rem;
+  margin-bottom: .8rem;
+}
+.section-card:last-child { margin-bottom: 0; }
+.section-title {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--faint);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: .4rem;
+  margin-bottom: .8rem;
+}
+/* Inline counter pill rendered next to a section title (e.g. "Portfolio
+   Positions [12]"). Mutes the count slightly so the title still leads. */
+.section-title-count {
+  display: inline-block;
+  margin-left: .5rem;
+  padding: .04rem .42rem;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--muted);
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  vertical-align: 1px;
+}
+
+/* ── MOBILE BANNER ────────────────────────────────────────── */
+#mobile-banner {
+  display: none;
+  background: rgba(217,119,6,.1);
+  border-bottom: 1px solid rgba(217,119,6,.3);
+  padding: .38rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+#mobile-banner.hidden { display: none !important; }
+.mobile-banner-msg {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-style: italic;
+  color: #fcd34d;
+}
+.btn-mobile-dismiss {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 .2rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color .12s;
+}
+.btn-mobile-dismiss:hover { color: var(--text); }
+@media (min-width: 1024px) {
+  #mobile-banner { display: none !important; }
+}

@@ -1,0 +1,82 @@
+{
+  "id": "stmt_01",
+  "business": "Globex Sample Corp",
+  "account": "****2033",
+  "period": "05/01/2025 - 05/28/2025",
+  "opening_balance": 13843.9,
+  "closing_balance": 22798.16,
+  "transactions": [
+    {
+      "date": "05/02/2025",
+      "description": "TRANSFER FROM SAVINGS",
+      "amount": 5881.76,
+      "balance": 19725.66
+    },
+    {
+      "date": "05/03/2025",
+      "description": "TRANSFER FROM SAVINGS",
+      "amount": 303.71,
+      "balance": 20029.37
+    },
+    {
+      "date": "05/06/2025",
+      "description": "PAYROLL RUN",
+      "amount": -6872.41,
+      "balance": 13156.96
+    },
+    {
+      "date": "05/08/2025",
+      "description": "ACH DEBIT UTILITIES",
+      "amount": -6507.78,
+      "balance": 6649.18
+    },
+    {
+      "date": "05/09/2025",
+      "description": "CHECK 1052",
+      "amount": -323.78,
+      "balance": 6325.4
+    },
+    {
+      "date": "05/11/2025",
+      "description": "POS PURCHASE STORE 88",
+      "amount": 6194.03,
+      "balance": 12519.43
+    },
+    {
+      "date": "05/13/2025",
+      "description": "SERVICE FEE",
+      "amount": -2034.14,
+      "balance": 10485.29
+    },
+    {
+      "date": "05/16/2025",
+      "description": "SERVICE FEE",
+      "amount": -2136.11,
+      "balance": 8349.18
+    },
+    {
+      "date": "05/17/2025",
+      "description": "TRANSFER FROM SAVINGS",
+      "amount": 8572.59,
+      "balance": 16921.77
+    },
+    {
+      "date": "05/20/2025",
+      "description": "SERVICE FEE",
+      "amount": -8303.59,
+      "balance": 8618.18
+    },
+    {
+      "date": "05/22/2025",
+      "description": "CARD PURCHASE 1234",
+      "amount": 6701.16,
+      "balance": 15319.34
+    },
+    {
+      "date": "05/24/2025",
+      "description": "SERVICE FEE",
+      "amount": 7478.82,
+      "balance": 22798.16
+    }
+  ]
+}

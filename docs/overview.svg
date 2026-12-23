@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="660" viewBox="0 0 1100 660" role="img" aria-labelledby="title desc">
+  <title id="title">How the nine showcase projects fit together</title>
+  <desc id="desc">The card app and the risk engine monitor call the card API, which builds on risk-core. The B2B Underwriting API also builds on risk-core. The cloud platform was built to host the card API but the API was never deployed to it. The marketing website, the underwriting system and TeamSync stand alone.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg { fill: #0b1517; }
+      .panel { fill: #0f1e21; stroke: #22393c; stroke-width: 1; }
+      .box { fill: #10242a; stroke: #3b5b60; stroke-width: 1; }
+      .hl { fill: #3a2c0e; stroke: #f2b233; stroke-width: 2; }
+      .pill { fill: #f2b233; }
+      .pt { fill: #1a1405; font-size: 12px; font-weight: 700; }
+      .h { fill: #ffffff; font-size: 27px; font-weight: 700; }
+      .sec { fill: #63d0bf; font-size: 13px; font-weight: 700; }
+      .t { fill: #ffffff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .s { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .a { fill: none; stroke: #9fb6b4; stroke-width: 1.5; }
+      .ad { fill: none; stroke: #9fb6b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .al { fill: #63d0bf; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .dl { fill: #a9bcbb; font-size: 12px; }
+      .grp { fill: none; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .cap { fill: #a9bcbb; font-size: 12px; }
+      .div { stroke: #22393c; stroke-width: 1; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,1.5 L10,5 L0,8.5 z" fill="#9fb6b4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1100" height="660"/>
+  <text class="h" x="20" y="54">Nine projects: the card and the B2B API share one risk engine</text>
+
+  <rect class="panel" x="20" y="80" width="1060" height="556" rx="12"/>
+
+  <!-- Section 1 -->
+  <text class="sec" x="48" y="110">Connected projects: who calls whom</text>
+
+  <text class="cap" x="56" y="140">The Standard Card, a portfolio-backed credit card</text>
+  <rect class="grp" x="40" y="148" width="1020" height="200" rx="10"/>
+
+  <!-- Card app -->
+  <rect class="box" x="64" y="166" width="220" height="72" rx="7"/>
+  <text class="t" x="174" y="190">Card app</text>
+  <text class="s" x="174" y="208">cardholder app (React)</text>
+  <text class="s" x="174" y="224">sample data or the full stack</text>
+
+  <!-- Risk engine monitor -->
+  <rect class="box" x="64" y="258" width="220" height="72" rx="7"/>
+  <text class="t" x="174" y="282">Risk engine monitor</text>
+  <text class="s" x="174" y="300">dev/ops view (React)</text>
+  <text class="s" x="174" y="316">verdicts, market simulation</text>
+
+  <!-- Card API -->
+  <rect class="box" x="404" y="166" width="240" height="164" rx="7"/>
+  <text class="t" x="524" y="236">Card API</text>
+  <text class="s" x="524" y="254">NestJS, Postgres, Plaid linking</text>
+  <text class="s" x="524" y="270">verdicts pushed over SSE</text>
+
+  <!-- risk-core (highlight) -->
+  <rect class="hl" x="794" y="204" width="242" height="88" rx="8"/>
+  <rect class="pill" x="806" y="194" width="104" height="20" rx="10"/>
+  <text class="pt" x="816" y="208">Shared engine</text>
+  <text class="t" x="915" y="240">risk-core</text>
+  <text class="s" x="915" y="258">shared TypeScript library</text>
+  <text class="s" x="915" y="274">eligibility, VaR, credit limit</text>
+
+  <!-- arrows inside the card group -->
+  <path class="a" d="M284,202 H401" marker-end="url(#ah)"/>
+  <text class="al" x="344" y="196">REST + SSE</text>
+  <path class="a" d="M284,294 H401" marker-end="url(#ah)"/>
+  <text class="al" x="344" y="288">dev/ops API</text>
+  <path class="a" d="M644,248 H791" marker-end="url(#ah)"/>
+  <text class="al" x="719" y="242">eligibility + risk</text>
+
+  <!-- Cloud platform -->
+  <rect class="box" x="404" y="392" width="240" height="72" rx="7"/>
+  <text class="t" x="524" y="416">Cloud platform</text>
+  <text class="s" x="524" y="434">AWS CDK: 16 stacks, 3 accounts</text>
+  <text class="s" x="524" y="450">Aurora, EKS, deploy pipeline</text>
+  <path class="ad" d="M524,392 V333" marker-end="url(#ah)"/>
+  <text class="dl" x="534" y="375">built to host it, never deployed to it</text>
+
+  <!-- B2B API -->
+  <rect class="box" x="794" y="392" width="242" height="72" rx="7"/>
+  <text class="t" x="915" y="416">B2B Underwriting API</text>
+  <text class="s" x="915" y="434">tiered reports for lenders</text>
+  <text class="s" x="915" y="450">finished, tested, never launched</text>
+  <path class="a" d="M915,392 V295" marker-end="url(#ah)"/>
+  <text class="al" x="925" y="375" style="text-anchor:start">eligibility + risk</text>
+
+  <!-- Section 2 -->
+  <line class="div" x1="20" y1="492" x2="1080" y2="492"/>
+  <text class="sec" x="48" y="522">Stand-alone projects</text>
+
+  <rect class="box" x="64" y="540" width="300" height="72" rx="7"/>
+  <text class="t" x="214" y="564">Marketing website</text>
+  <text class="s" x="214" y="582">the Standard Card site (React)</text>
+  <text class="s" x="214" y="598">three.js card render, Vite plugins</text>
+
+  <rect class="box" x="400" y="540" width="300" height="72" rx="7"/>
+  <text class="t" x="550" y="564">Underwriting system</text>
+  <text class="s" x="550" y="582">broker desk for merchant cash advances</text>
+  <text class="s" x="550" y="598">React, NestJS, Python statement parser</text>
+
+  <rect class="box" x="736" y="540" width="300" height="72" rx="7"/>
+  <text class="t" x="886" y="564">TeamSync</text>
+  <text class="s" x="886" y="582">team visibility dashboard</text>
+  <text class="s" x="886" y="598">ran on AWS App Runner, MongoDB Atlas</text>
+</svg>

@@ -1,0 +1,13 @@
+# Keep host node_modules + build output + local env out of the build context.
+# (nginx.conf is intentionally NOT ignored — the runtime stage copies it.)
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Dockerfile
+.dockerignore

@@ -1,0 +1,41 @@
+# Standard Underwriting System - backend (Python document-processing pipeline).
+# Stack pinned from 10-RESEARCH.md "Standard Stack" (versions verified against the
+# live PyPI registry 2026-06-12). prisma-client-py is DELIBERATELY ABSENT — it was
+# archived Apr 2025 with no Prisma 6/7 support (RESEARCH Pitfall 5); the worker reads
+# the Prisma-owned Postgres via SQLAlchemy 2.0 hand-kept models, never DDL.
+[project]
+name = "23-street-underwriting-system-backend"
+version = "0.0.0"
+description = "Standard Underwriting System document-processing pipeline"
+requires-python = ">=3.11"
+dependencies = [
+    # Tier-2 generic parser; digital + scanned (local OCR via docling+EasyOCR, D-09/D-12).
+    # >= floor allowed if 2.4.7 is yanked; do not drop below.
+    "opendataloader-pdf[hybrid]>=2.4.7",
+    # Python ORM/Core reading & writing the Prisma-owned Postgres (NOT prisma-client-py).
+    "SQLAlchemy>=2.0.50",
+    # Postgres driver (psycopg v3) under SQLAlchemy; binary wheel for no system build deps.
+    "psycopg[binary]",
+    # Canonical-statement-schema validation (transactions, balances, metadata).
+    "pydantic>=2.13.4",
+    # Digital-PDF table/word extraction with coordinates (refinement of opendataloader tables).
+    "pdfplumber>=0.11.9",
+    # Fuzzy business-name matching for duplicate detection (MIT, C++-fast).
+    "rapidfuzz>=3.14.5",
+    # Summary-sheet PDF generation (pure-Python, no system deps).
+    "reportlab>=4.5.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Skip the real-stack integration tests by default (they need Java + the opendataloader
+# binary + a hybrid OCR server; they run in the 10-19 worker image or with `-m integration`).
+addopts = "-q -m 'not integration'"
+markers = [
+    "integration: real-stack tests requiring Java + opendataloader + (scanned) the hybrid OCR server",
+]

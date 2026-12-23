@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+.DS_Store
+
+# corpus_stats.py / Batch-tab exports — may embed filenames + folder/company names from a
+# non-synthetic corpus, so never commit them (D-23 / CISO §3.2)
+corpus-stats.csv
+corpus-stats.json

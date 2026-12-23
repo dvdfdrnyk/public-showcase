@@ -1,0 +1,262 @@
+/* Tabular data: position summary, monitor, port log (with sticky cols), sensitivity table,
+   limit-order queue, generate-preview table.
+   Beta 6 source: lines 213-233, 547-589, 1046-1054, 955-967, 1103-1107. */
+
+/* ── GENERIC DATA TABLE (used by Position Summary + Monitor) */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.data-table th {
+  font-family: var(--serif);
+  font-size: 9px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 1px solid var(--border);
+  padding: .32rem .5rem;
+  text-align: right;
+  font-weight: 600;
+}
+.data-table th:first-child { text-align: left; }
+.data-table td {
+  padding: .32rem .5rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-align: right;
+}
+.data-table td:first-child {
+  text-align: left;
+  font-weight: 700;
+  font-family: var(--serif);
+  letter-spacing: .03em;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr.total-row td {
+  border-top: 1px solid var(--border2);
+  font-weight: 700;
+  color: #fff;
+  background: var(--surface2);
+}
+.data-table tr:hover:not(.total-row) td { background: var(--surface2); }
+
+/* Position monitor row hover (Beta 6 line 983) */
+#monitor-tbody tr           { cursor: pointer; transition: background .12s; }
+#monitor-tbody tr:hover td  { background: rgba(255,255,255,.03); }
+
+/* ── HISTORICAL PORT LOG (sticky day + ticker columns) ───── */
+.port-log-wrap {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 320px;
+  border-radius: 3px;
+}
+.port-log-tbl {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+.port-log-tbl thead th {
+  font-family: var(--serif);
+  font-size: 9px;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 1px solid var(--border);
+  padding: .3rem .55rem;
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.port-log-tbl thead th.pl-h-day {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  min-width: 62px;
+}
+.port-log-tbl thead th.pl-h-tkr {
+  text-align: left;
+  position: sticky;
+  left: 62px;
+  z-index: 3;
+  min-width: 54px;
+}
+.port-log-tbl td {
+  padding: .27rem .55rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-align: right;
+  white-space: nowrap;
+  background: var(--surface);
+}
+.port-log-tbl tr.pl-partial td { background: #141414; }
+.port-log-tbl tr.pl-locked td  { background: var(--surface); color: var(--muted); }
+.port-log-tbl .pl-day {
+  font-family: var(--serif);
+  font-size: 9px;
+  color: var(--faint);
+  font-style: italic;
+  position: sticky;
+  left: 0;
+  background: inherit;
+  text-align: left;
+  min-width: 62px;
+}
+.port-log-tbl .pl-tkr {
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-align: left;
+  position: sticky;
+  left: 62px;
+  background: inherit;
+  min-width: 54px;
+}
+.port-log-tbl tr.pl-partial .pl-tkr { color: #fff; }
+.port-log-tbl tr.pl-locked  .pl-tkr { color: var(--text); }
+.pl-pos { color: #4ade80 !important; }
+.pl-neg { color: #f87171 !important; }
+.pl-live-badge {
+  font-size: 8px;
+  font-family: var(--serif);
+  font-style: normal;
+  font-weight: 700;
+  color: var(--amb);
+  letter-spacing: .04em;
+  margin-left: .25rem;
+}
+.pl-summary-row              { cursor: pointer; }
+.pl-summary-row td           { background: #181818 !important; }
+.pl-summary-row.pl-live td   { border-left: 2px solid var(--amb); }
+.pl-expand-arrow {
+  font-size: 8px;
+  margin-right: .35rem;
+  display: inline-block;
+  transition: transform .15s;
+}
+.pl-detail-row td       { background: #0c0c0c !important; color: var(--muted); }
+.pl-detail-ticker       { padding-left: 1.2rem !important; }
+.pl-week-row            { cursor: pointer; }
+.pl-week-row td {
+  background: #1d1d1d !important;
+  border-top: 1px solid rgba(255,255,255,.07);
+  font-weight: 600;
+}
+.pl-week-arrow                          { font-size: 8px; margin-right: .35rem; display: inline-block; }
+.pl-week-day-row td                     { background: #141414 !important; }
+.pl-week-day-row.pl-summary-row td      { background: #141414 !important; }
+
+/* ── SENSITIVITY TABLE (Analytics tab, Beta 6 line 1046) ─── */
+.sens-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+.sens-table th {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--faint);
+  text-align: right;
+  padding: .3rem .5rem;
+  border-bottom: 1px solid var(--border);
+}
+.sens-table th:first-child { text-align: left; }
+.sens-table td {
+  padding: .3rem .5rem;
+  text-align: right;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  color: var(--text);
+}
+.sens-table td:first-child {
+  text-align: left;
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sens-row-current td {
+  background: rgba(255,255,255,.07) !important;
+  color: #fff !important;
+}
+.sens-row-current td:first-child       { color: #fff !important; }
+.sens-row-tier-change td               { background: rgba(245,158,11,.06); }
+.tier-change-lbl {
+  font-size: 8px;
+  color: #f59e0b;
+  margin-left: .3rem;
+  font-style: italic;
+  display: block;
+  margin-top: .1rem;
+}
+
+/* ── LIMIT ORDER QUEUE TABLE (Beta 6 line 955) ───────────── */
+.lmt-queue-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9px;
+}
+.lmt-queue-table th {
+  font-family: var(--serif);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--faint);
+  padding-bottom: .25rem;
+  border-bottom: 1px solid var(--border2);
+  text-align: left;
+}
+.lmt-queue-table td {
+  font-family: var(--serif);
+  color: var(--muted);
+  padding: .2rem .1rem;
+  border-bottom: 1px solid rgba(255,255,255,.03);
+}
+.lmt-queue-table td:first-child { font-weight: 700; color: var(--text); }
+
+/* ── GENERATE PREVIEW TABLE (Beta 6 line 1103) ───────────── */
+.gen-preview-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9px;
+  font-family: var(--serif);
+}
+.gen-preview-tbl th {
+  text-align: left;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  padding: 3px 4px;
+  font-weight: normal;
+  white-space: nowrap;
+}
+.gen-preview-tbl td {
+  padding: 3px 4px;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  vertical-align: middle;
+}
+.gen-preview-tbl input[type=number] {
+  width: 65px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--fg);
+  padding: 2px 4px;
+  font-size: 9px;
+  border-radius: 2px;
+}
+.gen-preview-tbl select {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--faint);
+  font-size: 8px;
+  padding: 1px 2px;
+  border-radius: 2px;
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@23-street/cloud-platform",
+  "private": true,
+  "version": "0.0.1",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "cdk": "cdk",
+    "synth": "cdk synth",
+    "test": "jest",
+    "start": "npm test && npm run synth:all",
+    "synth:all": "npm run synth:mgmt && npm run synth:staging && npm run synth:production && node scripts/summary.mjs",
+    "synth:mgmt": "cdk synth --quiet --no-notices -c env=mgmt -o cdk.out/mgmt",
+    "synth:staging": "cdk synth --quiet --no-notices -c env=staging -o cdk.out/staging",
+    "synth:production": "cdk synth --quiet --no-notices -c env=production -c skipWebsiteAssets=true -o cdk.out/production"
+  },
+  "dependencies": {
+    "@aws-cdk/lambda-layer-kubectl-v31": "^2.1.0",
+    "aws-cdk-lib": "2.279.0",
+    "constructs": "10.8.1",
+    "source-map-support": "^0.5.21"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.0.0",
+    "aws-cdk": "2.1150.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.0",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.7.3"
+  }
+}

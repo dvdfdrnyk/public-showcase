@@ -1,0 +1,11 @@
+node_modules
+.next
+dist-server
+.git
+.planning
+.claude
+*.md
+!code/*.md
+data/
+.env*
+coverage/

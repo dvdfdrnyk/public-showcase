@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Bake Engraving + Brush Composite Normal Map</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        --bg: #0d0d0d;
+        --fg: #e8e8e8;
+        --muted: #888;
+        --accent: #c8dcf8;
+      }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        margin: 0 auto;
+        padding: 32px;
+        max-width: 1400px;
+      }
+      h1 {
+        font-weight: 400;
+        font-size: 24px;
+        letter-spacing: -0.01em;
+        margin: 0 0 8px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 24px;
+        line-height: 1.5;
+      }
+      .sub code {
+        color: var(--accent);
+      }
+      .controls {
+        background: #161616;
+        border: 1px solid #2a2a2a;
+        padding: 18px 20px;
+        margin-bottom: 24px;
+        border-radius: 4px;
+        display: grid;
+        grid-template-columns: 130px 1fr 60px;
+        gap: 12px 16px;
+        align-items: center;
+      }
+      .controls label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .controls .val {
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        font-size: 13px;
+        text-align: right;
+      }
+      .controls input[type="range"] {
+        width: 100%;
+      }
+      .controls .row-full {
+        grid-column: 1 / -1;
+      }
+      .controls .checkboxes {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 24px;
+        padding-top: 4px;
+      }
+      .controls .checkboxes label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--fg);
+      }
+      .actions {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 8px;
+        padding-top: 8px;
+      }
+      button {
+        background: var(--accent);
+        color: #0d0d0d;
+        border: none;
+        padding: 10px 16px;
+        font-weight: 500;
+        font-size: 13px;
+        cursor: pointer;
+        border-radius: 3px;
+      }
+      button.secondary {
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+      }
+      button:hover {
+        opacity: 0.9;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .panels {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+      .panel {
+        background: #161616;
+        border: 1px solid #2a2a2a;
+        padding: 12px;
+        border-radius: 4px;
+      }
+      .panel h2 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        font-weight: 500;
+        margin: 0 0 10px;
+      }
+      .panel canvas {
+        width: 100%;
+        height: auto;
+        display: block;
+        background: #000;
+        border: 1px solid #1a1a1a;
+        image-rendering: pixelated;
+      }
+      .panel.highlight {
+        border-color: var(--accent);
+      }
+      .panel.highlight h2 {
+        color: var(--accent);
+      }
+      .status {
+        margin-top: 20px;
+        color: var(--muted);
+        font-size: 13px;
+        font-family: ui-monospace, monospace;
+      }
+      .status.ready {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Bake Engraving + Brush Composite Normal Map</h1>
+    <p class="sub">
+      Bakes a single composite normal map for the card face material —
+      engraving (recessed text) merged with brushed-metal stripes via Whiteout
+      blending. Output replaces the face material's
+      <code>normalMap=brushNormal + bumpMap=engravingBump</code> with a single
+      <code>normalMap=composite</code>, eliminating the runtime
+      <code>createEngravingBumpMap()</code> JS pixel loop and cutting per-frame
+      fragment cost from 5 texture samples → 1 on the face.
+    </p>
+
+    <div class="controls">
+      <label for="strength">Engraving strength</label>
+      <input id="strength" type="range" min="0.5" max="20" step="0.25" value="2" />
+      <span class="val" id="strengthVal">2.00</span>
+
+      <label for="lumaThreshold">Luma threshold</label>
+      <input
+        id="lumaThreshold"
+        type="range"
+        min="50"
+        max="240"
+        step="5"
+        value="190"
+      />
+      <span class="val" id="lumaThresholdVal">190</span>
+
+      <label for="alphaThreshold">Alpha threshold</label>
+      <input
+        id="alphaThreshold"
+        type="range"
+        min="0"
+        max="255"
+        step="5"
+        value="240"
+      />
+      <span class="val" id="alphaThresholdVal">240</span>
+
+      <label for="blurPx">Blur (px)</label>
+      <input id="blurPx" type="range" min="0" max="8" step="0.25" value="1.5" />
+      <span class="val" id="blurPxVal">1.50</span>
+
+      <label for="brushX">Brush X scale</label>
+      <input id="brushX" type="range" min="0" max="1" step="0.01" value="0.45" />
+      <span class="val" id="brushXVal">0.45</span>
+
+      <label for="brushY">Brush Y scale</label>
+      <input id="brushY" type="range" min="0" max="1" step="0.01" value="0.04" />
+      <span class="val" id="brushYVal">0.04</span>
+
+      <div class="checkboxes">
+        <label
+          ><input id="composite" type="checkbox" checked /> Composite with
+          brush (Whiteout blending)</label
+        >
+        <label
+          ><input id="flipY" type="checkbox" /> Flip Y (if engraving renders
+          inverted at runtime)</label
+        >
+      </div>
+
+      <div class="actions">
+        <button id="download" disabled>
+          Download standard-card-engraving-normal.png
+        </button>
+        <button id="downloadHeight" class="secondary" disabled>
+          (advanced) Download height-field PNG
+        </button>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <h2>1. Source (downsampled)</h2>
+        <canvas id="sourceCanvas"></canvas>
+      </div>
+      <div class="panel">
+        <h2>2. Height Field (blurred)</h2>
+        <canvas id="heightCanvas"></canvas>
+      </div>
+      <div class="panel">
+        <h2>3. Engraving Normal</h2>
+        <canvas id="engravingCanvas"></canvas>
+      </div>
+      <div class="panel highlight">
+        <h2>4. Composite Output (face) ★</h2>
+        <canvas id="outputCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="status" id="status">Loading source images…</div>
+
+    <script type="module">
+      // ─── Pipeline constants ──────────────────────────────────────────────
+      // SCALE + ENGRAVING_FLOOR are fixed; LUMA + ALPHA + BLUR are tunable
+      // via sliders. Blur controls how tightly the engraving hugs the letter
+      // shapes: low values (~0.5–2) keep gradients on the letter outlines
+      // ("etched" look), high values (~4–8) smear them into rounded dishes
+      // ("pressed in" look).
+      const SCALE = 8;
+      const ENGRAVING_FLOOR = 15;
+
+      // ─── DOM ──────────────────────────────────────────────────────────────
+      const sourceCanvas = document.getElementById("sourceCanvas");
+      const heightCanvas = document.getElementById("heightCanvas");
+      const engravingCanvas = document.getElementById("engravingCanvas");
+      const outputCanvas = document.getElementById("outputCanvas");
+      const statusEl = document.getElementById("status");
+      const strengthInput = document.getElementById("strength");
+      const strengthVal = document.getElementById("strengthVal");
+      const lumaThresholdInput = document.getElementById("lumaThreshold");
+      const lumaThresholdVal = document.getElementById("lumaThresholdVal");
+      const alphaThresholdInput = document.getElementById("alphaThreshold");
+      const alphaThresholdVal = document.getElementById("alphaThresholdVal");
+      const blurPxInput = document.getElementById("blurPx");
+      const blurPxVal = document.getElementById("blurPxVal");
+      const brushXInput = document.getElementById("brushX");
+      const brushXVal = document.getElementById("brushXVal");
+      const brushYInput = document.getElementById("brushY");
+      const brushYVal = document.getElementById("brushYVal");
+      const compositeInput = document.getElementById("composite");
+      const flipYInput = document.getElementById("flipY");
+      const downloadBtn = document.getElementById("download");
+      const downloadHeightBtn = document.getElementById("downloadHeight");
+
+      // ─── State ────────────────────────────────────────────────────────────
+      let sourceImg = null;       // cached source image (needed for re-bake on threshold change)
+      let heightFieldData = null;
+      let brushNormalData = null;
+      let brushW = 0;
+      let brushH = 0;
+      let W = 0;
+      let H = 0;
+
+      // ─── 1. Load both source images in parallel ───────────────────────────
+      function loadImage(src) {
+        return new Promise((res, rej) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => res(img);
+          img.onerror = (e) => rej(new Error(`Failed to load ${src}`));
+          img.src = src;
+        });
+      }
+
+      Promise.all([
+        loadImage("/card/standard-card-engraved-web.webp"),
+        loadImage("/card/brush-normal.png"),
+      ])
+        .then(([sImg, brushImg]) => {
+          sourceImg = sImg;
+          // Downsample dimensions for the engraving normal
+          W = Math.max(1, Math.floor(sourceImg.naturalWidth / SCALE));
+          H = Math.max(1, Math.floor(sourceImg.naturalHeight / SCALE));
+          sourceCanvas.width = W;
+          sourceCanvas.height = H;
+          heightCanvas.width = W;
+          heightCanvas.height = H;
+          engravingCanvas.width = W;
+          engravingCanvas.height = H;
+          outputCanvas.width = W;
+          outputCanvas.height = H;
+
+          // Stage source preview
+          sourceCanvas.getContext("2d").drawImage(sourceImg, 0, 0, W, H);
+
+          // Read brush normal into a buffer for sampling
+          brushW = brushImg.naturalWidth;
+          brushH = brushImg.naturalHeight;
+          const brushCanvas = document.createElement("canvas");
+          brushCanvas.width = brushW;
+          brushCanvas.height = brushH;
+          const brushCtx = brushCanvas.getContext("2d");
+          brushCtx.drawImage(brushImg, 0, 0);
+          brushNormalData = brushCtx.getImageData(0, 0, brushW, brushH).data;
+
+          statusEl.textContent = `Loaded source ${sourceImg.naturalWidth}×${sourceImg.naturalHeight} → ${W}×${H}; brush ${brushW}×${brushH}. Building height field…`;
+
+          buildHeightField();
+        })
+        .catch((err) => {
+          statusEl.textContent = err.message;
+        });
+
+      // ─── 2. Build sharp height field, then blur ───────────────────────────
+      // Re-runs whenever LUMA or ALPHA threshold changes (or on initial load).
+      // The two thresholds are what mask out the card's anti-aliased outer
+      // edge + brushed-metal highlight noise so only the wording + chip get
+      // depth.
+      function buildHeightField() {
+        if (!sourceImg) return;
+        const lumaThreshold = parseInt(lumaThresholdInput.value, 10);
+        const alphaThreshold = parseInt(alphaThresholdInput.value, 10);
+        const blurPx = parseFloat(blurPxInput.value);
+
+        const sharp = document.createElement("canvas");
+        sharp.width = W;
+        sharp.height = H;
+        const sharpCtx = sharp.getContext("2d");
+        sharpCtx.drawImage(sourceImg, 0, 0, W, H);
+        const id = sharpCtx.getImageData(0, 0, W, H);
+        const d = id.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i],
+            g = d[i + 1],
+            b = d[i + 2];
+          const a = d[i + 3];
+          let gray;
+          // Alpha mask first: pixels below alpha threshold (outside card +
+          // anti-aliased perimeter) are forced flat. This is what eliminates
+          // the engraving halo at the card's outer rounded edge.
+          if (a < alphaThreshold) {
+            gray = 128;
+          } else {
+            const isBackground = r > 228 && g > 228 && b > 228;
+            if (isBackground) {
+              gray = 128;
+            } else {
+              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+              if (luma > lumaThreshold) {
+                const t = Math.min(
+                  1,
+                  (luma - lumaThreshold) / (220 - lumaThreshold),
+                );
+                gray = Math.round(128 - t * (128 - ENGRAVING_FLOOR));
+              } else {
+                gray = 128;
+              }
+            }
+          }
+          d[i] = d[i + 1] = d[i + 2] = gray;
+          d[i + 3] = 255;
+        }
+        sharpCtx.putImageData(id, 0, 0);
+
+        const hctx = heightCanvas.getContext("2d");
+        // Clear previous blur output so stale pixels don't bleed through when
+        // blurPx changes downward (blur=0 must produce a sharp height field).
+        hctx.clearRect(0, 0, W, H);
+        hctx.filter = blurPx > 0 ? `blur(${blurPx}px)` : "none";
+        hctx.drawImage(sharp, 0, 0);
+        hctx.filter = "none";
+
+        heightFieldData = hctx.getImageData(0, 0, W, H).data;
+        statusEl.textContent = "Height field built. Computing normal map…";
+        recompute();
+        downloadHeightBtn.disabled = false;
+      }
+
+      // ─── 3. Compute engraving normal + (optional) composite with brush ────
+      // Engraving normal: central-difference Sobel of height field, OpenGL
+      // convention (Y up in tangent space). N = (-dx, +dy, 1) normalized,
+      // because canvas y goes down while OpenGL Y goes up.
+      //
+      // Whiteout blending (for compositing engraving + brush detail):
+      //   eng + brush_scaled → result
+      //   result.xy = eng.xy + brush.xy
+      //   result.z = eng.z * brush.z
+      //   normalize(result)
+      // This preserves dominant engraving direction while adding subtle brush
+      // tilt. The brush is pre-scaled before compositing so the composite
+      // matches the prior face look (which used normalScale (0.45, 0.04) on
+      // the brush normal map).
+      function recompute() {
+        if (!heightFieldData || !brushNormalData) return;
+        const strength = parseFloat(strengthInput.value);
+        const bsx = parseFloat(brushXInput.value);
+        const bsy = parseFloat(brushYInput.value);
+        const composite = compositeInput.checked;
+        const flipY = flipYInput.checked;
+
+        const engravingOut = new Uint8ClampedArray(W * H * 4);
+        const compositeOut = new Uint8ClampedArray(W * H * 4);
+
+        const sampleHeight = (x, y) => {
+          x = Math.max(0, Math.min(W - 1, x));
+          y = Math.max(0, Math.min(H - 1, y));
+          return heightFieldData[(y * W + x) * 4] / 255;
+        };
+
+        // Bilinear sample of brush normal map at engraving UV (x, y)
+        // (engraving pixel -> face UV -> brush pixel coords)
+        const sampleBrush = (x, y) => {
+          // Face UV [0, 1] maps to brush [0, brushW]/[0, brushH].
+          // Brush has RepeatWrapping in the runtime but at scale (1, 1) on
+          // the face, so we map straight across.
+          const u = x / (W - 1);
+          const v = y / (H - 1);
+          const bx = u * (brushW - 1);
+          const by = v * (brushH - 1);
+          const ix = Math.floor(bx);
+          const iy = Math.floor(by);
+          const fx = bx - ix;
+          const fy = by - iy;
+          const ix1 = Math.min(brushW - 1, ix + 1);
+          const iy1 = Math.min(brushH - 1, iy + 1);
+
+          // 4 corner samples; decode each to [-1, 1]
+          const fetchN = (px, py) => {
+            const i = (py * brushW + px) * 4;
+            return [
+              (brushNormalData[i] / 255) * 2 - 1,
+              (brushNormalData[i + 1] / 255) * 2 - 1,
+              (brushNormalData[i + 2] / 255) * 2 - 1,
+            ];
+          };
+          const c00 = fetchN(ix, iy);
+          const c10 = fetchN(ix1, iy);
+          const c01 = fetchN(ix, iy1);
+          const c11 = fetchN(ix1, iy1);
+
+          // Bilinear interpolation (not normalized — direction approximation)
+          const lerp = (a, b, t) => a * (1 - t) + b * t;
+          const nx = lerp(lerp(c00[0], c10[0], fx), lerp(c01[0], c11[0], fx), fy);
+          const ny = lerp(lerp(c00[1], c10[1], fx), lerp(c01[1], c11[1], fx), fy);
+          const nz = lerp(lerp(c00[2], c10[2], fx), lerp(c01[2], c11[2], fx), fy);
+          return [nx, ny, nz];
+        };
+
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            // Engraving normal from height field
+            const hl = sampleHeight(x - 1, y);
+            const hr = sampleHeight(x + 1, y);
+            const hu = sampleHeight(x, y - 1);
+            const hd = sampleHeight(x, y + 1);
+            const dx = (hr - hl) * strength;
+            const dy = (hd - hu) * strength;
+            let ex = -dx;
+            let ey = flipY ? -dy : dy;
+            let ez = 1.0;
+            let len = Math.hypot(ex, ey, ez);
+            ex /= len;
+            ey /= len;
+            ez /= len;
+
+            // Encode engraving-only normal
+            const ei = (y * W + x) * 4;
+            engravingOut[ei] = Math.round((ex * 0.5 + 0.5) * 255);
+            engravingOut[ei + 1] = Math.round((ey * 0.5 + 0.5) * 255);
+            engravingOut[ei + 2] = Math.round((ez * 0.5 + 0.5) * 255);
+            engravingOut[ei + 3] = 255;
+
+            // Composite if requested
+            let cx = ex,
+              cy = ey,
+              cz = ez;
+            if (composite) {
+              const [rawBx, rawBy, rawBz] = sampleBrush(x, y);
+              // Pre-scale brush (matches face's prior normalScale)
+              let bxs = rawBx * bsx;
+              let bys = rawBy * bsy;
+              let bzs = rawBz; // keep z; the renormalize handles it
+
+              // Renormalize the scaled brush vector so blending is well-defined
+              let bLen = Math.hypot(bxs, bys, bzs);
+              bxs /= bLen;
+              bys /= bLen;
+              bzs /= bLen;
+
+              // Whiteout blending
+              cx = ex + bxs;
+              cy = ey + bys;
+              cz = ez * bzs;
+              const cLen = Math.hypot(cx, cy, cz);
+              cx /= cLen;
+              cy /= cLen;
+              cz /= cLen;
+            }
+
+            compositeOut[ei] = Math.round((cx * 0.5 + 0.5) * 255);
+            compositeOut[ei + 1] = Math.round((cy * 0.5 + 0.5) * 255);
+            compositeOut[ei + 2] = Math.round((cz * 0.5 + 0.5) * 255);
+            compositeOut[ei + 3] = 255;
+          }
+        }
+
+        engravingCanvas
+          .getContext("2d")
+          .putImageData(new ImageData(engravingOut, W, H), 0, 0);
+        outputCanvas
+          .getContext("2d")
+          .putImageData(new ImageData(compositeOut, W, H), 0, 0);
+
+        statusEl.textContent = composite
+          ? `Composite ready: ${W}×${H}, strength ${strength.toFixed(1)}, brush (${bsx.toFixed(2)}, ${bsy.toFixed(2)})${flipY ? ", Y-flipped" : ""}. Click Download.`
+          : `Engraving-only ready: ${W}×${H}, strength ${strength.toFixed(1)}${flipY ? ", Y-flipped" : ""}. (Composite is OFF — output panel mirrors engraving panel.) Click Download.`;
+        statusEl.classList.add("ready");
+        downloadBtn.disabled = false;
+      }
+
+      // ─── Controls ─────────────────────────────────────────────────────────
+      const wireSlider = (input, valEl, decimals, onChange) => {
+        input.addEventListener("input", () => {
+          valEl.textContent =
+            decimals === 0
+              ? parseInt(input.value, 10).toString()
+              : parseFloat(input.value).toFixed(decimals);
+          onChange();
+        });
+      };
+      // Strength + brush scales modify the Sobel/composite stage only.
+      wireSlider(strengthInput, strengthVal, 2, recompute);
+      wireSlider(brushXInput, brushXVal, 2, recompute);
+      wireSlider(brushYInput, brushYVal, 2, recompute);
+      // Threshold sliders modify the height-field stage — rebuild it, then
+      // recompute() runs internally.
+      wireSlider(lumaThresholdInput, lumaThresholdVal, 0, buildHeightField);
+      wireSlider(alphaThresholdInput, alphaThresholdVal, 0, buildHeightField);
+      wireSlider(blurPxInput, blurPxVal, 2, buildHeightField);
+      compositeInput.addEventListener("change", recompute);
+      flipYInput.addEventListener("change", recompute);
+
+      // PNG output is lossless — normal maps encode direction vectors per pixel,
+      // not perceptual colour, so DCT compression (WebP/JPEG) introduces visible
+      // block artifacts where directions discontinuity-shift. PNG at 512×323 is
+      // ~15–30 kB so the size hit vs lossy WebP is small.
+      const downloadCanvas = (canvas, filename) => {
+        canvas.toBlob((blob) => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        }, "image/png");
+      };
+
+      downloadBtn.addEventListener("click", () => {
+        downloadCanvas(outputCanvas, "standard-card-engraving-normal.png");
+      });
+      downloadHeightBtn.addEventListener("click", () => {
+        downloadCanvas(heightCanvas, "standard-card-engraving-height.png");
+      });
+    </script>
+  </body>
+</html>

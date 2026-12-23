@@ -1,0 +1,561 @@
+@import "tailwindcss";
+
+:root {
+  --midnight: #121212;
+  --charcoal: #232323;
+  --ash: #2E2E2E;
+  --smoke: #383838;
+  --ivory: #EFECE7;
+  --silver: #DEDEDE;
+  --stone: #A39C8F;
+
+  /* The motion tokens (src/lib/motion.ts names the same values for TS; its
+     test keeps the two in step). Use them as var(--motion-…), or in Tailwind
+     as duration-(--motion-base) and ease-(--motion-ease-snappy). Tailwind's
+     own `ease-in-out` class is the snappy curve, not "CSS ease-in-out". */
+  --motion-quick: 100ms;      /* 2a user menu; 5a, 5b, 5d reveals */
+  --motion-crossfade: 120ms;  /* row 10: skeleton to content */
+  --motion-base: 150ms;       /* rows 1, 2b, 3a, 5c, 6, 7, 8; B6b */
+  --motion-slow: 200ms;       /* the cap: B1, B4, B7, B6a, 5e, row 9 */
+  --motion-draw: 350ms;       /* B5: the check draw, the one exception */
+  --motion-shimmer: 1100ms;   /* row 10: one shimmer loop (loops are exempt) */
+  --motion-ease-css-in-out: cubic-bezier(0.42, 0, 0.58, 1); /* the CSS keyword ease-in-out */
+  --motion-ease-snappy: cubic-bezier(0.4, 0, 0.2, 1);       /* snappy in-out (= Tailwind's ease-in-out) */
+  --motion-ease-gentle: cubic-bezier(0.65, 0, 0.35, 1);     /* gentle in-out: 5e, B2 */
+  --motion-ease-out: cubic-bezier(0, 0, 0.2, 1);            /* ease-out: B4 */
+}
+
+/* B6, commented out 2026-12-22 (v2.0.10), not deleted:
+   David 2026-12-21: hide first, check, delete later.
+   The page fade-in on every full load (250 ms on body, below) and its
+   keyframes; nothing else uses them.
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+*/
+
+/* B5, the TODAY check drawing in (v2.0.10): 350 ms (--motion-draw, the one
+   exception to the 200 ms cap), ease-out, apart from its entry: nothing fades
+   the check while it draws. --draw-check-delay starts the draw once its
+   container's own motion is over (components/ui/DrawCheck.tsx); until then the
+   check is undrawn (fill mode both). */
+@keyframes draw-check {
+  from { stroke-dashoffset: 20; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.animate-draw-check {
+  animation: draw-check var(--motion-draw) var(--motion-ease-out) var(--draw-check-delay, 0ms) both;
+}
+
+body {
+  background-color: var(--midnight);
+  color: var(--ivory);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* B6, commented out 2026-12-22 (v2.0.10), not deleted:
+     David 2026-12-21: hide first, check, delete later.
+  animation: fade-in 0.25s ease;
+  */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+input, textarea, select {
+  background-color: var(--charcoal);
+  color: var(--ivory);
+  border-color: var(--ash);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--stone);
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--ivory);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--midnight); }
+::-webkit-scrollbar-thumb { background: var(--ash); }
+::-webkit-scrollbar-thumb:hover { background: var(--smoke); }
+
+/* The demo copy's banner (components/demo/DemoBanner.tsx): in every page's
+   markup, shown only on the demo copy's pages, with its height kept free at
+   the bottom of the page. */
+.demo-banner {
+  display: none;
+}
+html[data-demo="1"] .demo-banner {
+  display: block;
+}
+html[data-demo="1"] body {
+  padding-bottom: var(--demo-banner-height, 2.5rem);
+}
+
+/* Overlays (v2.0.10 rows 3b and 4; src/components/ui/Overlay.tsx and
+   overlay-stack.ts). The backdrop: black at 65% with an 8 px blur, a sibling
+   of its panel (an ancestor with opacity would stop the blur reaching the
+   page). The scroll lock: while any overlay is open or leaving, the page
+   can't scroll by wheel, keys or touch, and when a scrollbar was showing its
+   width is given back as padding, so nothing shifts sideways. */
+.overlay-backdrop {
+  background-color: rgb(0 0 0 / 0.65);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+html[data-scroll-locked] {
+  overflow: hidden;
+}
+/* The width the lock freed (the scrollbar's, measured by overlay-stack.ts;
+   not scrollbar-gutter, which browsers apply to the root differently), as
+   padding: on the page, and on the fixed full-width nav (AppShell) and demo
+   banner, whose right edge would otherwise move into the scrollbar's old
+   space. */
+html[data-scroll-locked][data-scroll-pad] {
+  padding-right: var(--scroll-lock-pad);
+}
+html[data-scroll-pad] body nav.fixed,
+html[data-scroll-pad] .demo-banner {
+  right: var(--scroll-lock-pad);
+}
+
+/* ── Loading (v2.0.10 batch 6: row 10, B6a, B6b) ─────────────────────────── */
+
+/* Row 10, the shimmer: a skeleton masks each piece of data (text, avatars,
+   bars) with a bar the same size as the piece, and one highlight sweeps
+   across every bar once per --motion-shimmer (1.1 s; loops are exempt from
+   the 200 ms cap). Static labels (headings, buttons, tab names) are not
+   masked. Under reduced motion the shimmer stops: a still skeleton (Q1,
+   the block at the end of this file). */
+@keyframes sk-shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: -200% 0; }
+}
+.sk-mask {
+  color: transparent !important;
+  border-color: transparent !important;
+  background-color: var(--ash) !important;
+  background-image: linear-gradient(90deg, var(--ash) 0%, var(--smoke) 45%, var(--ash) 90%) !important;
+  background-size: 300% 100% !important;
+  background-repeat: no-repeat !important;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: sk-shimmer var(--motion-shimmer) linear infinite;
+  user-select: none;
+}
+.sk-mask * {
+  visibility: hidden;
+}
+/* A closed overlay that stays mounted (the notifications drawer: hidden,
+   inert, off-screen) holds its shimmer still, so an unseen loop costs nothing
+   on every page; it runs again as soon as the overlay opens. */
+[data-overlay-layer][inert] .sk-mask {
+  animation-play-state: paused;
+}
+
+/* B6b, how the page appears (round 4): on a full load the header, the demo
+   banner and the skeleton fade in together; on an in-app page change only
+   the skeleton does, because the header and banner stay mounted and a CSS
+   animation runs only when its element is first drawn. The service-worker
+   bar and the demo toasts are left out. The old body fade (B6, above) stays
+   commented out. */
+@keyframes page-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+[data-app-nav],
+.demo-banner,
+.sk-root {
+  animation: page-in var(--motion-base) var(--motion-ease-css-in-out) backwards;
+}
+
+/* Row 8 (v2.0.10): the project Inbox tab's view change, between the list and
+   an issue (opened in place, or from a link elsewhere), fades in over 150 ms,
+   CSS ease-in-out. A CSS animation runs when its element is first drawn, so
+   the new view fades and the old one is gone at once. */
+.view-fade {
+  animation: page-in var(--motion-base) var(--motion-ease-css-in-out) backwards;
+}
+
+/* Row 10, the crossfade on client-fetched pages (SkeletonSwap): the skeleton
+   and the content share one grid cell while the skeleton fades out and the
+   content fades in. */
+.sk-swap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sk-swap > .sk-layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity var(--motion-crossfade) var(--motion-ease-css-in-out);
+}
+
+/* Row 10, the crossfade on routes with a loading.tsx: Next.js removes the
+   route's skeleton the moment the page arrives, so the page carries a copy of
+   it (the ghost) over its content, which fades out. The ghost shows only when
+   that route's skeleton was really drawn (html[data-sk-shown], set by the
+   skeleton; components/skeleton/), never on a load that wasn't delayed. */
+@keyframes sk-ghost-out {
+  from { opacity: 1; }
+  to   { opacity: 0; visibility: hidden; }
+}
+.sk-ghost {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: 100%;
+  z-index: 30;
+  background-color: var(--midnight);
+  pointer-events: none;
+}
+html[data-sk-shown="projects"] .sk-ghost[data-sk-ghost="projects"],
+html[data-sk-shown="project"] .sk-ghost[data-sk-ghost="project"],
+html[data-sk-shown="inbox"] .sk-ghost[data-sk-ghost="inbox"],
+html[data-sk-shown="team"] .sk-ghost[data-sk-ghost="team"] {
+  display: block;
+  animation: sk-ghost-out var(--motion-crossfade) var(--motion-ease-css-in-out) forwards;
+}
+
+/* Projects: the skeleton draws all three views and shows the one in the
+   view-mode cookie, which a head script copies to html[data-view] before the
+   first paint (lib/head-scripts.ts); grid when there's no cookie. */
+.sk-view-list,
+.sk-view-table {
+  display: none;
+}
+html[data-view="list"] .sk-view-grid,
+html[data-view="table"] .sk-view-grid {
+  display: none;
+}
+html[data-view="list"] .sk-view-list,
+html[data-view="table"] .sk-view-table {
+  display: block;
+}
+/* The view selector's lit button, as the page draws it (ProjectsHeader). */
+html:not([data-view]) .sk-mode[data-sk-mode="grid"],
+html[data-view="grid"] .sk-mode[data-sk-mode="grid"],
+html[data-view="list"] .sk-mode[data-sk-mode="list"],
+html[data-view="table"] .sk-mode[data-sk-mode="table"] {
+  background-color: var(--charcoal);
+  color: var(--ivory);
+}
+@media (max-width: 767.98px) {
+  html:not([data-view]) .sk-mode[data-sk-mode="list"],
+  html[data-view="grid"] .sk-mode[data-sk-mode="list"] {
+    background-color: var(--charcoal);
+    color: var(--ivory);
+  }
+}
+
+/* The font switch (round 4): the Projects header wraps by width, never by
+   font (components/projects/ProjectsChrome.tsx). From md the title and the
+   buttons share one line; from 480 px to md the title and New Project share
+   the first line (with about 200 px to spare in either font) and the view
+   selector takes the full width below; below 480 px the title takes the
+   first line and New Project and the selector share the second, which
+   can't wrap. Plain media rules, so the later one wins. */
+.projects-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+@media (max-width: 767.98px) {
+  .projects-header-actions {
+    display: contents;
+  }
+}
+@media (max-width: 479.98px) {
+  .projects-header-actions {
+    display: flex;
+    width: 100%;
+  }
+  .projects-header-actions > .projects-view-selector {
+    flex: 1 1 0%;
+    min-width: 0;
+  }
+}
+
+/* B6a, the display font (round 4): Playfair text draws at once in its
+   metric-matched fallback, then crossfades to Playfair over 200 ms when the
+   font arrives. Two layers share one grid cell: the fallback in ::before
+   (so the element's text is still its one text node) and the Playfair text.
+   A head script (lib/head-scripts.ts) sets html[data-pf]: "ready" when
+   Playfair arrives after the first paint (the crossfade runs), "instant"
+   when it was already loaded or cached (no crossfade). */
+.pf-swap {
+  display: inline-grid;
+}
+.pf-swap.pf-block {
+  display: grid;
+}
+.pf-swap::before {
+  content: attr(data-text);
+  content: attr(data-text) / "";
+  grid-area: 1 / 1;
+  font-family: var(--font-display-fallback, inherit);
+  pointer-events: none;
+  transition: opacity var(--motion-slow) var(--motion-ease-css-in-out);
+}
+.pf-swap > .pf-face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--motion-ease-css-in-out);
+}
+html[data-pf] .pf-swap::before {
+  opacity: 0;
+}
+html[data-pf] .pf-swap > .pf-face {
+  opacity: 1;
+}
+html[data-pf="instant"] .pf-swap::before,
+html[data-pf="instant"] .pf-swap > .pf-face {
+  transition: none;
+}
+
+/* ── Status and pills (v2.0.10 batch 4: rows 6 and 7, C7, B5) ──────────── */
+
+/* Row 7 and C7, every button and pill ("Full rule on every button and pill",
+   round 3; the reel's rule, david-teamsync-motion-polish.md "Row 7
+   guideline"): square corners, the text trimmed to its capitals, and the
+   space above, below and beside the capitals all equal, so the word sits in
+   the middle at any size. The trailing letter spacing comes off the right.
+
+   Each button keeps its height: btn-pad-N names the block padding it had
+   (py-N), so --btn-h is its padding box as it was (one line plus that
+   padding twice), and --py = (--btn-h - 1cap) / 2 around the trimmed text.
+   The sides take the same --py, so a button is a little narrower than with
+   its old px-N (accepted in round 3).
+
+   Browsers without text-box (older Firefox, Chromium before 133) keep the
+   line box and use the reel's own formula: the block padding is what it was,
+   and the sides are --px = --py + (1lh - 1cap) / 2, the same space beside the
+   capitals as above them.
+
+   text-box trims block containers only: a flex button's text is trimmed
+   through its child elements (a <span> around the label), and an icon in it
+   takes back the line's extra height with negative block margins, so it
+   doesn't make the button taller. */
+@property --btn-pad {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 8px;
+}
+@utility btn-trim {
+  --btn-h: calc(1lh + 2 * var(--btn-pad));
+  --py: calc((var(--btn-h) - 1cap) / 2);
+  --px: var(--py);
+  padding: var(--py) calc(var(--px) - var(--tw-tracking, 0em)) var(--py) var(--px);
+  border-radius: 0;
+  text-box: trim-both cap alphabetic;
+  & > * {
+    text-box: trim-both cap alphabetic;
+  }
+  /* An icon or a spinner takes the capitals' height (the reel's step 3). */
+  & > :is(svg, img, .animate-spin) {
+    margin-block: calc((1cap - 1lh) / 2);
+  }
+  /* A truncated label clips only sideways, so the trim never clips the ink
+     above or below the capitals (accents, commas, brackets). */
+  & > .truncate {
+    overflow: clip visible;
+  }
+  @supports not (text-box: trim-both cap alphabetic) {
+    --py: calc((var(--btn-h) - 1lh) / 2);
+    --px: calc(var(--py) + (1lh - 1cap) / 2);
+  }
+}
+/* The block padding the button had: btn-pad-2 for py-2 (8 px), btn-pad-[0.1em]. */
+@utility btn-pad-* {
+  --btn-pad: calc(var(--spacing) * --value(number));
+  --btn-pad: --value([length]);
+}
+/* Text trimmed to its capitals inside a flex button or pill (its label span). */
+@utility cap-trim {
+  text-box: trim-both cap alphabetic;
+}
+
+/* Row 7, the TODAY toggle's face (TodayFace, components/projects/
+   card-pieces.tsx): the check is a one-line-tall square whose negative block
+   margins, (1cap - 1lh) / 2, leave it the capitals' height, so the button's
+   height never changes. Off, it has no width; on, it widens over 150 ms (CSS ease-in-out) and
+   then draws (B5). Where the button is stretched (flex-1, w-full), the
+   widening shows as the word re-centering.
+
+   The widening runs only after a press of the button ([data-animate], set by
+   TodayButton). The state a page loads with shows settled, and the margins,
+   which follow the capitals' height, never ease while the fonts swap in, so
+   no card moves on load. */
+.today-face {
+  display: inline-flex;
+  align-items: center;
+}
+.today-check {
+  flex: none;
+  display: block;
+  width: 0;
+  height: 1lh;
+  margin-block: calc((1cap - 1lh) / 2);
+  margin-inline: 0;
+}
+.today-check[data-animate] {
+  transition:
+    width var(--motion-base) var(--motion-ease-css-in-out),
+    margin var(--motion-base) var(--motion-ease-css-in-out);
+}
+/* Sideways, the check is placed by its ink, which spans 1.293 to 12.8 of its
+   14-unit box (DRAW_CHECK_PATH with its 2-unit stroke, components/ui/
+   DrawCheck.tsx). The box starts 1.293/14 of a line before the group, so the
+   ink is flush with the group's edge and the group (check and word) sits in
+   the middle of a stretched button; it ends the button's block padding
+   (--btn-pad, from --btn-h) before the word, from the ink to the first
+   capital. Measured: check to word within 1 px of --btn-pad, the two outer
+   gaps within 1 px, at 9-16 px. */
+.today-check[data-on] {
+  width: 1lh;
+  margin-inline-start: calc(1lh * -1.293 / 14);
+  margin-inline-end: calc((var(--btn-h, calc(1lh + 1em)) - 1lh) / 2 - 1lh * 1.2 / 14);
+}
+.today-check > svg {
+  display: block;
+  width: 1lh;
+  height: 1lh;
+  overflow: visible;
+}
+
+/* Row 6, the save status (components/ui/SaveStatus.tsx): one container, one
+   label. It keeps one line's height whether it shows anything or not. It
+   fades in when a status first appears and out when it clears; between two
+   statuses it dips and returns as one 150 ms animation (down at its middle,
+   where the label swaps), CSS ease-in-out. Two keyframe names, so each change
+   starts the animation again. */
+.save-status {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  height: 1lh;
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--motion-ease-css-in-out);
+}
+.save-status[data-visible] {
+  opacity: 1;
+}
+@keyframes save-status-dip-a {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+@keyframes save-status-dip-b {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+.save-status[data-dip="a"] {
+  animation: save-status-dip-a var(--motion-base) var(--motion-ease-css-in-out);
+}
+.save-status[data-dip="b"] {
+  animation: save-status-dip-b var(--motion-base) var(--motion-ease-css-in-out);
+}
+.save-status > svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+/* Row 6, the switch (ToggleRow, app/settings/page.tsx; round 3's sample): a
+   track with a thumb that slides across, both easing over 150 ms. The track
+   is the row's own checkbox (role="switch"), drawn over, so the keys and the
+   label work as they did; the thumb is the span after it. */
+.ts-switch {
+  position: relative;
+  flex: none;
+  display: block;
+  width: 44px;
+  height: 24px;
+}
+.ts-switch > input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #3A3A3A;
+  border-radius: 12px;
+  background-color: var(--ash);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base) var(--motion-ease-css-in-out),
+    border-color var(--motion-base) var(--motion-ease-css-in-out);
+}
+.ts-switch > input + span {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--stone);
+  pointer-events: none;
+  transition:
+    transform var(--motion-base) var(--motion-ease-css-in-out),
+    background-color var(--motion-base) var(--motion-ease-css-in-out);
+}
+.ts-switch > input:checked {
+  background-color: #14532d;
+  border-color: #1f7a44;
+}
+.ts-switch > input:checked + span {
+  transform: translateX(20px);
+  background-color: #4ade80;
+}
+.ts-switch > input:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 2px;
+}
+
+/* Reduced motion (v2.0.10; David: "yes, honor it"). Every transition and
+   animation becomes effectively instant: 0.01ms rather than 0 or none, so
+   transitionend and animationend still fire and a `forwards` animation (the
+   TODAY check) ends in its final state. JS timers tied to a CSS duration use
+   motionMs() from src/lib/motion.ts, framer follows MotionProvider's
+   MotionConfig reducedMotion="user".
+   Loops (Q1, David 2026-12-22: "Shimmer stops, spinners turn";
+   REDUCED_MOTION_LOOPS in src/lib/motion.ts): the skeleton shimmer and pulses
+   stop at rest, animate-spin spinners keep turning, and Confetti skips itself
+   (src/components/Confetti.tsx). A new looping class joins one of the two
+   rules at the end of this block. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Loops that stop: a still skeleton. */
+  .animate-pulse,
+  .sk-mask {
+    animation: none !important;
+  }
+  /* The still skeleton is flat, with no highlight left on it. */
+  .sk-mask {
+    background-image: none !important;
+  }
+
+  /* Loops that keep turning: Tailwind's own spinner, unchanged. */
+  .animate-spin {
+    animation: var(--animate-spin) !important;
+  }
+}

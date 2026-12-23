@@ -1,0 +1,18 @@
+# Keep the heavy/host-specific cruft out of the worker build context.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.env
+.env.*
+!.env.example
+.DS_Store
+README.md
+Dockerfile
+.dockerignore

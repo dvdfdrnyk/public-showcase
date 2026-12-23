@@ -1,0 +1,11 @@
+{{> header}}
+team-sync Daily Digest — {{date}}
+
+{{threadCount}} thread{{#unless (eq threadCount 1)}}s{{/unless}} from yesterday:
+
+{{#each threadSummaries}}
+• {{this.title}}: {{this.synopsis}}
+{{/each}}
+
+View full digest: {{appUrl}}/digest
+{{> footer}}

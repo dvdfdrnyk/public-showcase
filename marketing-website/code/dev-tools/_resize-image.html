@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Resize Image (WebP encode)</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        --bg: #0d0d0d;
+        --fg: #e8e8e8;
+        --muted: #888;
+        --accent: #c8dcf8;
+      }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        margin: 0 auto;
+        padding: 32px;
+        max-width: 1400px;
+      }
+      h1 {
+        font-weight: 400;
+        font-size: 24px;
+        letter-spacing: -0.01em;
+        margin: 0 0 8px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 24px;
+        line-height: 1.5;
+      }
+      .sub code {
+        color: var(--accent);
+      }
+      .controls {
+        background: #161616;
+        border: 1px solid #2a2a2a;
+        padding: 18px 20px;
+        margin-bottom: 24px;
+        border-radius: 4px;
+        display: grid;
+        grid-template-columns: 140px 1fr 90px;
+        gap: 12px 16px;
+        align-items: center;
+      }
+      .controls label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .controls input[type="text"] {
+        background: #0d0d0d;
+        color: var(--fg);
+        border: 1px solid #2a2a2a;
+        padding: 8px 10px;
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+        border-radius: 3px;
+      }
+      .controls input[type="range"] {
+        width: 100%;
+      }
+      .controls .val {
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+        font-size: 13px;
+        text-align: right;
+      }
+      .actions {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 8px;
+        padding-top: 4px;
+      }
+      button {
+        background: var(--accent);
+        color: #0d0d0d;
+        border: none;
+        padding: 10px 16px;
+        font-weight: 500;
+        font-size: 13px;
+        cursor: pointer;
+        border-radius: 3px;
+      }
+      button.secondary {
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+      }
+      button:hover {
+        opacity: 0.9;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .panels {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .panel {
+        background: #161616;
+        border: 1px solid #2a2a2a;
+        padding: 12px;
+        border-radius: 4px;
+      }
+      .panel.highlight {
+        border-color: var(--accent);
+      }
+      .panel h2 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        font-weight: 500;
+        margin: 0 0 4px;
+      }
+      .panel h2 .meta {
+        color: var(--accent);
+        text-transform: none;
+        letter-spacing: 0;
+        font-family: ui-monospace, monospace;
+        margin-left: 8px;
+      }
+      .panel .canvas-wrap {
+        position: relative;
+        aspect-ratio: 16 / 7;
+        background: #000;
+        border: 1px solid #1a1a1a;
+        margin-top: 8px;
+        overflow: hidden;
+      }
+      .panel canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+      .status {
+        margin-top: 20px;
+        color: var(--muted);
+        font-size: 13px;
+        font-family: ui-monospace, monospace;
+      }
+      .status.ready {
+        color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Resize Image (WebP encode)</h1>
+    <p class="sub">
+      Loads an image from <code>public/</code>, scales via canvas
+      <code>drawImage</code>, re-encodes as lossy WebP. Defaults are set for the
+      hero silk background. Tune width + quality, watch the right-panel preview
+      + estimated file size, then download and overwrite the original.
+    </p>
+
+    <div class="controls">
+      <label for="srcPath">Source path</label>
+      <input
+        id="srcPath"
+        type="text"
+        value="/backgrounds/silk_material_bg_2.webp"
+      />
+      <button id="reload" class="secondary">Reload</button>
+
+      <label for="targetWidth">Target width (px)</label>
+      <input
+        id="targetWidth"
+        type="range"
+        min="640"
+        max="4096"
+        step="64"
+        value="2560"
+      />
+      <span class="val" id="targetWidthVal">2560</span>
+
+      <label for="quality">Quality</label>
+      <input
+        id="quality"
+        type="range"
+        min="0.4"
+        max="0.95"
+        step="0.05"
+        value="0.85"
+      />
+      <span class="val" id="qualityVal">0.85</span>
+
+      <div class="actions">
+        <button id="download" disabled>Download WebP</button>
+        <button id="downloadAs" class="secondary" disabled>
+          Download as… (rename)
+        </button>
+      </div>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <h2>
+          Original
+          <span class="meta" id="srcMeta">—</span>
+        </h2>
+        <div class="canvas-wrap">
+          <canvas id="srcCanvas"></canvas>
+        </div>
+      </div>
+      <div class="panel highlight">
+        <h2>
+          Resized output
+          <span class="meta" id="outMeta">—</span>
+        </h2>
+        <div class="canvas-wrap">
+          <canvas id="outCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="status" id="status">Loading source image…</div>
+
+    <script type="module">
+      const srcPathInput = document.getElementById("srcPath");
+      const reloadBtn = document.getElementById("reload");
+      const widthInput = document.getElementById("targetWidth");
+      const widthVal = document.getElementById("targetWidthVal");
+      const qualityInput = document.getElementById("quality");
+      const qualityVal = document.getElementById("qualityVal");
+      const downloadBtn = document.getElementById("download");
+      const downloadAsBtn = document.getElementById("downloadAs");
+      const srcCanvas = document.getElementById("srcCanvas");
+      const outCanvas = document.getElementById("outCanvas");
+      const srcMeta = document.getElementById("srcMeta");
+      const outMeta = document.getElementById("outMeta");
+      const statusEl = document.getElementById("status");
+
+      let sourceImg = null;
+      let lastBlob = null;
+      let lastFilename = "";
+
+      function loadImage(src) {
+        return new Promise((res, rej) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => res(img);
+          img.onerror = () => rej(new Error(`Failed to load ${src}`));
+          img.src = src;
+        });
+      }
+
+      async function loadSource() {
+        const src = srcPathInput.value.trim();
+        statusEl.textContent = `Loading ${src}…`;
+        statusEl.classList.remove("ready");
+        downloadBtn.disabled = true;
+        downloadAsBtn.disabled = true;
+        try {
+          sourceImg = await loadImage(src);
+          const { naturalWidth: w, naturalHeight: h } = sourceImg;
+          srcCanvas.width = w;
+          srcCanvas.height = h;
+          srcCanvas.getContext("2d").drawImage(sourceImg, 0, 0);
+
+          // Estimate source file size via fetch
+          let srcSizeKb = "?";
+          try {
+            const resp = await fetch(src);
+            const blob = await resp.blob();
+            srcSizeKb = (blob.size / 1024).toFixed(1);
+          } catch {}
+          srcMeta.textContent = `${w}×${h} · ${srcSizeKb} kB`;
+
+          // Cap slider max at source width (no upsampling)
+          widthInput.max = w;
+          if (parseInt(widthInput.value, 10) > w) widthInput.value = w;
+          widthVal.textContent = widthInput.value;
+
+          lastFilename = src.split("/").pop() || "resized.webp";
+          recompute();
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      }
+
+      async function recompute() {
+        if (!sourceImg) return;
+        const targetW = parseInt(widthInput.value, 10);
+        const quality = parseFloat(qualityInput.value);
+        const aspect = sourceImg.naturalHeight / sourceImg.naturalWidth;
+        const targetH = Math.round(targetW * aspect);
+
+        outCanvas.width = targetW;
+        outCanvas.height = targetH;
+        const ctx = outCanvas.getContext("2d");
+        // imageSmoothingQuality high = mipmap-style downsample (best for large
+        // size reductions like 6284 → 2560). Browser-dependent but generally
+        // yields visibly cleaner results than the default.
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(sourceImg, 0, 0, targetW, targetH);
+
+        // Encode + report size
+        outCanvas.toBlob(
+          (blob) => {
+            lastBlob = blob;
+            const kb = (blob.size / 1024).toFixed(1);
+            outMeta.textContent = `${targetW}×${targetH} · ${kb} kB · q=${quality.toFixed(2)}`;
+            statusEl.textContent = `Resized output ready: ${targetW}×${targetH}, ${kb} kB. Click Download to save.`;
+            statusEl.classList.add("ready");
+            downloadBtn.disabled = false;
+            downloadAsBtn.disabled = false;
+          },
+          "image/webp",
+          quality,
+        );
+      }
+
+      const wireSlider = (input, valEl, onChange) => {
+        input.addEventListener("input", () => {
+          valEl.textContent = input.value;
+          onChange();
+        });
+      };
+      wireSlider(widthInput, widthVal, recompute);
+      qualityInput.addEventListener("input", () => {
+        qualityVal.textContent = parseFloat(qualityInput.value).toFixed(2);
+        recompute();
+      });
+      reloadBtn.addEventListener("click", loadSource);
+      srcPathInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") loadSource();
+      });
+
+      function triggerDownload(filename) {
+        if (!lastBlob) return;
+        const url = URL.createObjectURL(lastBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+      downloadBtn.addEventListener("click", () => triggerDownload(lastFilename));
+      downloadAsBtn.addEventListener("click", () => {
+        const name = prompt("Save as filename:", lastFilename);
+        if (name) triggerDownload(name);
+      });
+
+      // Kick off
+      loadSource();
+    </script>
+  </body>
+</html>

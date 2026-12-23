@@ -1,0 +1,294 @@
+/* Position-entry table, in-sim row states, cash row, capital popup, ticker-fetch UI.
+   Beta 6 source: lines 181-211, 513-533, 818-845, 1073-1087. */
+
+/* ── POSITION ENTRY TABLE ─────────────────────────────────── */
+.pos-tbl-header {
+  display: grid;
+  grid-template-columns: 75px 95px 80px 28px 28px;
+  gap: 4px;
+  font-family: var(--serif);
+  font-size: 9px;
+  letter-spacing: .07em;
+  color: var(--faint);
+  text-transform: uppercase;
+  padding: 0 2px;
+  margin-bottom: .3rem;
+}
+.pos-entry-row {
+  display: grid;
+  grid-template-columns: 75px 95px 80px 28px 28px;
+  gap: 4px;
+  margin-bottom: 4px;
+  align-items: center;
+}
+.pos-entry-row input {
+  padding: .24rem .35rem;
+  font-size: 11px;
+  text-align: right;
+}
+.pos-entry-row input.ticker-inp {
+  text-align: left;
+  text-transform: uppercase;
+  font-weight: 600;
+  font-family: var(--serif);
+}
+.pos-entry-row input.ticker-inp::placeholder {
+  text-transform: none;
+  font-weight: 400;
+  font-family: var(--sans);
+}
+
+.btn-csv-up {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--faint);
+  border-radius: 2px;
+  font-size: 9px;
+  width: 28px;
+  height: 26px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .12s;
+}
+.btn-csv-up:hover         { color: var(--amb); border-color: var(--amb); }
+.btn-csv-up.loaded        { color: #4ade80; border-color: rgba(22,163,74,.45); }
+
+.btn-remove-row {
+  background: none;
+  border: none;
+  color: var(--faint);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0;
+  width: 28px;
+  height: 26px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color .12s;
+}
+.btn-remove-row:hover { color: var(--red); }
+.hidden-csv           { display: none; }
+
+/* ── SIM ROW STATES (Beta 6 lines 513-533) ───────────────── */
+.pos-entry-wrap                       { margin-bottom: 4px; }
+.pos-entry-wrap .pos-entry-row        { margin-bottom: 0; }
+
+.active-in-sim .pos-entry-row input[data-f="ticker"],
+.active-in-sim .pos-entry-row input[data-f="price"] {
+  opacity: .4;
+  pointer-events: none;
+  cursor: default;
+  background: var(--bg);
+}
+
+.pending-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .18rem .4rem .22rem;
+  background: rgba(217,119,6,.05);
+  border: 1px solid rgba(217,119,6,.18);
+  border-top: none;
+  border-radius: 0 0 3px 3px;
+}
+.pending-hint {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-style: italic;
+  color: var(--amb);
+}
+.btn-incorporate {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  background: none;
+  border: 1px solid var(--amb);
+  color: var(--amb);
+  border-radius: 2px;
+  padding: .16rem .45rem;
+  cursor: pointer;
+  transition: all .12s;
+}
+.btn-incorporate:hover { background: rgba(217,119,6,.15); }
+
+/* ── CASH ROW + ADD CAPITAL (Beta 6 lines 818-845) ───────── */
+.cash-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .3rem .5rem;
+  margin-top: .5rem;
+  background: #0c0c0c;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.cash-row-label {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.cash-amount-input {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  width: 110px;
+  padding: .1rem .3rem;
+  font-family: var(--sans);
+  transition: border-color .12s;
+  -moz-appearance: textfield;
+}
+.cash-amount-input::-webkit-inner-spin-button,
+.cash-amount-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.cash-amount-input:focus {
+  outline: none;
+  border-color: var(--border2);
+  background: var(--bg);
+}
+
+.btn-add-capital {
+  color: var(--amb) !important;
+  border-color: rgba(217,119,6,.4) !important;
+  margin-top: .3rem;
+}
+.btn-add-capital:hover {
+  background: rgba(217,119,6,.1) !important;
+  border-color: var(--amb) !important;
+  color: #fbbf24 !important;
+}
+
+.incorporate-all-wrap { margin-top: .3rem; }
+.btn-incorporate-all {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  background: none;
+  border: 1px solid rgba(22,163,74,.45);
+  color: #4ade80;
+  border-radius: 2px;
+  padding: .18rem .55rem;
+  cursor: pointer;
+  width: 100%;
+  transition: all .12s;
+}
+.btn-incorporate-all:hover { background: rgba(22,163,74,.1); }
+
+/* ── TICKER-FETCH UI (Beta 6 Section 8, lines 1073-1087) ── */
+.ticker-fetch-err {
+  color: var(--red);
+  font-size: 9px;
+  font-family: var(--serif);
+  font-style: italic;
+  margin-top: 1px;
+  padding-left: 2px;
+  display: none;
+}
+.ticker-fetch-err.visible { display: block; }
+.ticker-fetching-lbl {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-style: italic;
+  color: var(--faint);
+  margin-left: 4px;
+}
+.ticker-fetch-row {
+  min-height: 0;
+  line-height: 1.3;
+  padding: 0 2px;
+}
+.hist-badge {
+  font-family: var(--serif);
+  font-size: 8px;
+  font-style: italic;
+  color: var(--faint);
+  margin-left: 3px;
+  vertical-align: middle;
+}
+.param-override-btn {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-style: italic;
+  color: var(--faint);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 2px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.param-override-section {
+  display: none;
+  padding: 2px 0 2px 8px;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  font-family: var(--serif);
+  color: var(--faint);
+}
+.param-override-section.open { display: flex; }
+
+.fetch-status-line {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-style: italic;
+  color: var(--faint);
+  padding: 3px 2px 1px;
+}
+.dup-skip-banner {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-style: italic;
+  color: #d97706;
+  background: rgba(217,119,6,.08);
+  border: 1px solid rgba(217,119,6,.3);
+  border-radius: 3px;
+  padding: 4px 8px;
+  margin-top: 4px;
+  cursor: pointer;
+}
+.ticker-dup-err { border: 1px solid var(--red) !important; }
+
+.btn-csv-dl {
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--faint);
+  border-radius: 2px;
+  font-size: 8px;
+  width: 32px;
+  height: 26px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .12s;
+  white-space: nowrap;
+}
+.btn-csv-dl:hover { color: #4ade80; border-color: #4ade80; }
+
+.ticker-refresh-btn {
+  font-size: 8px;
+  padding: 1px 5px;
+  margin-left: 4px;
+  background: none;
+  border: 1px solid var(--border2);
+  color: var(--faint);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.ticker-refresh-btn:hover { color: var(--fg); border-color: var(--fg); }

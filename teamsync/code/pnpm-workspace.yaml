@@ -1,0 +1,36 @@
+# pnpm supply-chain hardening — see SUPPLY-CHAIN-HARDENING.md (repo root).
+# DO NOT relax the cooldown without a reviewed, human-approved commit (runbook §9).
+
+# 7-day release-age cooldown: no dependency version younger than this is resolved.
+minimumReleaseAge: 10080          # minutes = 7 days
+minimumReleaseAgeStrict: true     # FAIL the install rather than silently downgrade
+
+# Human-approved, TIME-BOXED exception (David, 2026-05-27). @uiw/react-codemirror@4.25.10
+# (core markdown-editor dep, pinned ^4.25.10) and its basic-setup were published 2026-05-21
+# with NO older in-range version, so strict mode hard-blocks them. They cross the 7-day line
+# on 2026-05-28; REMOVE these two entries after that (todo: 2026-05-28-remove-uiw-cooldown-exception).
+minimumReleaseAgeExclude:
+  - '@uiw/codemirror-extensions-basic-setup@4.25.10'
+  - '@uiw/react-codemirror@4.25.10'
+
+# Lifecycle/postinstall scripts are OFF by default. Only these recognized native builders
+# are allowed to run build scripts (esbuild = prod server bundle, sharp = Next image
+# optimization, mongodb-memory-server = test DB binary, unrs-resolver = Next lint resolver).
+allowBuilds:
+  esbuild: true
+  mongodb-memory-server: true
+  sharp: true
+  unrs-resolver: true
+
+# Fully flat, npm-equivalent node_modules so (a) the Dockerfile's individual
+# `COPY node_modules/<pkg>` lines for mongoose's transitive deps (bson, kareem, …) resolve,
+# and (b) the app's existing transitive imports work. node-linker=hoisted + shamefullyHoist
+# reproduce npm's flat tree. (Graduating to the default isolated linker is a follow-up once
+# the Docker copy strategy is updated — see SUPPLY-CHAIN-HARDENING.md §10.)
+node-linker: hoisted
+shamefullyHoist: true
+
+# Human-approved override (David, 2026-12-15): @serwist/next 9.6.0 pins semver 7.8.5 exactly
+# (GHSA-rfgr-cjwv-66j6, moderate, build-time only). Remove once serwist ships a fix.
+overrides:
+  'semver@>=7.0.0 <7.8.6': '^7.8.6'

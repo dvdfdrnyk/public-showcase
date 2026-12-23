@@ -1,0 +1,55 @@
+# Traefik STATIC configuration (loaded once at startup; changes require a restart).
+#
+# This is the local/containerized demo edge for the B2B risk-engine API (D-22, SPEC Req 7).
+# It fronts the @23-street/b2b-api-backend NestJS service (PORT 8090) and demonstrates the
+# production edge topology:  caller -> Traefik (TLS terminate + coarse per-IP rate cap)
+#                                    -> Coraza/OWASP-CRS request inspection
+#                                    -> backend  (the in-app ApiKeyGuard + ApiKeyThrottlerGuard
+#                                                 remain the AUTHORITATIVE controls — defense in depth)
+#
+# PROVISIONAL: revisit once LendAPI determines hosting (AWS / Railway / LendAPI's own platform).
+# The AWS-hosted gateway is DEFERRED (workload stacks torn down) — this is local-only.
+
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+# Two entrypoints: :80 (web, redirects to TLS) and :443 (websecure, the real edge).
+# Keys travel in the Authorization header over TLS (D-25); Traefik terminates TLS and forwards.
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+  websecure:
+    address: ":443"
+
+# The dynamic configuration (routers / middlewares / services) is read from a file that
+# Traefik watches — this keeps the WAF + rate-limit + routing wiring out of the static file.
+providers:
+  file:
+    filename: /etc/traefik/dynamic.yml
+    watch: true
+
+# The Coraza WAF is a Traefik plugin (experimental plugin loader). It runs the OWASP Core
+# Rule Set against every request BEFORE it reaches the backend. Hand-rolling request-inspection
+# rules is the anti-pattern (Don't-Hand-Roll); OWASP CRS is the maintained ruleset.
+experimental:
+  plugins:
+    coraza:
+      moduleName: github.com/jcchavezs/coraza-http-wasm-traefik
+      version: v0.3.0
+
+# Self-signed local cert for the demo TLS terminate (see dynamic.yml tls.certificates).
+# A benign API call over the gateway uses `curl -k` to accept the self-signed cert.
+log:
+  level: INFO
+
+accessLog: {}
+
+api:
+  dashboard: true
+  insecure: true # local demo only — the Traefik dashboard on :8080; NEVER enable in production.

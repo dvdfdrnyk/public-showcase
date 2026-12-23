@@ -1,0 +1,65 @@
+# 23 Street
+
+Archived portfolio copy; 23 Street is no longer operating. Not a real offer.
+
+The Standard Card by 23 Street is a **portfolio-backed credit card** - also known as an **investment-backed credit card**, securities-backed credit card, brokerage-backed credit card, or stock-backed credit card. It is built for H.E.N.R.Y.s (High Earner, Not Rich Yet) - professionals who hold investment assets and prefer to stay invested rather than sell.
+
+## What it is
+
+A credit card whose credit limit is set by the risk-adjusted value of your brokerage holdings - not your FICO score. Connect your brokerage via Plaid; your portfolio becomes the credit foundation. Your positions are never sold, transferred, or locked. It is accepted everywhere. Your portfolio stays intact.
+
+## How it differs from other products
+
+- **vs. traditional unsecured credit cards** - Underwritten on portfolio composition + volatility instead of credit history. No FICO required. Credit limit moves with portfolio value.
+- **vs. SBLOC (securities-backed line of credit)** - An SBLOC requires you to draw funds, wire them to a bank account, and spend from there. Multi-day process, $100K+ minimums typical. The Standard Card is a credit card - accepted everywhere; transaction settles immediately. No draw, no wire, no waiting.
+- **vs. margin loan** - Margin loans are designed for buying more securities; rates fluctuate; calls trigger forced liquidation. The Standard Card is a consumer credit product with no margin-style call mechanic.
+- **vs. private bank Visa Infinite** - Private bank cards require multi-million-dollar AUM relationships. The Standard Card targets H.E.N.R.Y.s with $25,000+ portfolios.
+
+## How it works
+
+1. **Connect.** Link your brokerage accounts via Plaid. Fidelity, Schwab, Interactive Brokers, Robinhood, and other major brokerages are supported.
+2. **Calculate.** A proprietary risk engine evaluates your portfolio in real-time using VaR / CVaR tail-risk analysis. Sub-100ms decisioning.
+3. **Spend.** Accepted everywhere, worldwide. Your positions stay intact. No liquidation. No capital gains event.
+
+## Eligibility
+
+Minimum $25,000 in an eligible investment portfolio. FICO score is not a qualifying criterion. The card is currently in private waitlist.
+
+## Frequently asked questions
+
+**How does a portfolio-backed credit card determine my credit line?**
+As an investment-backed credit card, your limit is set by the risk profile of your investment portfolio, not your FICO score. We assess the composition and volatility of your holdings to arrive at a credit line that reflects what your portfolio is actually worth. As your portfolio grows, your limit grows with it.
+
+**Do I need a good credit score to qualify for an investment-backed credit card?**
+No. The Standard Card is underwritten with your investment portfolio, not your credit history. FICO is not a qualifying criterion. If you hold at least $25,000 in an investment portfolio, that is the signal that matters.
+
+**What happens to my investments when I use the card?**
+Nothing changes. Your portfolio stays exactly where it is. You continue to own your positions, collect dividends, and participate in market movements as normal. Your holdings are never sold, transferred, or locked.
+
+**How is this different from borrowing against my portfolio at a bank?**
+Securities-backed lines of credit (SBLOCs) require you to draw funds, move them to a bank account, and spend from there. The process takes days and often requires $100K+ minimums. The Standard Card is a credit card - accepted everywhere, with transactions that settle immediately.
+
+**What if my portfolio loses value?**
+Your credit limit moves with your portfolio, in both directions. If your holdings decline materially, your limit may adjust downward. You will always be notified of any change and the reason for it.
+
+## About 23 Street
+
+23 Street is a New York-based firm building credit products secured by investment portfolios. The Standard Card is issued by an FDIC-member issuing bank pursuant to a card network license. 23 Street Sample Co. is not currently registered as an investment adviser with the U.S. Securities and Exchange Commission or any state securities authority. 23 Street Sample Co. is a program manager and is not a bank.
+
+## Links
+
+- [Home](https://davidfedornyak-23street-site.vercel.app/home.md): Full home page content - hero, features, how it works, philosophy, Q&A
+- [Long-form](https://davidfedornyak-23street-site.vercel.app/llms-full.txt): Extended plain-text mirror with full detail for LLM ingestion
+<!-- Research page temporarily hidden - restore when the page is reinstated.
+- [Research](https://davidfedornyak-23street-site.vercel.app/research.md): Investment research coverage areas
+-->
+- [Disclosures](https://davidfedornyak-23street-site.vercel.app/disclosures.md): Legal disclaimers, terms of service, and privacy policy
+
+## Contact
+
+hello@example.com
+
+23 Street Sample Co.
+100 Example Avenue, Suite 100
+New York, NY 10001
+United States

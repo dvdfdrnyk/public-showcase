@@ -1,0 +1,19 @@
+# The risk monitor's local stack: the card API's stack (Postgres, the API and
+# its seed step, from ../../card-api) plus the monitor.
+#
+# Open http://localhost:8000 once the seed step prints "Demo data ready".
+# The card app's stack uses the same API ports, so run one stack at a time.
+name: risk-engine
+
+include:
+  - ../../card-api/code/docker-compose.yml
+
+services:
+  monitor:
+    build:
+      context: ./monitor
+    ports:
+      - "127.0.0.1:8000:80"
+    depends_on:
+      seed:
+        condition: service_completed_successfully

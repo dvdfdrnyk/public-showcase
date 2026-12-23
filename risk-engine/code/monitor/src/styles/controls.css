@@ -1,0 +1,279 @@
+/* All clickable controls: buttons, speed toggles, pill toggles, gear popup buttons,
+   on/off toggle switch, capital-tab segmented control.
+   Beta 6 source: lines 105-163, 325-341, 410-430, 869-871, 969-982, 1028-1032. */
+
+/* ── PRIMARY RUN BUTTON ───────────────────────────────────── */
+.btn-run {
+  width: 100%;
+  padding: .7rem 1rem;
+  background: #fff;
+  color: #000;
+  border: none;
+  border-radius: 3px;
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity .15s;
+}
+.btn-run:disabled                 { opacity: .22; cursor: not-allowed; }
+.btn-run:not(:disabled):hover     { opacity: .82; }
+.btn-run.is-running               { background: var(--amb); color: #000; }
+.btn-run.is-paused                { background: #2a2a2a; color: var(--amb); border: 1px solid var(--amb); }
+
+/* ── SECONDARY: ADD / SMALL ───────────────────────────────── */
+.btn-add {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  border-radius: 3px;
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  padding: .35rem .8rem;
+  cursor: pointer;
+  transition: all .12s;
+}
+.btn-add:hover { color: var(--text); border-color: #555; }
+
+.btn-sm {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  padding: .2rem .5rem;
+  cursor: pointer;
+  transition: all .12s;
+  white-space: nowrap;
+}
+.btn-sm:hover         { color: var(--text); border-color: #555; }
+.btn-sm.danger:hover  { color: #f87171; border-color: rgba(220,38,38,.5); }
+
+/* ── SPEED / TICK SIZE TOGGLES ────────────────────────────── */
+.speed-group { display: flex; gap: .25rem; }
+.speed-btn {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  padding: .25rem .65rem;
+  cursor: pointer;
+  transition: all .12s;
+}
+.speed-btn.active                { background: #fff; color: #000; border-color: #fff; }
+.speed-btn:hover:not(.active)    { color: var(--text); }
+
+/* ── SIM-MODE PILLS (Forward / Backtest) — Beta 6 12c/14.2 ── */
+.sim-mode-pills { display: flex; gap: .4rem; margin-bottom: .55rem; }
+.sim-mode-pill {
+  flex: 1;
+  padding: .28rem .5rem;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 3px;
+  font-size: 11px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  text-align: center;
+  transition: all .15s;
+  letter-spacing: .04em;
+}
+.sim-mode-pill.active   { background: #fff; color: #000; border-color: #fff; }
+.sim-mode-pill:disabled { opacity: .4; cursor: default; }
+
+/* ── ANALYTICS PILLS (Beta 6 line 1029) ──────────────────── */
+.analytics-pills { display: flex; gap: .4rem; margin-bottom: .7rem; }
+.a-pill {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: .28rem .7rem;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.a-pill:hover  { color: var(--text); border-color: var(--border2); }
+.a-pill.active { background: #fff; color: #000; border-color: #fff; }
+
+/* ── GEAR POPUP BUTTONS (Beta 6 12b.6) ───────────────────── */
+.chart-gear-popup {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 200;
+  background: #1a1a1a;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 6px;
+  padding: 8px;
+  min-width: 140px;
+  display: none;
+}
+.chart-gear-popup.open { display: block; }
+.gear-tier-divider {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,.08);
+  margin: 6px 0;
+}
+.gear-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  background: none;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  padding: .28rem .5rem;
+  cursor: pointer;
+  transition: all .12s;
+  white-space: nowrap;
+  margin-bottom: 2px;
+}
+.gear-btn:hover  { color: var(--text); background: rgba(255,255,255,.05); }
+.gear-btn.active { background: rgba(255,255,255,.1); color: #fff; }
+
+/* ── CAPITAL-DIALOG SEGMENTED TABS (Beta 6 S19, line 869) ── */
+.cap-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: .75rem;
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.cap-tab {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: none;
+  border: none;
+  color: var(--muted);
+  padding: .28rem .4rem;
+  cursor: pointer;
+  transition: all .12s;
+}
+.cap-tab.active { background: var(--border); color: var(--text); }
+
+/* ── TRADE / DASHBOARD ENTRY BUTTONS (Beta 6 line 969) ───── */
+.btn-trade-entry {
+  background: none;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 3px;
+  padding: .28rem .65rem;
+  margin-top: .4rem;
+  display: inline-block;
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-trade-entry:hover { color: var(--text); border-color: rgba(255,255,255,.35); }
+
+.btn-trade-dash {
+  background: none;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 3px;
+  padding: .22rem .55rem;
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-trade-dash:hover { color: var(--text); border-color: rgba(255,255,255,.35); }
+
+/* ── TOGGLE SWITCH (Beta 6 1.3, line 411) ────────────────── */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .3rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child  { border-bottom: none; }
+.setting-label {
+  font-family: var(--serif);
+  font-size: 10px;
+  color: var(--text);
+}
+.setting-sublabel {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-style: italic;
+  color: var(--faint);
+  display: block;
+  margin-top: .1rem;
+}
+.toggle-switch {
+  position: relative;
+  width: 28px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  background: var(--border2);
+  border-radius: 15px;
+  cursor: pointer;
+  transition: background .2s;
+}
+.toggle-track::before {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  left: 2px;
+  top: 2px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform .2s;
+}
+.toggle-switch input:checked + .toggle-track          { background: #2563eb; }
+.toggle-switch input:checked + .toggle-track::before  { transform: translateX(13px); }
+
+/* ── COLLAPSIBLE HEADER (Beta 6 line 1041) ───────────────── */
+.collapsible-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+.collapsible-chevron {
+  font-size: 12px;
+  color: var(--muted);
+  transition: color .15s;
+}
+.collapsible-header:hover .collapsible-chevron { color: var(--text); }

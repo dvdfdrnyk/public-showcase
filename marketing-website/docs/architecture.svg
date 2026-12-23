@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="712" viewBox="0 0 1100 712" role="img" aria-labelledby="title desc">
+  <title id="title">How the marketing site is built and served</title>
+  <desc id="desc">Sources (the React app, an offline normal-map bake and self-hosted fonts) go through a Vite 7 production build with two hand-written performance plugins and a build-time CSP check. Vercel serves the static files with security headers. In the browser, index.html paints the hero image, the CardScene three.js card loads as a preloaded chunk, and the archived waitlist forms resolve in the browser; the waitlist endpoint (a Lambda on AWS SAM, with Postgres) is not in this copy.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg { fill: #0b1517; }
+      .h1 { fill: #ffffff; font-size: 27px; font-weight: 700; }
+      .panel { fill: #0f1e21; stroke: #22393c; stroke-width: 1; }
+      .sec { fill: #63d0bf; font-size: 13px; font-weight: 700; }
+      .box { fill: #10242a; stroke: #3b5b60; stroke-width: 1; }
+      .boxd { fill: #10242a; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .t { fill: #ffffff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .s { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .ar { fill: none; stroke: #9fb6b4; stroke-width: 1.5; }
+      .ard { fill: none; stroke: #9fb6b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .al { fill: #63d0bf; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .neg { fill: #f2846c; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .start { text-anchor: start; }
+      .grp { fill: none; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .cap { fill: #a9bcbb; font-size: 12px; }
+      .hl { fill: #3a2c0e; stroke: #f2b233; stroke-width: 2; }
+      .pill { fill: #f2b233; }
+      .pt { fill: #1a1405; font-size: 12px; font-weight: 700; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6b4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="712"/>
+  <text class="h1" x="20" y="48">How the marketing site is built and served</text>
+
+  <rect class="panel" x="20" y="70" width="1060" height="622" rx="12"/>
+  <text class="sec" x="48" y="100">Build to browser: static files only, with no backend in this archived copy</text>
+
+  <!-- Column 1: sources -->
+  <g class="n">
+    <rect class="box" x="48" y="162" width="176" height="76" rx="7"/>
+    <text class="t" x="136" y="189">React app</text>
+    <text class="s" x="136" y="208">React 19, TypeScript,</text>
+    <text class="s" x="136" y="224">GSAP and Lenis (src/)</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="48" y="256" width="176" height="92" rx="7"/>
+    <text class="t" x="136" y="283">Normal-map bake</text>
+    <text class="s" x="136" y="302">dev-tools, run offline:</text>
+    <text class="s" x="136" y="318">the card face takes 1</text>
+    <text class="s" x="136" y="334">texture sample, not 5</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="48" y="366" width="176" height="92" rx="7"/>
+    <text class="t" x="136" y="393">Self-hosted fonts</text>
+    <text class="s" x="136" y="412">8 woff2 subsets, two</text>
+    <text class="s" x="136" y="428">preloaded; 2.43 s off</text>
+    <text class="s" x="136" y="444">the critical path</text>
+  </g>
+
+  <!-- Column 2: the Vite build -->
+  <text class="cap" x="280" y="132">Vite 7 build (vite.config.ts)</text>
+  <rect class="grp" x="280" y="142" width="244" height="322" rx="10"/>
+  <g class="n hlg">
+    <rect class="hl" x="296" y="172" width="212" height="156" rx="8"/>
+    <rect class="pill" x="308" y="162" width="124" height="20" rx="10"/>
+    <text class="pt" x="318" y="176">Performance work</text>
+    <text class="t" x="402" y="206">preloadDynamicChunk</text>
+    <text class="s" x="402" y="224">3D chunks start loading</text>
+    <text class="s" x="402" y="240">while the HTML parses</text>
+    <text class="t" x="402" y="268">inlineEntryCss</text>
+    <text class="s" x="402" y="286">entry stylesheet inlined:</text>
+    <text class="s" x="402" y="302">one blocking request gone</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="296" y="352" width="212" height="92" rx="7"/>
+    <text class="t" x="402" y="379">checkCspScriptHashes</text>
+    <text class="s" x="402" y="398">build-time CSP check: fails</text>
+    <text class="s" x="402" y="414">if the inline script no</text>
+    <text class="s" x="402" y="430">longer matches its hash</text>
+  </g>
+
+  <!-- Column 3: Vercel -->
+  <text class="cap" x="580" y="132">Vercel (vercel.json)</text>
+  <rect class="grp" x="580" y="142" width="192" height="260" rx="10"/>
+  <g class="n">
+    <rect class="box" x="596" y="162" width="160" height="76" rx="7"/>
+    <text class="t" x="676" y="189">Static hosting</text>
+    <text class="s" x="676" y="208">SPA routing; /assets</text>
+    <text class="s" x="676" y="224">cached for a year</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="596" y="258" width="160" height="124" rx="7"/>
+    <text class="t" x="676" y="285">Security headers</text>
+    <text class="s" x="676" y="304">CSP: own origin only;</text>
+    <text class="s" x="676" y="320">one inline script,</text>
+    <text class="s" x="676" y="336">allowed by its hash;</text>
+    <text class="s" x="676" y="352">nosniff, no framing,</text>
+    <text class="s" x="676" y="368">noindex</text>
+  </g>
+
+  <!-- Column 4: the browser -->
+  <text class="cap" x="832" y="132">In the browser</text>
+  <rect class="grp" x="832" y="142" width="220" height="392" rx="10"/>
+  <g class="n">
+    <rect class="box" x="848" y="162" width="188" height="92" rx="7"/>
+    <text class="t" x="942" y="189">index.html</text>
+    <text class="s" x="942" y="208">hero image (the LCP) is</text>
+    <text class="s" x="942" y="224">static HTML; textures</text>
+    <text class="s" x="942" y="240">and fonts preloaded</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="848" y="294" width="188" height="108" rx="7"/>
+    <text class="t" x="942" y="321">CardScene</text>
+    <text class="s" x="942" y="340">three.js, React Three</text>
+    <text class="s" x="942" y="356">Fiber; ISO ID-1 shape;</text>
+    <text class="s" x="942" y="372">tilts toward the cursor;</text>
+    <text class="s" x="942" y="388">draws only when in view</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="848" y="422" width="188" height="92" rx="7"/>
+    <text class="t" x="942" y="449">Waitlist forms</text>
+    <text class="s" x="942" y="468">archived: each submit</text>
+    <text class="s" x="942" y="484">resolves in the browser</text>
+    <text class="s" x="942" y="500">after 700 ms</text>
+  </g>
+
+  <!-- Not in this copy -->
+  <g class="n">
+    <rect class="boxd" x="848" y="592" width="188" height="76" rx="7"/>
+    <text class="t" x="942" y="619">Waitlist endpoint</text>
+    <text class="s" x="942" y="638">Lambda (AWS SAM) and</text>
+    <text class="s" x="942" y="654">Postgres: not in this copy</text>
+  </g>
+
+  <!-- Arrows -->
+  <path class="ar" d="M224 200 L280 200" marker-end="url(#ah)"/>
+  <path class="ar" d="M224 302 L280 302" marker-end="url(#ah)"/>
+  <path class="ar" d="M224 412 L280 412" marker-end="url(#ah)"/>
+
+  <path class="ar" d="M524 200 L580 200" marker-end="url(#ah)"/>
+  <text class="al" x="552" y="193">dist/</text>
+
+  <path class="ar" d="M772 208 L832 208" marker-end="url(#ah)"/>
+  <text class="al" x="802" y="201">HTTPS</text>
+
+  <path class="ar" d="M942 254 L942 294" marker-end="url(#ah)"/>
+  <text class="al start" x="950" y="278">lazy chunk</text>
+
+  <path class="ard" d="M942 514 L942 592" marker-end="url(#ah)"/>
+  <text class="neg start" x="950" y="566">nothing sent</text>
+
+  <!-- Notes -->
+  <text class="cap" x="48" y="660">Performance measured under 4x CPU throttling on Fast 4G: largest contentful paint down 14%, transfer size down 23%.</text>
+</svg>

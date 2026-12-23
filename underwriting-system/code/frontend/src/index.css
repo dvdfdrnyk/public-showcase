@@ -1,0 +1,420 @@
+/*
+  23 STREET design tokens + primitives — Standard Underwriting System.
+  Source of truth: the "23 STREET Design System V2" design handoff
+  (_ds/.../colors_and_type.css + the Standard Underwriting System.html <style> block).
+  If a color is not here, it does not exist. No #FFFFFF, no pure black.
+  error/positive/warning are for their sole permitted uses only.
+  Tokens are also mirrored as Tailwind colors in tailwind.config.ts.
+
+  Fonts are vendored locally (public/fonts) — no external CDN. The "23 STREET"
+  wordmark is rendered from SVG (Wordmark.tsx), never typeset, so Scheherazade
+  New / Zen Antique are intentionally not loaded in-app.
+*/
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-VariableFont.ttf") format("truetype-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/Inter-Italic-VariableFont.ttf") format("truetype-variations");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/PlayfairDisplay-VariableFont.ttf") format("truetype-variations");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/PlayfairDisplay-Italic-VariableFont.ttf") format("truetype-variations");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* ── Brand palette — backgrounds ─────────────────────── */
+  --midnight: #121212; /* page background */
+  --charcoal: #232323; /* cards, elevated surfaces, table headers */
+  --ash: #2e2e2e; /* borders on cards, inputs, row separators */
+  --smoke: #383838; /* structural borders: sidebar edge, header rule */
+
+  /* ── Brand palette — text ────────────────────────────── */
+  --ivory: #efece7; /* primary text, headline figures */
+  --silver: #dedede; /* secondary text */
+  --stone: #a39c8f; /* tertiary text, labels, metadata */
+
+  /* ── Sanctioned accents — STATE ONLY ─────────────────── */
+  --error: #f87171; /* failed reconciliation, declined, destructive */
+  --positive: #5fb682; /* passed reconciliation, approved, funded */
+  --warning: #d9a55b; /* flagged for attention */
+
+  /* ── Layout constants ────────────────────────────────── */
+  --row-h: 44px;
+
+  /* ── Type roles ──────────────────────────────────────── */
+  --font-display: "Playfair Display", Georgia, serif; /* H1 / display / stats */
+  --font-ui: "Inter", sans-serif; /* nav / labels / tags / structural UI */
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif; /* body prose */
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  /* The app is a fixed 100vh shell that scrolls INSIDE #app-main; the document itself must never
+     scroll. This guard stops any stray absolutely-positioned descendant from stretching the document
+     and producing a bottom overscroll (the FileUpload hidden input was one such case, now contained). */
+  html,
+  body {
+    overflow: hidden;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--midnight);
+    color: var(--ivory);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: var(--smoke);
+    color: var(--ivory);
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--midnight);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--ash);
+    border-radius: 0;
+    border: 2px solid var(--midnight);
+  }
+}
+
+/* ── Type roles ─────────────────────────────────────────── */
+.font-display {
+  font-family: var(--font-display);
+}
+.screen-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  letter-spacing: 0.02em;
+  color: var(--ivory);
+  line-height: 1.1;
+  margin: 0;
+}
+.stat-figure {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 38px;
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.eyebrow {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--stone);
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Tables ─────────────────────────────────────────────── */
+table.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+table.tbl thead th {
+  background: var(--charcoal);
+  color: var(--stone);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-align: left;
+  padding: 0 16px;
+  height: 40px;
+  white-space: nowrap;
+}
+table.tbl tbody td {
+  border-top: 1px solid var(--ash);
+  color: var(--silver);
+  padding: 0 16px;
+  height: var(--row-h);
+  white-space: nowrap;
+}
+table.tbl tbody tr {
+  transition: background-color 300ms;
+}
+table.tbl tbody tr:hover {
+  background: var(--charcoal);
+}
+table.tbl tbody tr.no-hover:hover {
+  background: transparent;
+}
+table.tbl.tight thead th,
+table.tbl.tight tbody td {
+  padding: 0 10px;
+}
+table.tbl.tight thead th:first-child,
+table.tbl.tight tbody td:first-child {
+  padding-left: 16px;
+}
+table.tbl.tight thead th:last-child,
+table.tbl.tight tbody td:last-child {
+  padding-right: 16px;
+}
+table.tbl.colfixed {
+  table-layout: fixed;
+}
+table.tbl.colfixed td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Buttons ────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 11px 22px;
+  border-radius: 2px;
+  background: transparent;
+  border: 1px solid var(--ivory);
+  color: var(--ivory);
+  cursor: pointer;
+  transition: background-color 300ms, color 300ms, border-color 300ms;
+}
+.btn:hover {
+  background: var(--ivory);
+  color: var(--midnight);
+}
+.btn.secondary {
+  border-color: var(--ash);
+  color: var(--silver);
+}
+.btn.secondary:hover {
+  background: transparent;
+  border-color: var(--silver);
+  color: var(--ivory);
+}
+.btn:disabled,
+.btn:disabled:hover {
+  border-color: var(--ash);
+  color: var(--stone);
+  background: transparent;
+  cursor: not-allowed;
+}
+.btn.small {
+  padding: 7px 14px;
+}
+
+/* ── Chips ──────────────────────────────────────────────── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid var(--ash);
+  background: transparent;
+  color: var(--stone);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 12px;
+  white-space: nowrap;
+}
+
+/* ── Forms ──────────────────────────────────────────────── */
+.input {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--ash);
+  border-radius: 2px;
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 300ms;
+}
+.input::placeholder {
+  color: var(--stone);
+}
+.input:focus {
+  border-color: var(--silver);
+}
+.input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--ash);
+  border-radius: 2px;
+  padding: 0 12px;
+  transition: border-color 300ms;
+}
+.input-group:focus-within {
+  border-color: var(--silver);
+}
+.input-group input {
+  border: none;
+  background: none;
+  outline: none;
+  min-width: 0;
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  padding: 10px 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.input-group input::placeholder {
+  color: var(--stone);
+}
+.input-group .affix {
+  color: var(--stone);
+  font-size: 12px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.field-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--stone);
+  margin-bottom: 8px;
+}
+
+/* ── Sidebar nav ────────────────────────────────────────── */
+.nav-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--stone);
+  padding: 10px 24px 10px 22px;
+  border-left: 2px solid transparent;
+  text-align: left;
+  transition: color 300ms, border-color 300ms;
+}
+.nav-item:hover {
+  color: var(--silver);
+}
+.nav-item.active {
+  color: var(--ivory);
+  border-left-color: var(--ivory);
+}
+
+.account-signout {
+  margin-top: 12px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--stone);
+  text-align: left;
+  transition: color 300ms;
+}
+.account-signout:hover {
+  color: var(--silver);
+}
+
+.link-quiet {
+  color: var(--silver);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--smoke);
+  cursor: pointer;
+  background: none;
+  border: none;
+  font: inherit;
+  padding: 0;
+  transition: color 300ms;
+}
+.link-quiet:hover {
+  color: var(--ivory);
+}
+
+.expand-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stone);
+  transition: color 300ms;
+}
+.expand-toggle:hover {
+  color: var(--silver);
+}
+
+/* Indeterminate loading spinner (e.g. a statement parsing). Colors are tokens; size is set inline. */
+@keyframes sus-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ash);
+  border-top-color: var(--silver);
+  border-radius: 50%;
+  animation: sus-spin 0.7s linear infinite;
+}

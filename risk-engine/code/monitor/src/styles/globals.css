@@ -1,0 +1,71 @@
+/* Base reset, body, scrollbar, dividers, color helpers, utility text classes.
+   Beta 6 source: lines 28-31, 295-304, 233 (color helpers). */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 12px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main { flex: 1; }
+
+/* Scrollbar (WebKit) */
+::-webkit-scrollbar       { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* Misc utilities */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: .7rem 0;
+}
+
+.info-note {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-style: italic;
+  color: var(--faint);
+  line-height: 1.65;
+  margin-top: .35rem;
+}
+
+.err-box {
+  background: rgba(220,38,38,.08);
+  border: 1px solid rgba(220,38,38,.3);
+  border-radius: 3px;
+  padding: .4rem .7rem;
+  color: #fca5a5;
+  font-size: 11px;
+  display: none;
+  margin-top: .4rem;
+}
+
+.pv-row { display: flex; justify-content: space-between; align-items: baseline; padding: .08rem 0; }
+.pv-label {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--faint);
+}
+.pv-value { font-size: 15px; font-weight: 700; color: #fff; }
+
+/* Color helpers (line 233) */
+.c-grn   { color: #4ade80; }
+.c-red   { color: #f87171; }
+.c-amb   { color: var(--amb); }
+.c-muted {
+  color: var(--muted);
+  font-style: italic;
+  font-family: var(--serif);
+  font-size: 10px;
+}

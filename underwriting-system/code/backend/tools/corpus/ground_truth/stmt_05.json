@@ -1,0 +1,76 @@
+{
+  "id": "stmt_05",
+  "business": "Umbrella Demo LLC",
+  "account": "****6874",
+  "period": "12/01/2025 - 12/28/2025",
+  "opening_balance": 75683.77,
+  "closing_balance": 82125.64,
+  "transactions": [
+    {
+      "date": "12/01/2025",
+      "description": "TRANSFER FROM SAVINGS",
+      "amount": -6994.83,
+      "balance": 68688.94
+    },
+    {
+      "date": "12/03/2025",
+      "description": "WIRE TRANSFER OUT",
+      "amount": -1063.19,
+      "balance": 67625.75
+    },
+    {
+      "date": "12/05/2025",
+      "description": "POS PURCHASE STORE 88",
+      "amount": 4916.66,
+      "balance": 72542.41
+    },
+    {
+      "date": "12/07/2025",
+      "description": "INTEREST PAID",
+      "amount": -1989.73,
+      "balance": 70552.68
+    },
+    {
+      "date": "12/10/2025",
+      "description": "WIRE TRANSFER OUT",
+      "amount": -6869.23,
+      "balance": 63683.45
+    },
+    {
+      "date": "12/12/2025",
+      "description": "WIRE TRANSFER OUT",
+      "amount": 1233.56,
+      "balance": 64917.01
+    },
+    {
+      "date": "12/13/2025",
+      "description": "DEPOSIT BRANCH 07",
+      "amount": 6973.66,
+      "balance": 71890.67
+    },
+    {
+      "date": "12/15/2025",
+      "description": "WIRE TRANSFER OUT",
+      "amount": 2639.28,
+      "balance": 74529.95
+    },
+    {
+      "date": "12/17/2025",
+      "description": "WIRE TRANSFER OUT",
+      "amount": 8471.74,
+      "balance": 83001.69
+    },
+    {
+      "date": "12/20/2025",
+      "description": "ACH DEBIT UTILITIES",
+      "amount": -243.05,
+      "balance": 82758.64
+    },
+    {
+      "date": "12/21/2025",
+      "description": "ACH DEBIT UTILITIES",
+      "amount": -633.0,
+      "balance": 82125.64
+    }
+  ]
+}

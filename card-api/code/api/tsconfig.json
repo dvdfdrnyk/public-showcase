@@ -1,0 +1,40 @@
+// risk-core lives in the repo's top-level risk-core/ folder; build it first.
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "lib": [
+      "ES2022"
+    ],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "paths": {
+      "@23-street/risk-core/compute/*": [
+        "../../../risk-core/code/dist/compute/*"
+      ],
+      "@23-street/risk-core/math/*": [
+        "../../../risk-core/code/dist/math/*"
+      ],
+      "@23-street/risk-core/eligibility/*": [
+        "../../../risk-core/code/dist/eligibility/*"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

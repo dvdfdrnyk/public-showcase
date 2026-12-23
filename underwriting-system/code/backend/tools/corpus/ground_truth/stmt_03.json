@@ -1,0 +1,70 @@
+{
+  "id": "stmt_03",
+  "business": "Initech Mock Inc",
+  "account": "****9916",
+  "period": "03/01/2025 - 03/28/2025",
+  "opening_balance": 32746.64,
+  "closing_balance": 24175.55,
+  "transactions": [
+    {
+      "date": "03/02/2025",
+      "description": "REFUND MERCHANT",
+      "amount": 5248.63,
+      "balance": 37995.27
+    },
+    {
+      "date": "03/04/2025",
+      "description": "ACH DEBIT UTILITIES",
+      "amount": -4979.52,
+      "balance": 33015.75
+    },
+    {
+      "date": "03/06/2025",
+      "description": "SERVICE FEE",
+      "amount": -7536.33,
+      "balance": 25479.42
+    },
+    {
+      "date": "03/07/2025",
+      "description": "DEPOSIT BRANCH 07",
+      "amount": 5732.0,
+      "balance": 31211.42
+    },
+    {
+      "date": "03/10/2025",
+      "description": "INTEREST PAID",
+      "amount": 185.56,
+      "balance": 31396.98
+    },
+    {
+      "date": "03/11/2025",
+      "description": "PAYROLL RUN",
+      "amount": 432.96,
+      "balance": 31829.94
+    },
+    {
+      "date": "03/14/2025",
+      "description": "TRANSFER FROM SAVINGS",
+      "amount": 5373.01,
+      "balance": 37202.95
+    },
+    {
+      "date": "03/16/2025",
+      "description": "INTEREST PAID",
+      "amount": -7103.57,
+      "balance": 30099.38
+    },
+    {
+      "date": "03/18/2025",
+      "description": "WIRE TRANSFER OUT",
+      "amount": -7915.86,
+      "balance": 22183.52
+    },
+    {
+      "date": "03/19/2025",
+      "description": "TRANSFER FROM SAVINGS",
+      "amount": 1992.03,
+      "balance": 24175.55
+    }
+  ]
+}

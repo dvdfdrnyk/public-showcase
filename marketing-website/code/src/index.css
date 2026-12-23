@@ -1,0 +1,274 @@
+/* ── Self-hosted webfonts (C1 + D2) ─────────────────────────────────────────
+   Replaces the fonts.googleapis.com / fonts.gstatic.com critical-path chain
+   entirely. Browser fetches only the subsets matching the page's content
+   (per unicode-range). Hero-critical variants (Playfair italic 400 latin,
+   Inter latin) are preloaded in index.html.
+
+   Variants kept:
+     • Playfair Display 400 — italic + regular, latin + latin-ext
+     • Inter — variable axis 100..900, latin + latin-ext (one woff2 per
+       subset covers all weights; Google Fonts ships it as a variable font)
+     • Zen Antique 400 — latin + latin-ext (Disclosures page only)
+
+   Variants dropped:
+     • Playfair 500 (regular + italic) — never instantiated
+     • Scheherazade New — never instantiated
+     • Cyrillic / vietnamese / greek subsets — English-only site
+   ──────────────────────────────────────────────────────────────────────── */
+
+/* ── Playfair Display italic 400 ─────────────────────────────────────────── */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/playfair-display-italic-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/playfair-display-italic-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ── Playfair Display regular 400 ────────────────────────────────────────── */
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/playfair-display-regular-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/playfair-display-regular-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ── Inter (variable, all weights from one woff2 per subset) ─────────────── */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ── Zen Antique 400 (Disclosures page only) ─────────────────────────────── */
+@font-face {
+  font-family: 'Zen Antique';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/zen-antique-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Zen Antique';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/zen-antique-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Brand palette — canonical, per visual_identity.md */
+  --midnight: #121212;
+  --charcoal: #232323;
+  --ash: #2e2e2e;
+  --smoke: #383838;
+  --ivory: #efece7;
+  --silver: #dedede;
+  --stone: #a39c8f;
+  /* Sanctioned accent colors */
+  --error: #f87171;
+  --positive: #5fb682;
+  /* Illustration-only — physical card surface (SVG / mockups) */
+  --card-surface: #1a1a1a;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  /* scroll-behavior: smooth removed — conflicts with GSAP ScrollTrigger position measurements */
+  /* overflow-x: clip prevents the horizontal scrollbar caused by the body min-width (375px)
+     on narrow viewports. Unlike overflow-x: hidden, clip does NOT create a scroll container,
+     so position:sticky descendants work correctly throughout the page. */
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--midnight);
+  color: var(--ivory);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* overflow-x: clip instead of hidden — hidden coerces overflow-y to auto per CSS spec,
+     making body the scroll container and breaking position:sticky for all descendants. */
+  overflow-x: clip;
+  /* Prevent layout collapse at extreme zoom levels — below this width the page
+     scrolls horizontally rather than reflowing into a broken layout. */
+  min-width: 375px;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Noise overlay */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+/* CTA Button — dark fill at rest, Ivory fill on hover */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: var(--charcoal);
+  border: 1px solid var(--ivory);
+  color: var(--ivory);
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 14px 32px;
+  cursor: pointer;
+  border-radius: 0;
+  transition:
+    color 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ivory);
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.btn-primary:hover {
+  color: var(--midnight);
+  /* transform: scale(1.03); */
+}
+
+.btn-primary:hover::before {
+  opacity: 1;
+}
+
+.btn-primary span {
+  position: relative;
+  z-index: 1;
+}
+
+/* Protocol sticky stacking */
+/* 100svh (smallest viewport height) — stable across iOS URL-bar toggles.
+   100vh/100dvh resize when chrome appears/disappears, yanking the sticky
+   card's height mid-scroll. */
+.protocol-card {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  transform-origin: top center;
+  will-change: transform, filter, opacity;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 3px;
+}
+::-webkit-scrollbar-track {
+  background: var(--midnight);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ash);
+}
+
+/* ── Shared page utilities (ported from an earlier version of the site) ────── */
+
+@layer components {
+  .editorial-container {
+    @apply max-w-4xl mx-auto px-6 lg:px-8;
+  }
+
+  .editorial-container-wide {
+    @apply max-w-6xl mx-auto px-6 lg:px-8;
+  }
+
+  /*
+   * PERFORMANCE NOTE — fading lines and vignettes
+   * ─────────────────────────────────────────────
+   * DO NOT use Tailwind gradient utilities (bg-gradient-to-* from-transparent ...)
+   * for decorative fading elements. CSS `transparent` is rgba(0,0,0,0), which
+   * forces color interpolation through black and triggers per-frame rasterisation
+   * when the element is inside an animated parent (GSAP opacity tweens, etc.).
+   *
+   * CORRECT PATTERN — solid background + mask-image (GPU compositor, no repaint):
+   *
+   *   Horizontal fade:  bg-{color}  +  mask-image: linear-gradient(to right, transparent, black, transparent)
+   *   Vertical fade:    bg-{color}  +  mask-image: linear-gradient(to bottom, transparent, black, transparent)
+   *   Vignette:         bg-{color}  +  mask-image: linear-gradient(to top, black 0%, transparent 50%)
+   *
+   * Always include both -webkit-mask-image (Safari) and mask-image.
+   */
+
+  /* Horizontal rule — fades in from center */
+  .section-divider {
+    @apply w-full h-px bg-smoke;
+    -webkit-mask-image: linear-gradient(to right, transparent, black, transparent);
+    mask-image: linear-gradient(to right, transparent, black, transparent);
+  }
+
+  .min-button-width {
+    min-width: 160px;
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fadeIn 1s ease-out forwards;
+  }
+
+  .animate-fast-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+}

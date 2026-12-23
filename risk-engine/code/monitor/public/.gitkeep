@@ -1,0 +1,1 @@
+# Static assets served at site root (e.g. favicons). Vite copies this dir verbatim into dist/.

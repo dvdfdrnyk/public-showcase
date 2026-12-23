@@ -1,0 +1,413 @@
+# Smoke test: every project's start script runs and serves on macOS, Linux and Windows.
+# Page checks pipe curl into grep without -q: grep -q exits on the first match, and under
+# pipefail curl then fails writing the rest of the page (exit 23).
+name: smoke
+
+on:
+  push:
+  workflow_dispatch:
+
+# Several sessions push in a row: a newer push cancels the older run still in progress, so the
+# macOS runner queue only holds the latest commit's jobs.
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  marketing-website:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: marketing-website/code
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Build (type-check and bundle)
+        run: npm ci && npm run build
+
+      - name: start.sh serves the site
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          ./start.sh > start.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf http://localhost:5173/ | grep 'id="root"' >/dev/null; then echo "served"; exit 0; fi
+            sleep 2
+          done
+          cat start.log; exit 1
+
+      - name: start.cmd serves the site
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process -FilePath cmd.exe -ArgumentList '/c', '.\start.cmd' -WorkingDirectory (Get-Location).Path -NoNewWindow -RedirectStandardOutput start.log -RedirectStandardError start.err
+          for ($i = 0; $i -lt 90; $i++) {
+            try {
+              $r = Invoke-WebRequest http://localhost:5173/ -UseBasicParsing
+              if ($r.Content -match 'id="root"') { "served"; exit 0 }
+            } catch {}
+            Start-Sleep 2
+          }
+          Get-Content start.log, start.err; exit 1
+
+  # risk-core: the start script installs, runs the tests and the sample demo.
+  risk-core:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: risk-core/code
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: start.sh runs tests and demo
+        if: runner.os != 'Windows'
+        shell: bash
+        run: ./start.sh
+      - name: start.cmd runs tests and demo
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call start.cmd
+
+  # Card API: Docker, so Linux only (GitHub's macOS runners have no Docker).
+  card-api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: card-api/code
+    steps:
+      - uses: actions/checkout@v5
+      - name: start.sh brings up the stack and seeds it
+        shell: bash
+        run: |
+          ./start.sh > start.log 2>&1 &
+          for i in $(seq 1 150); do
+            if grep -q "Demo data ready" start.log; then echo "seeded"; break; fi
+            if grep -q "exited with code [1-9]" start.log; then cat start.log; exit 1; fi
+            sleep 3
+          done
+          grep -q "Demo data ready" start.log || { cat start.log; exit 1; }
+          curl -sf http://localhost:8080/health
+      - name: Walkthrough
+        run: docker compose exec -T api node scripts/walkthrough.mjs
+      - name: Full test suite against Postgres
+        run: docker compose run --rm -T api sh -c "npx prisma migrate deploy && npx jest --forceExit"
+      - name: Stop
+        if: always()
+        run: docker compose down
+
+  # Card app, full stack: Docker, so Linux only.
+  card-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: card-app/code
+    steps:
+      - uses: actions/checkout@v5
+      - name: start.sh serves the app on the seeded API
+        shell: bash
+        run: |
+          ./start.sh > start.log 2>&1 &
+          for i in $(seq 1 150); do
+            if curl -sf http://localhost:5173/ | grep 'id="root"' >/dev/null; then echo "served"; break; fi
+            sleep 3
+          done
+          curl -sf http://localhost:5173/ | grep 'id="root"' >/dev/null || { cat start.log; exit 1; }
+          grep -q "Demo data ready" start.log || { cat start.log; exit 1; }
+          curl -sf -H "Authorization: Bearer demo-token-eligible-med" http://localhost:8080/portfolio/summary
+      - name: Stop
+        if: always()
+        run: docker compose down
+
+  # Card app, sample-data mode: Node only, on every OS.
+  card-app-sample:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: card-app/code/frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Type-check, lint, test and build
+        run: npm ci && npm run typecheck && npm run lint && npm test && npm run build
+
+  # Risk engine monitor, full stack: Docker, so Linux only.
+  risk-engine:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: risk-engine/code
+    steps:
+      - uses: actions/checkout@v5
+      - name: start.sh serves the monitor on the seeded API
+        shell: bash
+        run: |
+          ./start.sh > start.log 2>&1 &
+          for i in $(seq 1 150); do
+            if curl -sf http://localhost:8000/ | grep 'id="root"' >/dev/null; then echo "served"; break; fi
+            sleep 3
+          done
+          curl -sf http://localhost:8000/ | grep 'id="root"' >/dev/null || { cat start.log; exit 1; }
+          grep -q "Demo data ready" start.log || { cat start.log; exit 1; }
+          curl -sf -H "Authorization: Bearer demo-token-devops" http://localhost:8080/dev/roster
+      - name: Stop
+        if: always()
+        run: docker compose down
+
+  # Risk engine monitor's unit tests: Node only, on every OS.
+  risk-engine-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: risk-engine/code/monitor
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Tests and build
+        run: npm ci && npm test && npm run build
+
+  # B2B API: Docker, so Linux only. The stack, the guided tour, then the full
+  # backend suite on its own Postgres and the dashboard's tests.
+  b2b-api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: b2b-api/code
+    steps:
+      - uses: actions/checkout@v5
+      - name: start.sh brings up the stack, seeds it and serves the dashboard
+        shell: bash
+        run: |
+          ./start.sh > start.log 2>&1 &
+          for i in $(seq 1 150); do
+            if curl -sf http://localhost:5180/ | grep 'id="root"' >/dev/null; then echo "served"; break; fi
+            if grep -q "exited with code [1-9]" start.log; then cat start.log; exit 1; fi
+            sleep 3
+          done
+          curl -sf http://localhost:5180/ | grep 'id="root"' >/dev/null || { cat start.log; exit 1; }
+          grep -q "Demo data ready" start.log || { cat start.log; exit 1; }
+          curl -sf http://localhost:5180/dev/roster | grep '"subscriptionTier":"full"' >/dev/null
+          curl -sf http://localhost:5180/docs-json | grep '"openapi"' >/dev/null
+      - name: Guided tour (checks each step's result)
+        run: docker compose exec -T backend node scripts/walkthrough.mjs
+      - name: Full backend test suite against Postgres
+        run: docker compose --profile test run --build --rm -T tests
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Dashboard tests and build
+        working-directory: b2b-api/code/frontend
+        run: npm ci && npm test && npm run build
+      - name: Stop
+        if: always()
+        run: docker compose --profile test down
+
+  # Underwriting system: the frontend's build and tests on every OS, then (Linux only, since the
+  # suites need Docker for Postgres) the API's unit and end-to-end tests and the worker's tests,
+  # then the start script serves the sample-data app.
+  underwriting-system:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: underwriting-system/code
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Build (type-check and bundle)
+        working-directory: underwriting-system/code/frontend
+        run: npx --yes pnpm@10.7.1 install --frozen-lockfile && npx --yes pnpm@10.7.1 run build
+
+      - name: Frontend tests
+        working-directory: underwriting-system/code/frontend
+        run: npx --yes pnpm@10.7.1 exec vitest run
+
+      - name: Postgres for the API and worker tests
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          docker run -d --name uw-test-db -p 5434:5432 \
+            -e POSTGRES_DB=sus -e POSTGRES_USER=sus -e POSTGRES_PASSWORD=sus postgres:16
+          for i in $(seq 1 60); do
+            docker exec uw-test-db pg_isready -h 127.0.0.1 -U sus -d sus && exit 0
+            sleep 2
+          done
+          docker logs uw-test-db; exit 1
+
+      - uses: actions/setup-python@v5
+        if: runner.os == 'Linux'
+        with:
+          python-version: '3.11'
+
+      # The worker's environment in code/backend/.venv. The API's application-upload test also
+      # runs the worker's application parser from it, so it comes before the API tests. The
+      # tests never load the optional OCR stack (docling, EasyOCR, torch with CUDA, about 3 GB
+      # on Linux), so it is pruned from the locked install; the real-parser tests that need it
+      # stay opt-in (-m integration), as in the project's pytest settings.
+      - name: Worker environment
+        if: runner.os == 'Linux'
+        working-directory: underwriting-system/code/backend
+        run: |
+          pip install uv
+          uv export --frozen --prune docling -o "$RUNNER_TEMP/worker-requirements.txt"
+          uv venv --python 3.11
+          uv pip install -r "$RUNNER_TEMP/worker-requirements.txt"
+
+      # The API applies the migrations (Prisma owns the schema), so it runs before the worker.
+      - name: API unit and end-to-end tests
+        if: runner.os == 'Linux'
+        working-directory: underwriting-system/code/api
+        env:
+          SUS_DATABASE_URL: postgresql://sus:sus@localhost:5434/sus
+        run: |
+          npx --yes pnpm@10.7.1 install --frozen-lockfile
+          npx --yes pnpm@10.7.1 test
+          npx --yes pnpm@10.7.1 exec prisma migrate deploy
+          npx --yes pnpm@10.7.1 test:e2e
+
+      - name: Worker tests
+        if: runner.os == 'Linux'
+        working-directory: underwriting-system/code/backend
+        env:
+          SUS_DATABASE_URL: postgresql://sus:sus@localhost:5434/sus
+        run: .venv/bin/python -m pytest
+
+      - name: start.sh serves the app
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          ./start.sh > start.log 2>&1 &
+          for i in $(seq 1 90); do
+            if curl -sf http://localhost:5190/ | grep 'id="root"' >/dev/null; then echo "served"; exit 0; fi
+            sleep 2
+          done
+          cat start.log; exit 1
+
+      - name: start.cmd serves the app
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process -FilePath cmd.exe -ArgumentList '/c', '.\start.cmd' -WorkingDirectory (Get-Location).Path -NoNewWindow -RedirectStandardOutput start.log -RedirectStandardError start.err
+          for ($i = 0; $i -lt 90; $i++) {
+            try {
+              $r = Invoke-WebRequest http://localhost:5190/ -UseBasicParsing
+              if ($r.Content -match 'id="root"') { "served"; exit 0 }
+            } catch {}
+            Start-Sleep 2
+          }
+          Get-Content start.log, start.err; exit 1
+
+  teamsync:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: teamsync/code
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      # The unit tests (Vitest, with an in-memory MongoDB for the route tests), using the same
+      # pnpm install the start scripts run. Linux only for now: on Windows a test worker
+      # sometimes exits with a native crash while an in-memory MongoDB is running.
+      - name: Unit tests
+        if: runner.os == 'Linux'
+        run: npx --yes pnpm@11.4.0 install --frozen-lockfile && npx --yes pnpm@11.4.0 run test:run
+
+      - name: start.sh serves the demo
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          ./start.sh > start.log 2>&1 &
+          for i in $(seq 1 450); do
+            curl -sf http://localhost:3000/login | grep 'Access code' >/dev/null && break
+            sleep 2
+          done
+          curl -sf http://localhost:3000/login | grep 'Access code' >/dev/null || { cat start.log; exit 1; }
+          # The demo prints the one access code it made for this run.
+          code=$(grep -o 'sign in with access code [A-Z0-9-]*' start.log | awk '{print $NF}')
+          test -n "$code" || { cat start.log; exit 1; }
+          h=(-H 'content-type: application/json' -H 'origin: http://localhost:3000' -H 'sec-fetch-site: same-origin')
+          test "$(curl -s "${h[@]}" -d '{"code":"WRNG-CODE"}' -o /dev/null -w '%{http_code}' http://localhost:3000/api/auth/code)" = 401
+          test "$(curl -s "${h[@]}" -d "{\"code\":\"$code\"}" -o /dev/null -w '%{http_code}' http://localhost:3000/api/auth/code)" = 200
+          test "$(curl -s -c jar "${h[@]}" -d "{\"code\":\"$code\",\"confirm\":true}" -o /dev/null -w '%{http_code}' http://localhost:3000/api/auth/code)" = 200
+          curl -sf -b jar http://localhost:3000/projects | grep 'Harbor Mobile 2.0' >/dev/null
+          test "$(curl -s -b jar -o /dev/null -w '%{http_code}' http://localhost:3000/api/admin/demo-access)" = 404
+
+      - name: start.cmd serves the demo
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process -FilePath cmd.exe -ArgumentList '/c', '.\start.cmd' -WorkingDirectory (Get-Location).Path -NoNewWindow -RedirectStandardOutput start.log -RedirectStandardError start.err
+          for ($i = 0; $i -lt 450; $i++) {
+            try {
+              $r = Invoke-WebRequest http://localhost:3000/login -UseBasicParsing
+              if ($r.Content -match 'Access code') { "served"; exit 0 }
+            } catch {}
+            Start-Sleep 2
+          }
+          Get-Content start.log, start.err; exit 1
+
+  # Cloud platform: the start script runs the CDK tests and synthesizes all 16 stacks with no AWS
+  # credentials (the runners have none), so it runs on every OS.
+  cloud-platform:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: cloud-platform/code
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: start.sh runs tests and synthesizes every stack
+        if: runner.os != 'Windows'
+        shell: bash
+        run: ./start.sh
+      - name: start.cmd runs tests and synthesizes every stack
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call start.cmd
+      - name: Kustomize overlays render
+        if: runner.os == 'Linux'
+        run: kubectl kustomize k8s/overlays/staging > /dev/null && kubectl kustomize k8s/overlays/production > /dev/null

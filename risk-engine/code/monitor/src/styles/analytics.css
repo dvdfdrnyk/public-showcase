@@ -1,0 +1,70 @@
+/* Analytics tab — SBLOC utilization card + call gauge.
+   (analytics-pills live in controls.css, conc-grid/cell in cards.css, sens-table in tables.css.)
+   Beta 6 source: lines 1056-1071. */
+
+/* ── SBLOC UTILIZATION CARD ──────────────────────────────── */
+.sbloc-util-inputs { display: flex; flex-direction: column; gap: .5rem; }
+.util-input-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.util-input-lbl {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.util-outputs {
+  margin-top: .9rem;
+  border-top: 1px solid var(--border);
+  padding-top: .7rem;
+}
+.util-section-hd {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--faint);
+  margin: .6rem 0 .35rem;
+}
+.util-section-hd:first-child { margin-top: 0; }
+.util-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: .22rem 0;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+.util-val { font-size: 12px; font-weight: 700; color: #fff; }
+
+/* ── MARGIN CALL GAUGE ───────────────────────────────────── */
+.call-gauge-wrap   { margin-top: .75rem; }
+.call-gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: .25rem;
+}
+.gauge-lbl-left,
+.gauge-lbl-right {
+  font-family: var(--serif);
+  font-size: 9px;
+  color: var(--muted);
+}
+.call-gauge-track {
+  height: 8px;
+  background: rgba(255,255,255,.08);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.call-gauge-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width .3s ease, background .3s ease;
+}

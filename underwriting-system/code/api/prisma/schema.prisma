@@ -1,0 +1,459 @@
+// Phase 10 Standard Underwriting System (SUS) — Prisma schema.
+//
+// Prisma is the SINGLE SOURCE OF DDL TRUTH for SUS (D-08). The Python parse-worker
+// reads/writes these SAME tables via hand-kept SQLAlchemy 2.0 models (backend/app/db/models.py)
+// and NEVER runs migrations; prisma-client-py is deprecated (RESEARCH Pitfall 5) — the
+// cross-language sync is enforced by a schema-drift test (backend/tests/test_schema_drift.py).
+//
+// HARD INVARIANTS encoded below:
+//   - snake_case @@map on every model + @map on every renamed column. The worker's
+//     SQLAlchemy __tablename__ must match these @@map names exactly (drift test).
+//   - Tenant scoping = a plain `orgId String @map("org_id")` column on EVERY tenant-owned
+//     table + @@index([orgId]); the structural precondition for the query-layer isolation
+//     proven by the two-org seed test (req 1, T-10-05). RLS is Phase 11.
+//   - AuditEvent is append-only by convention (no update/delete in code) and carries NO FK
+//     to the actor (plain actorId String column) so a user delete never cascades the log
+//     (req 3, T-10-07).
+//   - ParseJob is the DB-backed queue (D-07): status @default("queued"), visibleAt/workerId/
+//     attempts for the FOR UPDATE SKIP LOCKED claim + visibility-timeout reclaim (RESEARCH Pattern 1).
+//   - Opaque @default(uuid()) ids (non-enumerable); createdAt/updatedAt where mutable.
+//   - FunderSignature is seeded test-only (testOnly @default(true)) and MUST NOT carry to Ph11 (D-15/D-23).
+
+// Prisma 7: driverAdapters is built-in (the preview flag was removed), and the
+// datasource `url` moved to prisma.config.ts (the PrismaPg adapter supplies the
+// runtime connection; Migrate reads the URL from prisma.config.ts). The Docker
+// (linux-musl) target is kept on the generator.
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Org — the TENANT root. Every tenant-owned row carries this org's id in an org_id column.
+model Org {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("org")
+}
+
+// User — an org member (rep | admin, req 2). passwordHash at rest; email unique.
+// deactivatedAt is the team-admin deactivation flag (10-18, T-10-75): a non-null
+// value means login is REJECTED (the auth check rejects a deactivated user). A
+// deactivation never deletes the row (the audit trail + history stay intact).
+model User {
+  id            String    @id @default(uuid())
+  orgId         String    @map("org_id")
+  email         String    @unique
+  passwordHash  String    @map("password_hash")
+  role          String // rep | admin
+  deactivatedAt DateTime? @map("deactivated_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([orgId])
+  @@map("app_user")
+}
+
+// OrgSetting — per-org configuration (10-18, feature-list section 11). ONE row per
+// org. retentionDays is the retention-policy CONFIGURATION the admin sets (display +
+// store); the retention/deletion ENFORCEMENT JOB is explicitly Phase 11 (T-10-76 —
+// this row is the stored setting only, nothing reads it to delete data in Phase 10).
+// sending-identity + plan/usage are DISPLAY-only for this wave (derived/static), so
+// they need no stored columns yet (Stripe billing is P2, out of scope).
+model OrgSetting {
+  id            String   @id @default(uuid())
+  orgId         String   @unique @map("org_id")
+  retentionDays Int      @default(365) @map("retention_days")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("org_setting")
+}
+
+// AuditEvent — APPEND-ONLY access/action log (req 3, T-10-07). actorId is a PLAIN String
+// column with NO FK relation to User, so a user delete never cascades the log.
+model AuditEvent {
+  id         String   @id @default(uuid())
+  actorId    String   @map("actor_id")
+  action     String
+  targetType String   @map("target_type")
+  targetId   String   @map("target_id")
+  orgId      String   @map("org_id")
+  timestamp  DateTime @default(now())
+
+  @@index([orgId])
+  @@map("audit_event")
+}
+
+// Deal — the merchant submission (req 1/4). merchantInfo holds the merchant/business blob;
+// consentArtifactId backs the consent hard-gate (req 4). status drives the pipeline UI.
+model Deal {
+  id                   String   @id @default(uuid())
+  orgId                String   @map("org_id")
+  legalName            String   @map("legal_name")
+  dba                  String?
+  ein                  String?
+  naics                String?
+  state                String?
+  timeInBusinessMonths Int?     @map("time_in_business_months")
+  entityType           String?  @map("entity_type")
+  merchantInfo         Json     @map("merchant_info")
+  // recordDetails — the EDITABLE merchant record beyond the scalar identity columns (the Merchant
+  // Profile editing feature). Holds { owners: [{firstName,lastName,email,phone,ownershipPct}],
+  // business: {industryName, businessStartDate, businessAddress, secondaryAddress, city, zip,
+  // requestedAmount, useOfFunds} }. Multiple owners ride as a JSON array (no separate DealOwner
+  // table — keeps the schema-drift model count at 21 and needs no worker-side SQLAlchemy mirror).
+  // SENSITIVE owner identity fields (SSN, date of birth, home address) are DELIBERATELY ABSENT
+  // here: the contract surfaces them (GET returns them EMPTY) and the future application-parser is
+  // the ONLY source that populates them at retrieval — they are NEVER stored at rest (Phase 11
+  // PII gate). Nullable + additive (no data loss on the existing demo book).
+  recordDetails        Json?    @map("record_details")
+  // Processing | NeedsReview | Matched | Sent | Funded | Declined | Flagged
+  status               String   @default("Processing")
+  consentArtifactId    String?  @map("consent_artifact_id")
+  assignedRepId        String?  @map("assigned_rep_id")
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@index([orgId])
+  @@map("deal")
+}
+
+// DealFile — an uploaded artifact bound to a deal (statement | application | voided_check | consent).
+model DealFile {
+  id           String    @id @default(uuid())
+  orgId        String    @map("org_id")
+  dealId       String    @map("deal_id")
+  fileType     String    @map("file_type") // statement | application | voided_check | consent
+  path         String
+  originalName String    @map("original_name")
+  // Soft-exclude (file-removal feature): a non-null value means the file is REMOVED from the
+  // active document list and its parsed output is EXCLUDED from every deal aggregate (the scrub
+  // metrics + the per-month recon). The row + its parsed data stay in the DB so the removal is
+  // reversible (Recover) and the audit trail survives; a separate hard-delete purges it for good.
+  excludedAt   DateTime? @map("excluded_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@index([orgId])
+  @@index([dealId])
+  @@map("deal_file")
+}
+
+// ParseJob — the DB-backed parse queue (D-07, RESEARCH Pattern 1). The Python worker claims
+// rows via FOR UPDATE SKIP LOCKED; visibleAt is the visibility-timeout lease, workerId/attempts
+// guard the reclaim/at-least-once semantics. resourceProxy/warnings/latencyMs capture parse metering (req 13).
+model ParseJob {
+  id            String    @id @default(uuid())
+  orgId         String    @map("org_id")
+  dealId        String    @map("deal_id")
+  dealFileId    String    @map("deal_file_id")
+  status        String    @default("queued") // queued | in_progress | complete | needs_attention | failed
+  // needs_attention = the recoverable graceful-failure terminal state (req 7): a parse/normalize
+  // failure or a recon failure routes here (re-upload or manual entry), distinct from the
+  // unrecoverable `failed`. status stays a free String (no enum) so adding it needs no migration.
+  visibleAt     DateTime? @map("visible_at")
+  workerId      String?   @map("worker_id")
+  attempts      Int       @default(0)
+  latencyMs     Int?      @map("latency_ms")
+  resourceProxy Json?     @map("resource_proxy")
+  warnings      Json?
+  completedAt   DateTime? @map("completed_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([orgId])
+  @@index([status, visibleAt])
+  @@map("parse_job")
+}
+
+// Statement — a parsed bank statement (req 5). beginning/ending balances are Decimal (money);
+// endingBalanceStated is the printed closing balance the recon pass checks against the computed one.
+model Statement {
+  id                  String   @id @default(uuid())
+  orgId               String   @map("org_id")
+  dealId              String   @map("deal_id")
+  dealFileId          String   @map("deal_file_id")
+  account             String
+  periodStart         DateTime @map("period_start")
+  periodEnd           DateTime @map("period_end")
+  beginningBalance    Decimal  @map("beginning_balance")
+  endingBalanceStated Decimal  @map("ending_balance_stated")
+  bankGuess           String?  @map("bank_guess")
+  isScanned           Boolean  @map("is_scanned")
+  parseMetadata       Json     @map("parse_metadata")
+  // §1 account-holder identity fields (10.5 REQ-1, D-14). Nullable: the worker writes the
+  // value ONLY when the statement prints it, NEVER fabricates (null = unstated). These feed
+  // the §9 identity/consistency cross-reference + the §11 MerchantProfile. PII minimization /
+  // encryption over this field set is Phase 11 (SR-12/13, GATE-FIELDS-pending) — synthetic-only here.
+  holderName          String?  @map("holder_name")
+  holderAddress       String?  @map("holder_address")
+  ein                 String?  @map("ein")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  @@index([orgId])
+  @@index([dealId])
+  @@map("statement")
+}
+
+// Transaction — a single parsed transaction, OFX/STMTTRN-shaped (RESEARCH MCA Domain Ref).
+// amount is signed by effect on account (DEBIT negative, CREDIT positive); direction is the
+// explicit redundant credit|debit per req 5. rawDescription is the fingerprint source for
+// position detection; achCompanyId backs funder fingerprinting (D-15).
+model Transaction {
+  id             String   @id @default(uuid())
+  orgId          String   @map("org_id")
+  statementId    String   @map("statement_id")
+  date           DateTime
+  type           String // CREDIT | DEBIT | DEP | INT | FEE | ... (OFX TRNTYPE)
+  rawDescription String   @map("raw_description")
+  amount         Decimal
+  direction      String // credit | debit
+  balanceAfter   Decimal? @map("balance_after")
+  externalId     String?  @map("external_id")
+  achCompanyId   String?  @map("ach_company_id")
+
+  @@index([orgId])
+  @@index([statementId])
+  @@map("statement_txn")
+}
+
+// ReconResult — the per-statement reconciliation pass (req 5/7): computed vs stated closing
+// balance, delta, pass/fail. inputs holds the explanation-layer inputs (how the math was done).
+model ReconResult {
+  id             String   @id @default(uuid())
+  orgId          String   @map("org_id")
+  dealId         String   @map("deal_id")
+  statementId    String   @map("statement_id")
+  computedClosing Decimal @map("computed_closing")
+  statedClosing  Decimal  @map("stated_closing")
+  delta          Decimal
+  passed         Boolean
+  inputs         Json
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([orgId])
+  @@index([dealId])
+  @@map("recon_result")
+}
+
+// ScrubMetric — a computed underwriting metric (revenue/ADB/NSF/trend). value holds the result,
+// inputs holds the explanation-layer inputs (the "How this is calculated" surface — req 8/13).
+model ScrubMetric {
+  id     String @id @default(uuid())
+  orgId  String @map("org_id")
+  dealId String @map("deal_id")
+  // statementId — the statement this metric was computed FROM (file-removal feature). The worker
+  // now persists scrub PER STATEMENT (not one overwritten per-deal set), so the api can merge the
+  // non-excluded statements on the spot (sum + day-weighted ADB) and a removed statement drops
+  // from the aggregate. Nullable for back-compat: a pre-migration row (one deal-wide set) carries
+  // null and is read as-is; new rows always carry the statement id.
+  statementId String? @map("statement_id")
+  name   String
+  value  Json
+  inputs Json
+
+  @@index([orgId])
+  @@index([dealId])
+  @@index([statementId])
+  @@map("scrub_metric")
+}
+
+// Discrepancy — the ONE discriminated persistence home for BOTH §9 consistency flags AND
+// §10 statistical fraud flags (10.5 D-13). `kind` is the discriminator:
+//   - kind="consistency" rows are written API-SIDE (the §9 cross-reference, plan 10.5-05).
+//   - kind="statistical"  rows are written WORKER-SIDE (the four §10 signals, plan 10.5-04).
+// One table, two producers — so a §10 fraud flag reaches the per-deal Discrepancy Review and
+// the third send-gate (REQ-4/REQ-5/D-06) WITHOUT a second flag table. This is why 10.5 adds
+// exactly ONE new model (model count 20 -> 21, not 22). The §11 MerchantProfile is an
+// assembled DTO (RESEARCH A7), NOT a Prisma model, so it adds no table.
+//
+// Advisory invariant: no client sets `status` at create — it defaults to "open"; resolution
+// (approve | disqualify with reason) is a separate org-scoped, append-only-audited action
+// (plan 10.5-05, T-105-02). No §10 flag ever auto-disqualifies (advisory; D-06).
+model Discrepancy {
+  id                   String    @id @default(uuid())
+  orgId                String    @map("org_id")
+  dealId               String    @map("deal_id")
+  kind                 String // consistency (§9, api-written) | statistical (§10, worker-written)
+  // checkName — the specific check: §9 holder_name | holder_address | ein | bank_account |
+  // period_coverage | application_freshness; §10 benford_deviation | rounding_anomaly |
+  // impossible_sequence | template_reuse.
+  checkName            String    @map("check_name")
+  severity             String // info | warning | error (advisory ranking; never a hard block)
+  detail               String
+  // §9 fuzzy checks carry BOTH compared values + the similarity % (D-02) so a human judges
+  // an 85%-similar against a 95%-similar even within the same bucket. Nullable for §10 rows.
+  comparedStatement    String?   @map("compared_statement")
+  comparedApplication  String?   @map("compared_application")
+  similarity           Int?
+  // Resolution state — open until a rep/admin resolves in the Discrepancy Review (D-04).
+  status               String    @default("open") // open | approved | disqualified
+  resolutionReason     String?   @map("resolution_reason")
+  resolvedBy           String?   @map("resolved_by")
+  resolvedAt           DateTime? @map("resolved_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+
+  @@index([orgId])
+  @@index([dealId])
+  @@map("discrepancy")
+}
+
+// DetectedPosition — a detected existing MCA position (D-15). Fingerprinted on funder/cadence/
+// evidence, NEVER on dollar amount. status tracks the rep's confirm/dismiss decision.
+model DetectedPosition {
+  id               String   @id @default(uuid())
+  orgId            String   @map("org_id")
+  dealId           String   @map("deal_id")
+  funderGuess      String   @map("funder_guess")
+  cadence          String // daily | weekly
+  estimatedPayment Decimal? @map("estimated_payment")
+  estimatedBurden  Decimal? @map("estimated_burden")
+  evidence         Json
+  status           String   @default("detected") // detected | confirmed | dismissed
+
+  @@index([orgId])
+  @@index([dealId])
+  @@map("detected_position")
+}
+
+// Lender — a funding source (req 9). status active | paused.
+model Lender {
+  id        String   @id @default(uuid())
+  orgId     String   @map("org_id")
+  name      String
+  status    String   @default("active") // active | paused
+  // Broker<->lender relationship strength (D-13). Feeds the matching engine's affinity
+  // BONUS (10-11): none -> +0, preferred -> half the max, strong -> the max bonus points.
+  // A positive-only additive bonus on the fit score (it never lowers a score), so the
+  // relationship can only ever HELP a strong merchant rank higher. Values: none | preferred | strong.
+  affinity  String   @default("none") @map("affinity")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([orgId])
+  @@map("lender")
+}
+
+// LenderCriteriaVersion — VERSIONED lender criteria (req 9): each edit writes a NEW row with an
+// effectiveAt; prior rows are retained and retrievable; the active version is the latest by
+// effectiveAt. criteria/weights are the structured questionnaire + fit weights (D-17).
+model LenderCriteriaVersion {
+  id          String   @id @default(uuid())
+  orgId       String   @map("org_id")
+  lenderId    String   @map("lender_id")
+  version     Int
+  effectiveAt DateTime @default(now()) @map("effective_at")
+  criteria    Json
+  weights     Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([orgId])
+  @@index([lenderId, effectiveAt])
+  @@map("lender_criteria_version")
+}
+
+// MatchRun — one matching run for a deal. criteriaSnapshot persists the criteria versions used
+// so a match decision is reproducible for a dispute (req 10).
+model MatchRun {
+  id               String   @id @default(uuid())
+  orgId            String   @map("org_id")
+  dealId           String   @map("deal_id")
+  criteriaSnapshot Json     @map("criteria_snapshot")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  @@index([orgId])
+  @@index([dealId])
+  @@map("match_run")
+}
+
+// MatchResult — a per-lender result within a MatchRun (RESEARCH Pattern 4: knockout-then-fit).
+// qualified gates the two stages; fitScore is the deterministic 0-100 score; perCriterion holds
+// the per-criterion contribution; knockoutReason is the plain-English disqualification.
+model MatchResult {
+  id                String  @id @default(uuid())
+  orgId             String  @map("org_id")
+  matchRunId        String  @map("match_run_id")
+  lenderId          String  @map("lender_id")
+  criteriaVersionId String  @map("criteria_version_id")
+  qualified         Boolean
+  fitScore          Int?    @map("fit_score")
+  perCriterion      Json    @map("per_criterion")
+  knockoutReason    String? @map("knockout_reason")
+
+  @@index([orgId])
+  @@index([matchRunId])
+  @@map("match_result")
+}
+
+// SubmissionPackage — the assembled lender package (req 11). contentsHash is the integrity hash
+// over the package contents; package/summary paths point at the generated artifacts.
+model SubmissionPackage {
+  id           String   @id @default(uuid())
+  orgId        String   @map("org_id")
+  dealId       String   @map("deal_id")
+  contentsHash String   @map("contents_hash")
+  packagePath  String?  @map("package_path")
+  summaryPath  String?  @map("summary_path")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([orgId])
+  @@index([dealId])
+  @@map("submission_package")
+}
+
+// SendRecord — a RECORD of an addressed-but-unsent submission (req 11: NO transmission, record
+// only). recipients/emailBody/contentsHash capture exactly what would have been sent.
+model SendRecord {
+  id           String   @id @default(uuid())
+  orgId        String   @map("org_id")
+  dealId       String   @map("deal_id")
+  packageId    String   @map("package_id")
+  lenderId     String   @map("lender_id")
+  recipients   Json
+  contentsHash String   @map("contents_hash")
+  emailBody    String   @map("email_body")
+  sentAt       DateTime @default(now()) @map("sent_at")
+
+  @@index([orgId])
+  @@index([dealId])
+  @@map("send_record")
+}
+
+// Offer — a logged lender response (req 12). responseType approved | declined | offer; the
+// offer terms (amount/factorRate/termMonths/paymentCadence) are nullable for the decline path.
+model Offer {
+  id             String   @id @default(uuid())
+  orgId          String   @map("org_id")
+  dealId         String   @map("deal_id")
+  lenderId       String   @map("lender_id")
+  responseType   String   @map("response_type") // approved | declined | offer
+  declineReason  String?  @map("decline_reason")
+  amount         Decimal?
+  factorRate     Decimal? @map("factor_rate")
+  termMonths     Int?     @map("term_months")
+  paymentCadence String?  @map("payment_cadence")
+  loggedAt       DateTime @default(now()) @map("logged_at")
+
+  @@index([orgId])
+  @@index([dealId])
+  @@map("offer")
+}
+
+// FunderSignature — a funder fingerprint for position detection (D-15). Fingerprinted on ACH
+// Company ID + name pattern, NEVER dollar amount. testOnly @default(true) — seeded test-only and
+// MUST NOT carry to Ph11 (D-15/D-23).
+model FunderSignature {
+  id           String   @id @default(uuid())
+  orgId        String   @map("org_id")
+  achCompanyId String?  @map("ach_company_id")
+  namePattern  String?  @map("name_pattern")
+  funderName   String   @map("funder_name")
+  testOnly     Boolean  @default(true) @map("test_only")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([orgId])
+  @@map("funder_signature")
+}

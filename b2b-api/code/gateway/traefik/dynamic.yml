@@ -1,0 +1,82 @@
+# Traefik DYNAMIC configuration (hot-reloaded; routers + middlewares + services + TLS).
+#
+# Topology:  caller --(https)--> Traefik
+#                                   |-- middleware: edge-ratelimit (coarse per-IP cap)
+#                                   |-- middleware: coraza-waf     (OWASP CRS inspection)
+#                                   `-- service:    b2b-backend    (NestJS :8090)
+#
+# The middlewares sit UNDERNEATH the in-app authoritative controls (ApiKeyThrottlerGuard
+# is per-KEY and is the real quota; this edge cap is per-IP and coarse — defense in depth).
+
+http:
+  routers:
+    # All traffic on the websecure (:443) entrypoint routes to the backend, through the
+    # WAF + the coarse rate-limit middlewares. PathPrefix(`/`) = front the whole API
+    # (the /v1/* surface). The backend's own /v1 versioning + guards stay authoritative.
+    b2b-api:
+      rule: "PathPrefix(`/`)"
+      entryPoints:
+        - websecure
+      service: b2b-backend
+      middlewares:
+        - edge-ratelimit
+        - coraza-waf
+      tls: {}
+
+  middlewares:
+    # Coarse per-IP rate cap at the EDGE (T-09-46 volumetric/IP flood). This is deliberately
+    # looser than the in-app per-key throttler (D-11: base/standard/full 6/30/60 per-min):
+    # the edge protects against raw volumetric floods; the in-app guard enforces the real,
+    # key-aware quota. average=100 req/s sustained, burst=200 — a flood trips 429 at the edge.
+    edge-ratelimit:
+      rateLimit:
+        average: 100
+        burst: 200
+        period: 1s
+        sourceCriterion:
+          ipStrategy:
+            depth: 0 # use the direct remote IP (local demo; no upstream proxy to trust)
+
+    # OWASP Core Rule Set request inspection via the Coraza plugin. A SQLi / XSS / path-
+    # traversal payload trips a CRS rule and Coraza returns 403 BEFORE the request reaches
+    # the backend (T-09-45 malicious payloads). The directives are SecLang (ModSecurity-
+    # compatible); the full engine config + CRS include lives in ../coraza/coraza.conf.
+    coraza-waf:
+      plugin:
+        coraza:
+          # coraza-http-wasm-traefik v0.3.0 expects `directives` as a YAML ARRAY of
+          # SecLang strings (NOT a block scalar), and the wasm guest is SANDBOXED — it
+          # cannot `Include` a host file (../coraza/coraza.conf is unreadable from the
+          # guest FS). So the engine + the real SQLi/XSS/path-traversal rules are inlined
+          # here. coraza.conf remains the canonical ruleset for a native/ModSecurity
+          # deployment + documents the OWASP-CRS intent; these mirror its fallback rules.
+          directives:
+            - SecRuleEngine On
+            - SecRequestBodyAccess On
+            - SecRequestBodyLimit 1048576
+            - SecRequestBodyLimitAction Reject
+            - SecResponseBodyAccess Off
+            - 'SecRule REQUEST_HEADERS:Content-Type "@rx ^application/json" "id:200001,phase:1,pass,t:none,t:lowercase,nolog,ctl:requestBodyProcessor=JSON"'
+            - 'SecRule ARGS|REQUEST_BODY|REQUEST_URI "@rx (?i:union\s+select|select.+from|insert\s+into|drop\s+table|or\s+1\s*=\s*1)" "id:900100,phase:2,deny,status:403,log,msg:''SQLi probe blocked (OWASP CRS class 942)'',tag:''attack-sqli''"'
+            - 'SecRule REQUEST_URI|ARGS "@rx (?:\.\./|\.\.\\\\|/etc/passwd|%2e%2e%2f)" "id:900110,phase:1,deny,status:403,log,msg:''Path-traversal probe blocked (OWASP CRS class 930)'',tag:''attack-lfi''"'
+            - 'SecRule ARGS|REQUEST_BODY "@rx (?i:<script|onerror\s*=|javascript:|<img[^>]+src[^>]+onerror)" "id:900120,phase:2,deny,status:403,log,msg:''XSS probe blocked (OWASP CRS class 941)'',tag:''attack-xss''"'
+
+  services:
+    # The backend NestJS service. On the main stack's network (b2b-api_default) it is
+    # reachable by its service name `backend` on PORT 8090 (see ../docker-compose.yml).
+    # When the backend runs on the HOST instead, point this at host.docker.internal:8090.
+    b2b-backend:
+      loadBalancer:
+        servers:
+          - url: "http://backend:8090"
+
+# Self-signed local TLS for the demo edge (made by the certs step in docker-compose.gateway.yml).
+tls:
+  certificates:
+    - certFile: /etc/traefik/certs/local.crt
+      keyFile: /etc/traefik/certs/local.key
+  stores:
+    default:
+      defaultCertificate:
+        certFile: /etc/traefik/certs/local.crt
+        keyFile: /etc/traefik/certs/local.key

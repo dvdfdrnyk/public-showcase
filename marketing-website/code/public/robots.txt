@@ -1,0 +1,66 @@
+# Archived portfolio copy of the 23 Street website: not for indexing.
+# Pages carry a noindex meta tag and X-Robots-Tag header; crawling stays
+# allowed so crawlers can see them. The original rules are kept below,
+# commented out.
+
+User-agent: *
+Allow: /
+
+# --- original robots.txt ---
+# 23 Street - robots.txt
+# https://davidfedornyak-23street-site.vercel.app/
+
+# User-agent: *
+# Allow: /
+
+# Search crawlers
+# User-agent: Googlebot
+# Allow: /
+
+# User-agent: Bingbot
+# Allow: /
+
+# User-agent: DuckDuckBot
+# Allow: /
+
+# LLM / AI crawlers - explicitly allowed for entity recognition + citation
+# User-agent: GPTBot
+# Allow: /
+
+# User-agent: ChatGPT-User
+# Allow: /
+
+# User-agent: OAI-SearchBot
+# Allow: /
+
+# User-agent: ClaudeBot
+# Allow: /
+
+# User-agent: Claude-Web
+# Allow: /
+
+# User-agent: PerplexityBot
+# Allow: /
+
+# User-agent: Perplexity-User
+# Allow: /
+
+# User-agent: Applebot
+# Allow: /
+
+# User-agent: Applebot-Extended
+# Allow: /
+
+# User-agent: Google-Extended
+# Allow: /
+
+# User-agent: Bytespider
+# Allow: /
+
+# User-agent: CCBot
+# Allow: /
+
+# User-agent: meta-externalagent
+# Allow: /
+
+# Sitemap: https://davidfedornyak-23street-site.vercel.app/sitemap.xml

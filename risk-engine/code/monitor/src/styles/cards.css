@@ -1,0 +1,230 @@
+/* All card-style containers: metric, VaR, credit hero, concentration, sparklines, idle states.
+   Beta 6 source: lines 94-103, 242-271, 306-323, 342-354, 1035-1038. */
+
+/* ── METRIC CARDS ─────────────────────────────────────────── */
+.metrics-row {
+  display: flex;
+  gap: .5rem;
+  margin-bottom: .9rem;
+  flex-wrap: wrap;
+}
+.metric-card {
+  flex: 1;
+  min-width: 105px;
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: .6rem .75rem;
+  text-align: center;
+}
+.mc-label {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  display: block;
+  margin-bottom: .2rem;
+}
+.mc-val {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  display: block;
+  line-height: 1.2;
+}
+.mc-sub {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-style: italic;
+  color: var(--faint);
+  display: block;
+  margin-top: .15rem;
+}
+
+/* Sparklines + credit-bar inset (Beta 6 lines 306-308) */
+.mc-sparkline {
+  display: block;
+  margin: 4px auto 0;
+  width: 60px;
+  height: 16px;
+}
+.mc-credit-bar {
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  margin: 4px -12px -11px;
+  width: calc(100% + 24px);
+}
+
+/* Idle state (Beta 6 12b.3, lines 311-323) */
+@keyframes runPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.0); }
+  50%      { box-shadow: 0 0 0 6px rgba(255,255,255,.1); }
+}
+.btn-run:not(:disabled).pulse-idle { animation: runPulse 2.5s ease infinite; }
+.metric-card.idle-card { border: 1px dashed rgba(255,255,255,.1) !important; }
+.mc-val.idle-val       { opacity: .4; }
+.chart-onboard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 2rem 1rem;
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--text);
+  opacity: .6;
+  text-align: center;
+  line-height: 1.7;
+}
+
+/* ── VAR CARDS ────────────────────────────────────────────── */
+.var-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .55rem;
+}
+.var-card {
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .75rem .85rem;
+}
+.var-card-title {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: .3rem;
+  margin-bottom: .5rem;
+}
+.var-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .2rem 0;
+  font-size: 11px;
+  border-bottom: 1px solid var(--border);
+}
+.var-row:last-child { border-bottom: none; }
+.var-lbl { color: var(--muted); }
+.var-val { font-weight: 700; color: #fff; }
+.var-val.ph {
+  color: var(--faint);
+  font-weight: 400;
+  font-style: italic;
+}
+
+/* VaR card method-color top-borders + headline row (Beta 6 12b.8) */
+.var-card-param { border-top: 2px solid #3b82f6 !important; }
+.var-card-mc    { border-top: 2px solid #a855f7 !important; }
+.var-card-hs    { border-top: 2px solid #f59e0b !important; }
+.var-row-headline .var-val {
+  font-size: 14px !important;
+  color: #ffffff !important;
+}
+.var-more-toggle {
+  display: block;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 9px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: .2rem 0 0;
+  width: 100%;
+  letter-spacing: .03em;
+}
+.var-more-toggle:hover { color: var(--text); }
+.var-more-section       { display: none; }
+.var-more-section.open  { display: block; }
+
+/* ── CREDIT DASHBOARD ─────────────────────────────────────── */
+.credit-hero {
+  text-align: center;
+  padding: .85rem 1rem;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  margin-bottom: .65rem;
+}
+.credit-hero-label {
+  font-family: var(--serif);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--muted);
+  display: block;
+  margin-bottom: .3rem;
+}
+.credit-hero-val {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: .01em;
+  display: block;
+}
+.credit-hero-val.ph {
+  font-size: 13px;
+  color: var(--faint);
+  font-weight: 400;
+  font-style: italic;
+}
+.credit-breakdown {
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: .65rem .8rem;
+}
+.credit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .22rem 0;
+  font-size: 11px;
+  border-bottom: 1px solid var(--border);
+}
+.credit-row:last-child { border-bottom: none; }
+.credit-lbl { color: var(--muted); }
+.credit-val { font-weight: 600; color: var(--text); }
+.credit-row.sum-row .credit-lbl { font-weight: 700; color: #4ade80; }
+.credit-row.sum-row .credit-val { font-weight: 700; color: #4ade80; font-size: 12px; }
+
+/* ── ANALYTICS — CONCENTRATION CELL (Beta 6 line 1035) ───── */
+.conc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .5rem;
+  margin-bottom: .1rem;
+}
+.conc-cell {
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: .55rem .75rem;
+}
+.conc-lbl {
+  font-family: var(--serif);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  display: block;
+  margin-bottom: .25rem;
+}
+.conc-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  display: block;
+  line-height: 1.3;
+}

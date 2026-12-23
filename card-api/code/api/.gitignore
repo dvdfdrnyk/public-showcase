@@ -1,0 +1,3 @@
+# Runtime data — file-backed SavedPortfolioStore (08-11 monitor saved-portfolio CRUD).
+# Local dev/demo state; not source. Override the path with SAVED_PORTFOLIOS_FILE.
+/data/

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="936" viewBox="0 0 1100 936" role="img" aria-labelledby="title desc">
+  <title id="title">What each stack creates, and the outputs the others read</title>
+  <desc id="desc">Drawn from the synthesized templates. The management account creates three stacks once: Org (the Tools OU and 3 service control policies), Logging (the organization CloudTrail, its S3 bucket under Object Lock for 7 years, a KMS key and an SNS topic) and IAM (an MFA-gated read-only audit role, a CloudTrail role, an MFA policy, SCP-equivalent policies, an IAM Identity Center permission set and a Config rule); IAM reads Logging's bucket and key. Each workload account, staging and production, creates the same six stacks: VPC (three availability zones with public, private app and private data subnets, NAT and flow logs), Security (a customer-managed KMS key), Database (Aurora PostgreSQL Serverless v2, Redis with TLS and AUTH, Secrets Manager), EKS (an EKS 1.31 cluster on a private endpoint, a managed node group, an ECR repository and an IRSA service account), Monitoring (the API log group and a WAFv2 web ACL) and Pipeline (CodePipeline and CodeBuild, manual approval in production, never deployed). Database and EKS read VPC's network and Security's key; Pipeline reads EKS's ECR repository. Production alone adds the Website stack (CloudFront, a private S3 bucket, Route 53 and ACM), which served the company site until it was replaced. The Kubernetes manifests were written for the EKS cluster but never applied; the pipeline's deploy step was planned.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg { fill: #0b1517; }
+      .h1 { fill: #ffffff; font-size: 27px; font-weight: 700; }
+      .panel { fill: #0f1e21; stroke: #22393c; stroke-width: 1; }
+      .sec { fill: #63d0bf; font-size: 13px; font-weight: 700; }
+      .div { stroke: #22393c; stroke-width: 1; }
+      .box { fill: #10242a; stroke: #3b5b60; stroke-width: 1; }
+      .boxd { fill: #10242a; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .t { fill: #ffffff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .s { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .ar { fill: none; stroke: #9fb6b4; stroke-width: 1.5; }
+      .ard { fill: none; stroke: #9fb6b4; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .al { fill: #63d0bf; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .dl { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .start { text-anchor: start; }
+      .cap { fill: #a9bcbb; font-size: 12px; }
+      .hl { fill: #3a2c0e; stroke: #f2b233; stroke-width: 2; }
+      .pill { fill: #f2b233; }
+      .pt { fill: #1a1405; font-size: 12px; font-weight: 700; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9fb6b4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="936"/>
+  <text class="h1" x="20" y="48">What each stack creates, and the outputs the others read</text>
+
+  <rect class="panel" x="20" y="70" width="1060" height="846" rx="12"/>
+
+  <!-- Management account -->
+  <text class="sec" x="48" y="100">Management account: three stacks, created once, ran in AWS</text>
+  <g class="n">
+    <rect class="box" x="48" y="118" width="282" height="112" rx="7"/>
+    <text class="t" x="189" y="145">Org</text>
+    <text class="s" x="189" y="164">Tools OU</text>
+    <text class="s" x="189" y="180">3 service control policies: one</text>
+    <text class="s" x="189" y="196">region, no IAM users, root</text>
+    <text class="s" x="189" y="212">for billing only</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="370" y="118" width="282" height="112" rx="7"/>
+    <text class="t" x="511" y="145">Logging</text>
+    <text class="s" x="511" y="164">organization CloudTrail</text>
+    <text class="s" x="511" y="180">S3 bucket under Object Lock,</text>
+    <text class="s" x="511" y="196">7 years, compliance mode</text>
+    <text class="s" x="511" y="212">KMS key; SNS topic</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="770" y="118" width="282" height="112" rx="7"/>
+    <text class="t" x="911" y="145">IAM</text>
+    <text class="s" x="911" y="164">MFA-gated read-only audit role</text>
+    <text class="s" x="911" y="180">CloudTrail role; MFA policy</text>
+    <text class="s" x="911" y="196">SCP-equivalent policies; Config rule</text>
+    <text class="s" x="911" y="212">IAM Identity Center permission set</text>
+  </g>
+  <path class="ar" d="M652 174 L770 174" marker-end="url(#ah)"/>
+  <text class="al" x="711" y="167">bucket, KMS key</text>
+
+  <line class="div" x1="20" y1="256" x2="1080" y2="256"/>
+
+  <!-- Each workload account -->
+  <text class="sec" x="48" y="284">Each workload account, staging and production: the same six stacks, named Standard-&lt;env&gt;-*, plus production's website stack</text>
+  <text class="cap" x="48" y="304">Org's service control policies apply to both accounts, and the Logging trail records them. Solid arrows are cross-stack references.</text>
+
+  <g class="n">
+    <rect class="box" x="48" y="322" width="250" height="244" rx="7"/>
+    <text class="t" x="173" y="396">VPC</text>
+    <text class="s" x="173" y="415">3 availability zones</text>
+    <text class="s" x="173" y="431">public subnets: load</text>
+    <text class="s" x="173" y="447">balancers, NAT gateway</text>
+    <text class="s" x="173" y="463">private app subnets</text>
+    <text class="s" x="173" y="479">private data subnets</text>
+    <text class="s" x="173" y="495">VPC flow logs</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="802" y="322" width="250" height="244" rx="7"/>
+    <text class="t" x="927" y="412">Security</text>
+    <text class="s" x="927" y="431">customer-managed KMS key</text>
+    <text class="s" x="927" y="447">for data at rest,</text>
+    <text class="s" x="927" y="463">rotated yearly; read by</text>
+    <text class="s" x="927" y="479">Database and EKS</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="425" y="322" width="250" height="112" rx="7"/>
+    <text class="t" x="550" y="349">Database</text>
+    <text class="s" x="550" y="368">Aurora PostgreSQL Serverless v2</text>
+    <text class="s" x="550" y="384">Redis, with TLS and AUTH</text>
+    <text class="s" x="550" y="400">Secrets Manager credentials</text>
+    <text class="s" x="550" y="416">in the private data subnets</text>
+  </g>
+  <g class="n hlg">
+    <rect class="hl" x="425" y="454" width="250" height="112" rx="8"/>
+    <rect class="pill" x="437" y="444" width="178" height="20" rx="10"/>
+    <text class="pt" x="447" y="458">Built to host the card API</text>
+    <text class="t" x="550" y="484">EKS</text>
+    <text class="s" x="550" y="503">EKS 1.31 on a private endpoint</text>
+    <text class="s" x="550" y="519">managed node group</text>
+    <text class="s" x="550" y="535">ECR image repository</text>
+    <text class="s" x="550" y="551">IRSA service account</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="48" y="612" width="250" height="100" rx="7"/>
+    <text class="t" x="173" y="639">Monitoring</text>
+    <text class="s" x="173" y="658">API log group</text>
+    <text class="s" x="173" y="674">WAFv2 web ACL: managed</text>
+    <text class="s" x="173" y="690">rules and a rate limit</text>
+  </g>
+  <g class="n">
+    <rect class="boxd" x="802" y="612" width="250" height="112" rx="7"/>
+    <text class="t" x="927" y="639">Pipeline</text>
+    <text class="s" x="927" y="658">CodePipeline and CodeBuild:</text>
+    <text class="s" x="927" y="674">test, build, push the image</text>
+    <text class="s" x="927" y="690">manual approval in production</text>
+    <text class="s" x="927" y="706">never deployed</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="48" y="772" width="250" height="120" rx="7"/>
+    <text class="t" x="173" y="799">Website</text>
+    <text class="s" x="173" y="818">production account only</text>
+    <text class="s" x="173" y="834">CloudFront, 2 CloudFront Functions</text>
+    <text class="s" x="173" y="850">private S3 bucket; Route 53,</text>
+    <text class="s" x="173" y="866">ACM; served the company site</text>
+    <text class="s" x="173" y="882">until it was replaced</text>
+  </g>
+  <g class="n">
+    <rect class="box" x="425" y="772" width="335" height="100" rx="7"/>
+    <text class="t" x="592" y="799">k8s/ manifests (not a stack)</text>
+    <text class="s" x="592" y="818">Kustomize base: namespace, deployment,</text>
+    <text class="s" x="592" y="834">service, ALB ingress, network policy;</text>
+    <text class="s" x="592" y="850">staging and production overlays</text>
+  </g>
+
+  <!-- Cross-stack references -->
+  <path class="ar" d="M298 378 L425 378" marker-end="url(#ah)"/>
+  <text class="al" x="361" y="371">VPC, subnets</text>
+  <path class="ar" d="M298 510 L425 510" marker-end="url(#ah)"/>
+  <text class="al" x="361" y="503">VPC, subnets</text>
+  <path class="ar" d="M802 378 L675 378" marker-end="url(#ah)"/>
+  <text class="al" x="738" y="371">KMS key</text>
+  <path class="ar" d="M802 510 L675 510" marker-end="url(#ah)"/>
+  <text class="al" x="738" y="503">KMS key</text>
+  <path class="ar" d="M550 566 L550 668 L802 668" marker-end="url(#ah)"/>
+  <text class="al" x="676" y="661">ECR repository</text>
+
+  <!-- Planned delivery -->
+  <path class="ard" d="M490 566 L490 772" marker-end="url(#ah)"/>
+  <text class="dl start" x="500" y="752">written for it, never applied</text>
+  <path class="ard" d="M960 724 L960 822 L760 822" marker-end="url(#ah)"/>
+  <text class="dl" x="860" y="815">deploy step: planned</text>
+</svg>

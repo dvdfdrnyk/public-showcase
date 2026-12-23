@@ -1,0 +1,51 @@
+[
+  {
+    "file": "summit-ridge-cafe_application.pdf",
+    "legal_name": "Summit Ridge Cafe LLC",
+    "tax_id": "84-2210037",
+    "state": "VT",
+    "bank": "Green Mountain Commercial Bank",
+    "requested_amount": "75,000.00",
+    "owner_count": 1,
+    "owners": [
+      {
+        "name": "Dana Whitfield",
+        "ownership_pct": "100%"
+      }
+    ]
+  },
+  {
+    "file": "harbor-point-auto_application.pdf",
+    "legal_name": "Harbor Point Auto Care Inc",
+    "tax_id": "22-8845109",
+    "state": "MA",
+    "bank": "Bay State Merchants Bank",
+    "requested_amount": "120,000.00",
+    "owner_count": 2,
+    "owners": [
+      {
+        "name": "Marcus Delgado",
+        "ownership_pct": "60%"
+      },
+      {
+        "name": "Renee Okafor",
+        "ownership_pct": "40%"
+      }
+    ]
+  },
+  {
+    "file": "crosstown-logistics_application.pdf",
+    "legal_name": "Crosstown Logistics Co",
+    "tax_id": "34-6041215",
+    "state": "OH",
+    "bank": "Maumee Valley Bank & Trust",
+    "requested_amount": "200,000.00",
+    "owner_count": 1,
+    "owners": [
+      {
+        "name": "Victor Brennan",
+        "ownership_pct": "100%"
+      }
+    ]
+  }
+]

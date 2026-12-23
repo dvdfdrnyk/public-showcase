@@ -1,0 +1,6 @@
+-- AlterTable
+ALTER TABLE "usage_calls" ADD COLUMN     "market_data_usd" DOUBLE PRECISION NOT NULL DEFAULT 0,
+ADD COLUMN     "output_tier_premium_usd" DOUBLE PRECISION NOT NULL DEFAULT 0,
+ADD COLUMN     "overage_usd" DOUBLE PRECISION NOT NULL DEFAULT 0,
+ADD COLUMN     "per_request_usd" DOUBLE PRECISION NOT NULL DEFAULT 0,
+ADD COLUMN     "per_underwrite_compute_usd" DOUBLE PRECISION NOT NULL DEFAULT 0;

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="768" viewBox="0 0 1100 768" role="img" aria-labelledby="title desc">
+  <title id="title">Risk engine monitor: how it got here and what it shows</title>
+  <desc id="desc">The monitor began as a single 9,945-line HTML file, was refactored into a React app with a Zustand store and a small Express backend, and then its simulation engine moved into the card API. Today the monitor's four views read everything from the card API: the cross-portfolio overview reads verdicts, portfolio setup starts simulation runs, the live dashboard receives ticks, VaR and alerts over server-sent events, and analytics reads computed results. The card API builds on risk-core.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+      .bg { fill: #0b1517; }
+      .panel { fill: #0f1e21; stroke: #22393c; stroke-width: 1; }
+      .box { fill: #10242a; stroke: #3b5b60; stroke-width: 1; }
+      .hl { fill: #3a2c0e; stroke: #f2b233; stroke-width: 2; }
+      .pill { fill: #f2b233; }
+      .pt { fill: #1a1405; font-size: 12px; font-weight: 700; }
+      .h { fill: #ffffff; font-size: 27px; font-weight: 700; }
+      .sec { fill: #63d0bf; font-size: 13px; font-weight: 700; }
+      .t { fill: #ffffff; font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .s { fill: #a9bcbb; font-size: 12px; text-anchor: middle; }
+      .a { fill: none; stroke: #9fb6b4; stroke-width: 1.5; }
+      .al { fill: #63d0bf; font-size: 12px; font-weight: 700; text-anchor: middle; }
+      .grp { fill: none; stroke: #6b8f8d; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .cap { fill: #a9bcbb; font-size: 12px; }
+      .div { stroke: #22393c; stroke-width: 1; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0,1.5 L10,5 L0,8.5 z" fill="#9fb6b4"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1100" height="768"/>
+  <text class="h" x="20" y="54">From one HTML file to a dev/ops monitor on the card API</text>
+
+  <rect class="panel" x="20" y="80" width="1060" height="664" rx="12"/>
+
+  <!-- Section 1: how it got here -->
+  <text class="sec" x="48" y="110">How it got here</text>
+
+  <rect class="box" x="48" y="128" width="250" height="76" rx="7"/>
+  <text class="t" x="173" y="154">Beta 6: one HTML file</text>
+  <text class="s" x="173" y="172">9,945 lines: engine, charts, UI;</text>
+  <text class="s" x="173" y="188">CDN libraries, CORS proxies</text>
+
+  <rect class="box" x="425" y="128" width="250" height="76" rx="7"/>
+  <text class="t" x="550" y="154">React app (Vite)</text>
+  <text class="s" x="550" y="172">Zustand store, modules ported</text>
+  <text class="s" x="550" y="188">+ a small Express backend</text>
+
+  <rect class="box" x="802" y="128" width="250" height="76" rx="7"/>
+  <text class="t" x="927" y="154">Simulation in the card API</text>
+  <text class="s" x="927" y="172">same /api paths in NestJS</text>
+  <text class="s" x="927" y="188">monitor is the dev/ops view</text>
+
+  <path class="a" d="M298,166 H422" marker-end="url(#ah)"/>
+  <text class="al" x="361" y="160">refactor</text>
+  <path class="a" d="M675,166 H799" marker-end="url(#ah)"/>
+  <text class="al" x="738" y="160">engine moved</text>
+
+  <text class="cap" x="48" y="232">The single file and the Express backend are left out of this copy.</text>
+
+  <!-- Section 2: what it shows -->
+  <line class="div" x1="20" y1="252" x2="1080" y2="252"/>
+  <text class="sec" x="48" y="282">What the monitor shows, all read from the card API</text>
+
+  <text class="cap" x="56" y="312">Risk engine monitor: React, Zustand, Plotly (dev/ops role only)</text>
+  <rect class="grp" x="40" y="320" width="364" height="400" rx="10"/>
+
+  <rect class="box" x="60" y="336" width="324" height="72" rx="7"/>
+  <text class="t" x="222" y="360">Cross-portfolio overview</text>
+  <text class="s" x="222" y="378">every cardholder's verdict, limit,</text>
+  <text class="s" x="222" y="394">LTV and APR; denial reason codes</text>
+
+  <rect class="box" x="60" y="424" width="324" height="72" rx="7"/>
+  <text class="t" x="222" y="448">Portfolio setup</text>
+  <text class="s" x="222" y="466">26 sample portfolios, a generator,</text>
+  <text class="s" x="222" y="482">GBM, optional jump diffusion</text>
+
+  <rect class="hl" x="60" y="520" width="324" height="88" rx="8"/>
+  <rect class="pill" x="72" y="510" width="112" height="20" rx="10"/>
+  <text class="pt" x="82" y="524">Live simulation</text>
+  <text class="t" x="222" y="556">Live dashboard</text>
+  <text class="s" x="222" y="574">VaR three ways, credit limit, orders</text>
+  <text class="s" x="222" y="590">VaR alerts: trim or close the position</text>
+
+  <rect class="box" x="60" y="632" width="324" height="72" rx="7"/>
+  <text class="t" x="222" y="656">Analytics</text>
+  <text class="s" x="222" y="674">drawdown, rolling Sharpe, concentration,</text>
+  <text class="s" x="222" y="690">VaR term structure, credit utilization</text>
+
+  <rect class="box" x="580" y="336" width="220" height="368" rx="7"/>
+  <text class="t" x="690" y="508">Card API</text>
+  <text class="s" x="690" y="526">simulation sessions,</text>
+  <text class="s" x="690" y="542">analytics and verdicts</text>
+
+  <rect class="box" x="880" y="480" width="172" height="80" rx="7"/>
+  <text class="t" x="966" y="516">risk-core</text>
+  <text class="s" x="966" y="534">shared risk math</text>
+
+  <path class="a" d="M580,372 H387" marker-end="url(#ah)"/>
+  <text class="al" x="482" y="366">verdicts + their stream</text>
+  <path class="a" d="M384,460 H577" marker-end="url(#ah)"/>
+  <text class="al" x="482" y="454">runs a simulation</text>
+  <path class="a" d="M580,564 H387" marker-end="url(#ah)"/>
+  <text class="al" x="482" y="558">ticks, VaR, alerts (SSE)</text>
+  <path class="a" d="M580,668 H387" marker-end="url(#ah)"/>
+  <text class="al" x="482" y="662">analytics results</text>
+  <path class="a" d="M800,520 H877" marker-end="url(#ah)"/>
+  <text class="al" x="840" y="514">imports</text>
+</svg>

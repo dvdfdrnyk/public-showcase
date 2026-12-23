@@ -1,0 +1,149 @@
+/* Print / PDF stylesheet — used by exportPDF() (Beta 6 line 8652).
+   The DOM clones a `#print-root` subtree at export time; @media print swaps to that.
+   Beta 6 source: lines 432-476. */
+
+#print-root { display: none; }
+
+@media print {
+  body > *:not(#print-root) { display: none !important; }
+  #print-root               { display: block !important; }
+  #mobile-banner            { display: none !important; }
+
+  @page { margin: 18mm 15mm; size: A4; }
+
+  .pr-page              { page-break-after: always; }
+  .pr-page:last-child   { page-break-after: auto; }
+
+  .pr-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-bottom: 1.5px solid #333;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .pr-brand {
+    font-family: Georgia, serif;
+    font-size: 11pt;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #000;
+  }
+  .pr-subtitle {
+    font-family: Georgia, serif;
+    font-size: 8pt;
+    font-style: italic;
+    color: #555;
+    margin-top: 2px;
+  }
+  .pr-meta {
+    text-align: right;
+    font-family: Georgia, serif;
+    font-size: 8pt;
+    color: #555;
+  }
+  .pr-section-title {
+    font-family: Georgia, serif;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: #777;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 3px;
+    margin: 10px 0 5px;
+  }
+
+  .pr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8pt;
+    font-family: Arial, sans-serif;
+  }
+  .pr-table th {
+    border-bottom: 1.5px solid #333;
+    padding: 3px 6px;
+    text-align: right;
+    font-size: 7pt;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #555;
+    font-weight: 600;
+  }
+  .pr-table th:first-child { text-align: left; }
+  .pr-table td {
+    padding: 3px 6px;
+    border-bottom: 1px solid #eee;
+    text-align: right;
+    color: #111;
+  }
+  .pr-table td:first-child { text-align: left; font-weight: 600; }
+  .pr-table tr.pr-total td {
+    font-weight: 700;
+    border-top: 1.5px solid #333;
+    background: #f8f8f8;
+  }
+
+  .pr-two-col   { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+  .pr-three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+
+  .pr-card {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    padding: 7px 9px;
+  }
+  .pr-card-title {
+    font-family: Georgia, serif;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: #777;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 3px;
+  }
+  .pr-card-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    font-family: Arial, sans-serif;
+    padding: 1.5px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .pr-card-row:last-child { border-bottom: none; }
+  .pr-card-lbl { color: #666; }
+  .pr-card-val { font-weight: 600; color: #111; }
+  .pr-chart-img { width: 100%; display: block; margin-top: 6px; }
+
+  .pr-pos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .pr-pos-cell {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    padding: 5px;
+  }
+  .pr-pos-ticker {
+    font-family: Georgia, serif;
+    font-size: 9pt;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 2px;
+  }
+  .pr-pos-img { width: 100%; display: block; }
+
+  .pr-disclaimer {
+    font-family: Georgia, serif;
+    font-size: 7pt;
+    font-style: italic;
+    color: #999;
+    margin-top: 14px;
+    border-top: 1px solid #eee;
+    padding-top: 5px;
+  }
+}
